@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/utils/application_utils.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/no_internet_widget.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
@@ -23,11 +24,27 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  bool _handledEntryPhonePrompt = false;
+
   @override
   void initState() {
     super.initState();
     // Load home data when screen initializes
     context.read<HomeBloc>().add(const LoadHomeDataEvent());
+
+    // If coming from login/OAuth flow, prompt for phone immediately on dashboard entry
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybePromptPhoneOnEntry();
+    });
+  }
+
+  Future<void> _maybePromptPhoneOnEntry() async {
+    if (!mounted || _handledEntryPhonePrompt) return;
+    _handledEntryPhonePrompt = true;
+
+    // Run the phone check on dashboard entry.
+    // ApplicationUtils has an internal session guard so this won't repeat.
+    await ApplicationUtils.promptPhoneOnDashboardEntry(context: context);
   }
 
   @override

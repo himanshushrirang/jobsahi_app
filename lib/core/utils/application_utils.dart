@@ -1,15 +1,20 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app_constants.dart';
 import '../../core/di/injection_container.dart';
 import '../../shared/services/api_service.dart';
+import '../../shared/services/token_storage.dart';
 import '../../features/profile/bloc/profile_bloc.dart';
 import '../../features/profile/bloc/profile_event.dart';
+import '../../features/profile/bloc/profile_state.dart';
 
 /// Application Utilities
 /// Contains common utility functions used across the application
 class ApplicationUtils {
+  static bool _dashboardPhonePromptShown = false;
+
   /// Validate phone number (10 digits, not all zeros)
   static bool _isValidPhone(String? val) {
     if (val == null || val.isEmpty) return false;
@@ -22,6 +27,92 @@ class ApplicationUtils {
 
   /// Public helper to check if phone is valid for UI purposes
   static bool isValidPhoneForUi(String? val) => _isValidPhone(val);
+
+  /// Dashboard/login entry phone check:
+  /// - Tries to fetch profile from API (force refresh)
+  /// - If phone is missing, shows a friendly popup asking to add phone number
+  /// - If profile can't be verified (API error/timeout), we **do not block** the user
+  /// - Session guard ensures popup shows only once per session
+  static Future<void> promptPhoneOnDashboardEntry({
+    required BuildContext context,
+  }) async {
+    if (_dashboardPhonePromptShown) return;
+
+    // Ensure we are logged in
+    final tokenStorage = sl<TokenStorage>();
+    final isLoggedIn = await tokenStorage.isLoggedIn();
+    if (!isLoggedIn) return;
+
+    final profileBloc = context.read<ProfileBloc>();
+
+    debugPrint(
+      '🔵 [ApplicationUtils] Dashboard entry: checking phone (via API)...',
+    );
+    final resolvedState = await _loadProfileFromApi(profileBloc);
+    if (resolvedState is! ProfileDetailsLoaded) {
+      debugPrint(
+        '⚠️ [ApplicationUtils] Dashboard entry: unable to verify phone right now. State: ${resolvedState.runtimeType}',
+      );
+      return;
+    }
+
+    final phone = _getPhoneFromProfile(resolvedState.userProfile);
+    debugPrint('🔵 [ApplicationUtils] Dashboard entry API phone: "$phone"');
+
+    if (phone == null || phone.isEmpty) {
+      _dashboardPhonePromptShown = true;
+      await _showPhoneRequiredDialog(
+        context,
+        title: 'Phone Number',
+        message:
+            'अपना मोबाइल नंबर अपडेट करें, ताकि सभी ज़रूरी सूचनाएँ और अपडेट समय पर आप तक पहुँच सकें।',
+        actionButtonText: 'Save',
+      );
+    }
+  }
+
+  /// Forces a profile refresh and waits for the next loaded/error state.
+  /// This ensures the phone number check is based on API response.
+  static Future<ProfileState> _loadProfileFromApi(
+    ProfileBloc profileBloc,
+  ) async {
+    final waitForResult = profileBloc.stream.firstWhere(
+      (state) => state is ProfileDetailsLoaded || state is ProfileError,
+    );
+
+    profileBloc.add(const LoadProfileDataEvent(forceRefresh: true));
+
+    try {
+      return await waitForResult.timeout(const Duration(seconds: 12));
+    } on TimeoutException {
+      return const ProfileError(
+        message: 'Request timed out while loading profile. Please retry.',
+      );
+    }
+  }
+
+  /// Extracts phone number from various possible keys in the profile map
+  static String? _getPhoneFromProfile(Map<String, dynamic> profile) {
+    // Check for phone number in various possible keys
+    final keys = ['phone', 'phone_number', 'mobile', 'mobile_number'];
+
+    // 1. Check top-level keys
+    for (final key in keys) {
+      final val = profile[key]?.toString().trim();
+      if (_isValidPhone(val)) return val;
+    }
+
+    // 2. Check personal_info sub-map if exists
+    final personalInfo = profile['personal_info'];
+    if (personalInfo is Map<String, dynamic>) {
+      for (final key in keys) {
+        final val = personalInfo[key]?.toString().trim();
+        if (_isValidPhone(val)) return val;
+      }
+    }
+
+    return null;
+  }
 
   /// Public helper to show the strict "phone required" popup.
   static Future<void> showPhoneRequiredDialog(

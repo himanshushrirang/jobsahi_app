@@ -32,6 +32,7 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
   Timer? _bannerTimer;
   bool _isBannerLoading = true;
   bool _isUserHolding = false;
+  bool _hasSetInitialTab = false;
 
   // Campus Drive banner images
   final List<String> _bannerImages = [
@@ -45,7 +46,14 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
   @override
   void initState() {
     super.initState();
-    _tabController = TabController(length: 2, vsync: this);
+    
+    // Initialize with default tab (will be updated in didChangeDependencies)
+    _tabController = TabController(
+      length: 2,
+      vsync: this,
+      initialIndex: 0,
+    );
+    
     WidgetsBinding.instance.addObserver(this);
     // Load live drives when screen initializes
     _loadDrives();
@@ -109,6 +117,21 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
         context.read<CampusDriveBloc>().add(const LoadLiveDrivesEvent());
       }
     });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    // Set initial tab from query parameter (only once)
+    if (!_hasSetInitialTab) {
+      _hasSetInitialTab = true;
+      final state = GoRouterState.of(context);
+      final tabParam = state.uri.queryParameters['tab'];
+      if (tabParam == 'myApplications') {
+        _tabController.index = 1;
+      }
+    }
   }
 
   @override

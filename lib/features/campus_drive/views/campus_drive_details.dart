@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../core/utils/application_utils.dart';
@@ -732,12 +733,25 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                       SizedBox(
                                         width: double.infinity,
                                         child: ElevatedButton.icon(
-                                          onPressed: () {
-                                            context.pop(); // Go back to campus drive list
+                                          onPressed: () async {
+                                            // Navigate to Application Details
+                                            if (driveApplication?.id != null) {
+                                              await context.push(
+                                                AppRoutes.campusApplicationDetailsWithId(
+                                                  driveApplication!.id.toString(),
+                                                ),
+                                              );
+                                              // Reload drive details when coming back
+                                              if (mounted && currentDriveId != null) {
+                                                context.read<CampusDriveBloc>().add(
+                                                  LoadDriveDetailsEvent(currentDriveId),
+                                                );
+                                              }
+                                            }
                                           },
-                                          icon: const Icon(Icons.list_alt, size: 18),
+                                          icon: const Icon(Icons.visibility, size: 18),
                                           label: const Text(
-                                            'View Applications',
+                                            'View Application Details',
                                             style: TextStyle(
                                               fontSize: 14,
                                               fontWeight: FontWeight.bold,
