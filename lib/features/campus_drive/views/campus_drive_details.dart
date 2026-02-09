@@ -379,13 +379,17 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                 height: 48,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: AppConstants.successColor,
+                                  color: drive.status.toLowerCase() == 'closed'
+                                      ? Colors.grey
+                                      : AppConstants.successColor,
                                   borderRadius: BorderRadius.circular(
                                     AppConstants.smallBorderRadius,
                                   ),
                                 ),
-                                child: const Icon(
-                                  Icons.calendar_today,
+                                child: Icon(
+                                  drive.status.toLowerCase() == 'closed'
+                                      ? Icons.lock
+                                      : Icons.calendar_today,
                                   color: Colors.white,
                                   size: 24,
                                 ),
@@ -394,13 +398,39 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                 width: AppConstants.defaultPadding,
                               ),
                               Expanded(
-                                child: Text(
-                                  drive.title,
-                                  style: const TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.bold,
-                                    color: AppConstants.textPrimaryColor,
-                                  ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      drive.title,
+                                      style: const TextStyle(
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.bold,
+                                        color: AppConstants.textPrimaryColor,
+                                      ),
+                                    ),
+                                    if (drive.status.toLowerCase() == 'closed') ...[
+                                      const SizedBox(height: 4),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.red.withOpacity(0.1),
+                                          borderRadius: BorderRadius.circular(8),
+                                        ),
+                                        child: const Text(
+                                          'This drive is closed',
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: FontWeight.w600,
+                                            color: Colors.red,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ],
                                 ),
                               ),
                             ],
@@ -567,7 +597,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
 
                             return _getCompanyPreference(id) != null;
                           },
-                          showSelection: drive.status == 'live',
+                          showSelection: drive.status.toLowerCase() == 'live',
                           isDisabled: (id) {
                             final isAppliedInServer =
                                 _getAppliedPreference(id, driveApplication) !=
@@ -594,7 +624,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                 ),
               ),
               // Sticky Apply Button at bottom
-              bottomNavigationBar: (drive.status == 'live')
+              bottomNavigationBar: (drive.status.toLowerCase() == 'live')
                     ? Builder(
                       builder: (context) {
                         final selectedCount = _selectedPreferences

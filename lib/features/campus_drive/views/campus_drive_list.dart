@@ -3,7 +3,6 @@
 
 library;
 
-import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -28,20 +27,7 @@ class CampusDriveListScreen extends StatefulWidget {
 class _CampusDriveListScreenState extends State<CampusDriveListScreen>
     with WidgetsBindingObserver, SingleTickerProviderStateMixin {
   late TabController _tabController;
-  int _currentBannerIndex = 0;
-  Timer? _bannerTimer;
-  bool _isBannerLoading = true;
-  bool _isUserHolding = false;
   bool _hasSetInitialTab = false;
-
-  // Campus Drive banner images
-  final List<String> _bannerImages = [
-    'assets/images/banner/banner1.jpg',
-    'assets/images/banner/banner2.jpg',
-    'assets/images/banner/banner3.jpg',
-    'assets/images/banner/banner4.jpg',
-    'assets/images/banner/banner5.jpg',
-  ];
 
   @override
   void initState() {
@@ -57,50 +43,13 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
     WidgetsBinding.instance.addObserver(this);
     // Load live drives when screen initializes
     _loadDrives();
-    // Start banner timer after a short delay
-    Future.delayed(const Duration(milliseconds: 500), () {
-      if (mounted) {
-        setState(() {
-          _isBannerLoading = false;
-        });
-        _startBannerTimer();
-      }
-    });
   }
 
   @override
   void dispose() {
-    _bannerTimer?.cancel();
     _tabController.dispose();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
-  }
-
-  void _startBannerTimer() {
-    _bannerTimer?.cancel();
-    _bannerTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
-      if (!_isUserHolding && mounted) {
-        setState(() {
-          _currentBannerIndex = (_currentBannerIndex + 1) % _bannerImages.length;
-        });
-      }
-    });
-  }
-
-  void _pauseBannerTimer() {
-    if (!_isUserHolding) {
-      setState(() {
-        _isUserHolding = true;
-      });
-    }
-  }
-
-  void _resumeBannerTimer() {
-    if (_isUserHolding) {
-      setState(() {
-        _isUserHolding = false;
-      });
-    }
   }
 
   @override
@@ -138,8 +87,6 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Banner Section
-        _buildBanner(),
         // Tab Bar
         Container(
           color: Colors.white,
@@ -165,128 +112,6 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
           ),
         ),
       ],
-    );
-  }
-
-  Widget _buildBanner() {
-    return Container(
-      height: 180,
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppConstants.defaultPadding,
-        vertical: AppConstants.defaultPadding,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        border: _isBannerLoading
-            ? Border.all(color: Colors.grey.withOpacity(0.2), width: 1)
-            : null,
-        boxShadow: _isBannerLoading
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        child: GestureDetector(
-          onTapDown: (_) => _pauseBannerTimer(),
-          onTapUp: (_) => _resumeBannerTimer(),
-          onTapCancel: () => _resumeBannerTimer(),
-          child: Stack(
-            children: [
-              // Banner loading indicator
-              if (_isBannerLoading)
-                Container(
-                  width: double.infinity,
-                  height: double.infinity,
-                  color: Colors.grey[100],
-                  child: Center(
-                    child: CircularProgressIndicator(
-                      color: const Color.fromARGB(255, 255, 255, 255),
-                      strokeWidth: 3,
-                    ),
-                  ),
-                ),
-              // Banner Image
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 600),
-                switchInCurve: Curves.easeInOut,
-                switchOutCurve: Curves.easeInOut,
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-                layoutBuilder: (Widget? currentChild, List<Widget> previousChildren) {
-                  return Stack(
-                    fit: StackFit.expand,
-                    children: <Widget>[
-                      ...previousChildren,
-                      if (currentChild != null) currentChild,
-                    ],
-                  );
-                },
-                child: Image.asset(
-                  _bannerImages[_currentBannerIndex],
-                  key: ValueKey<int>(_currentBannerIndex),
-                  fit: BoxFit.cover,
-                  width: double.infinity,
-                  height: double.infinity,
-                  frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-                    if (wasSynchronouslyLoaded || frame != null) {
-                      return child;
-                    }
-                    return Container(
-                      color: Colors.grey[100],
-                      child: Center(
-                        child: CircularProgressIndicator(
-                          color: AppConstants.secondaryColor,
-                          strokeWidth: 3,
-                        ),
-                      ),
-                    );
-                  },
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      color: Colors.grey[100],
-                      child: const Center(
-                        child: Icon(Icons.image_not_supported, size: 40),
-                      ),
-                    );
-                  },
-                ),
-              ),
-              // Page indicators
-              if (!_isBannerLoading)
-                Positioned(
-                  bottom: 12,
-                  left: 0,
-                  right: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _bannerImages.length,
-                      (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        width: _currentBannerIndex == index ? 24 : 8,
-                        height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          color: _currentBannerIndex == index
-                              ? Colors.white
-                              : Colors.white.withOpacity(0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 
@@ -325,7 +150,7 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
           return EmptyStateWidget(
             icon: Icons.calendar_today_outlined,
             title: 'No Campus Drives Available',
-            subtitle: 'There are no live campus drives at the moment.',
+            subtitle: 'There are no campus drives available at the moment.',
           );
         }
 
@@ -448,9 +273,11 @@ class _CampusDriveCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: drive.status == 'live'
+                      color: drive.status.toLowerCase() == 'live'
                           ? AppConstants.successColor.withOpacity(0.1)
-                          : Colors.grey.withOpacity(0.1),
+                          : drive.status.toLowerCase() == 'closed'
+                              ? Colors.red.withOpacity(0.1)
+                              : Colors.grey.withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -458,9 +285,11 @@ class _CampusDriveCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 10,
                         fontWeight: FontWeight.bold,
-                        color: drive.status == 'live'
+                        color: drive.status.toLowerCase() == 'live'
                             ? AppConstants.successColor
-                            : Colors.grey,
+                            : drive.status.toLowerCase() == 'closed'
+                                ? Colors.red
+                                : Colors.grey,
                       ),
                     ),
                   ),
@@ -568,22 +397,28 @@ class _CampusDriveCard extends StatelessWidget {
   }
 
   Widget _buildActionButton(BuildContext context) {
+    final isClosed = drive.status.toLowerCase() == 'closed';
+    
     return SizedBox(
       width: double.infinity,
       child: ElevatedButton(
-        onPressed: onTap,
+        onPressed: isClosed ? null : onTap,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppConstants.successColor,
+          backgroundColor: isClosed 
+              ? Colors.grey 
+              : AppConstants.successColor,
           foregroundColor: Colors.white,
           elevation: 0,
           padding: const EdgeInsets.symmetric(vertical: 12),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(AppConstants.borderRadius),
           ),
+          disabledBackgroundColor: Colors.grey,
+          disabledForegroundColor: Colors.white,
         ),
-        child: const Text(
-          'Apply Now',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+        child: Text(
+          isClosed ? 'Closed' : 'Apply Now',
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
       ),
     );

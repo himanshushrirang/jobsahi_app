@@ -33,19 +33,21 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<HomeBloc>().add(const LoadHomeDataEvent());
 
     // If coming from login/OAuth flow, prompt for phone immediately on dashboard entry
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _maybePromptPhoneOnEntry();
-    });
+    // COMMENTED OUT: Phone popup temporarily disabled
+    // WidgetsBinding.instance.addPostFrameCallback((_) {
+    //   _maybePromptPhoneOnEntry();
+    // });
   }
 
-  Future<void> _maybePromptPhoneOnEntry() async {
-    if (!mounted || _handledEntryPhonePrompt) return;
-    _handledEntryPhonePrompt = true;
+  // COMMENTED OUT: Phone popup temporarily disabled
+  // Future<void> _maybePromptPhoneOnEntry() async {
+  //   if (!mounted || _handledEntryPhonePrompt) return;
+  //   _handledEntryPhonePrompt = true;
 
-    // Run the phone check on dashboard entry.
-    // ApplicationUtils has an internal session guard so this won't repeat.
-    await ApplicationUtils.promptPhoneOnDashboardEntry(context: context);
-  }
+  //   // Run the phone check on dashboard entry.
+  //   // ApplicationUtils has an internal session guard so this won't repeat.
+  //   await ApplicationUtils.promptPhoneOnDashboardEntry(context: context);
+  // }
 
   @override
   Widget build(BuildContext context) {
@@ -650,29 +652,31 @@ class _HomePageState extends State<HomePage>
                     },
                 child: _buildBannerImage(_currentBannerIndex),
               ),
-              // Page indicators (small dots)
-              Positioned(
-                bottom: 12,
-                left: 0,
-                right: 0,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: List.generate(
-                    _bannerImages.length,
-                    (index) => Container(
-                      width: 6,
-                      height: 6,
-                      margin: const EdgeInsets.symmetric(horizontal: 3),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _currentBannerIndex == index
-                            ? Colors.white
-                            : Colors.white.withValues(alpha: 0.5),
+              // Page indicators with animated width (matching drive section style)
+              if (!_isBannerLoading)
+                Positioned(
+                  bottom: 12,
+                  left: 0,
+                  right: 0,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: List.generate(
+                      _bannerImages.length,
+                      (index) => AnimatedContainer(
+                        duration: const Duration(milliseconds: 300),
+                        width: _currentBannerIndex == index ? 24 : 8,
+                        height: 8,
+                        margin: const EdgeInsets.symmetric(horizontal: 4),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(4),
+                          color: _currentBannerIndex == index
+                              ? Colors.white
+                              : Colors.white.withOpacity(0.5),
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),
