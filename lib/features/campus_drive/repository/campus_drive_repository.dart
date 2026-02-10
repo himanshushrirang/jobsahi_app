@@ -12,7 +12,16 @@ abstract class CampusDriveRepository {
     required List<Map<String, dynamic>> preferences,
   });
   Future<List<CampusApplication>> getMyApplications();
-  Future<CampusApplication> getApplicationDetails(int applicationId);
+
+  /// Fetch detailed information about a specific application.
+  ///
+  /// [applicationId] is the primary key of the application row.
+  /// Some backend implementations also expect a [driveId] (drive_id) param,
+  /// so we pass it when available to avoid "missing drive_id" errors.
+  Future<CampusApplication> getApplicationDetails({
+    required int applicationId,
+    int? driveId,
+  });
   Future<CampusApplication> deletePreference({
     required int applicationId,
     required int preferenceNumber,
@@ -153,13 +162,27 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
   }
 
   @override
-  Future<CampusApplication> getApplicationDetails(int applicationId) async {
+  Future<CampusApplication> getApplicationDetails({
+    required int applicationId,
+    int? driveId,
+  }) async {
     try {
-      debugPrint('🔵 [Campus Drive] Fetching application details for ID: $applicationId');
+      debugPrint(
+        '🔵 [Campus Drive] Fetching application details for ID: $applicationId, driveId: ${driveId ?? 'null'}',
+      );
+
+      final queryParameters = <String, dynamic>{
+        'application_id': applicationId,
+      };
+
+      // Some backend implementations require drive_id as well.
+      if (driveId != null) {
+        queryParameters['drive_id'] = driveId;
+      }
 
       final response = await _apiService.get(
         '/campus_drive/candidate/get_application_details.php',
-        queryParameters: {'application_id': applicationId},
+        queryParameters: queryParameters,
       );
 
       final responseData = response.data as Map<String, dynamic>? ?? {};
@@ -170,7 +193,9 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
         debugPrint('✅ [Campus Drive] Fetched application details successfully');
         return application;
       } else {
-        throw Exception(responseData['message']?.toString() ?? 'Failed to fetch application details');
+        throw Exception(
+          responseData['message']?.toString() ?? 'Failed to fetch application details',
+        );
       }
     } catch (e) {
       debugPrint('🔴 [Campus Drive] Error fetching application details: $e');

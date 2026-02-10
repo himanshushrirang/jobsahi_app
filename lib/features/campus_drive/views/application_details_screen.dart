@@ -10,7 +10,15 @@ import '../models/campus_application.dart';
 class ApplicationDetailsScreen extends StatefulWidget {
   final String applicationId;
 
-  const ApplicationDetailsScreen({super.key, required this.applicationId});
+  /// Optional drive ID passed from the list/details screen so that
+  /// the backend can receive the required `drive_id` parameter.
+  final int? driveId;
+
+  const ApplicationDetailsScreen({
+    super.key,
+    required this.applicationId,
+    this.driveId,
+  });
 
   @override
   State<ApplicationDetailsScreen> createState() =>
@@ -29,7 +37,12 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
       if (mounted) {
         final id = int.tryParse(widget.applicationId);
         if (id != null) {
-          context.read<CampusDriveBloc>().add(LoadApplicationDetailsEvent(id));
+          context.read<CampusDriveBloc>().add(
+                LoadApplicationDetailsEvent(
+                  applicationId: id,
+                  driveId: widget.driveId,
+                ),
+              );
         }
       }
     });
@@ -74,11 +87,36 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
 
           if (state.status == CampusDriveStatus.failure &&
               state.selectedApplicationDetails == null) {
-            return NoInternetWidget(onRefresh: _loadDetails);
+            // Show a smart error widget:
+            // - If it's really a network issue, show the "No internet" UI
+            // - Otherwise, show a generic error with the actual message
+            return NoInternetErrorWidget(
+              errorMessage: state.errorMessage,
+              onRetry: _loadDetails,
+            );
           }
 
-          if (state.selectedApplicationDetails != null) {
-            return _buildContent(state.selectedApplicationDetails!);
+          // Prefer the most complete application data we have:
+          // 1. Detailed response from API (selectedApplicationDetails)
+          // 2. Fallback to the application from myApplications list
+          CampusApplication? application = state.selectedApplicationDetails;
+          final appId = int.tryParse(widget.applicationId);
+          if (appId != null) {
+            // Find matching application from the list
+            final fromList = state.myApplications.where((a) => a.id == appId);
+            if (fromList.isNotEmpty) {
+              final listApplication = fromList.first;
+              // If detailed data is missing or has no preferences, prefer list data
+              if (application == null ||
+                  application.preferences.isEmpty &&
+                      listApplication.preferences.isNotEmpty) {
+                application = listApplication;
+              }
+            }
+          }
+
+          if (application != null) {
+            return _buildContent(application);
           }
 
           return const SizedBox.shrink();

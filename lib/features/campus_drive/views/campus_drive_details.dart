@@ -765,18 +765,22 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                         child: ElevatedButton.icon(
                                           onPressed: () async {
                                             // Navigate to Application Details
-                                            if (driveApplication?.id != null) {
+                                            final application = driveApplication;
+                                            if (application?.id != null) {
                                               await context.push(
-                                                AppRoutes.campusApplicationDetailsWithId(
-                                                  driveApplication!.id.toString(),
+                                                AppRoutes
+                                                    .campusApplicationDetailsWithId(
+                                                  application!.id.toString(),
                                                 ),
+                                                extra: {
+                                                  'applicationId': application.id,
+                                                  'driveId': application.driveId,
+                                                },
                                               );
                                               // Reload drive details when coming back
-                                              if (mounted && currentDriveId != null) {
-                                                context.read<CampusDriveBloc>().add(
-                                                  LoadDriveDetailsEvent(currentDriveId),
-                                                );
-                                              }
+                                              context.read<CampusDriveBloc>().add(
+                                                LoadDriveDetailsEvent(currentDriveId),
+                                              );
                                             }
                                           },
                                           icon: const Icon(Icons.visibility, size: 18),

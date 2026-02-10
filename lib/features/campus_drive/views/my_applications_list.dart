@@ -51,8 +51,11 @@ class _MyApplicationsListState extends State<MyApplicationsList> {
 
         if (state.status == CampusDriveStatus.failure &&
             state.myApplications.isEmpty) {
-          return NoInternetWidget(
-            onRefresh: () {
+          // Use the smart error widget so we only show
+          // "No internet" when it's actually a network issue.
+          return NoInternetErrorWidget(
+            errorMessage: state.errorMessage,
+            onRetry: () {
               context.read<CampusDriveBloc>().add(
                 const LoadMyApplicationsEvent(),
               );
@@ -87,6 +90,10 @@ class _MyApplicationsListState extends State<MyApplicationsList> {
                     AppRoutes.campusApplicationDetailsWithId(
                       application.id.toString(),
                     ),
+                    extra: {
+                      'applicationId': application.id,
+                      'driveId': application.driveId,
+                    },
                   );
                 },
               );

@@ -769,12 +769,40 @@ class _HomePageState extends State<HomePage>
                 description.contains(filterLower);
 
           case 'salary':
-            final salary = job['salary']?.toString() ?? '';
-            return salary.toLowerCase().contains(filterValue.toLowerCase());
+            // Use salary RANGE overlap logic:
+            // If the job's [min, max] salary overlaps the selected filter range,
+            // we include it. This way a job with 14K–20K shows up in both
+            // 10K–15K and 15K–20K filters.
+            final salaryText = job['salary']?.toString() ?? '';
+            final range = _parseSalaryRangeToInt(salaryText);
+            if (range == null) return false;
+
+            final minSalary = range['min']!;
+            final maxSalary = range['max']!;
+
+            switch (filterValue) {
+              case '₹0 - ₹10K':
+                return _salaryOverlaps(minSalary, maxSalary, 0, 10000);
+              case '₹10K - ₹15K':
+                return _salaryOverlaps(minSalary, maxSalary, 10000, 15000);
+              case '₹15K - ₹20K':
+                return _salaryOverlaps(minSalary, maxSalary, 15000, 20000);
+              case '₹20K - ₹30K':
+                return _salaryOverlaps(minSalary, maxSalary, 20000, 30000);
+              case 'Above ₹30K':
+                return _salaryOverlaps(minSalary, maxSalary, 30000, null);
+              default:
+                // Fallback to substring match if an unknown value appears
+                return salaryText
+                    .toLowerCase()
+                    .contains(filterValue.toLowerCase());
+            }
 
           case 'location':
+            // Match predefined city names inside the job's location text.
             final location = job['location']?.toString().toLowerCase() ?? '';
-            return location.contains(filterValue.toLowerCase());
+            final city = filterValue.toLowerCase();
+            return location.contains(city);
 
           case 'job_type':
             final jobType =
@@ -811,6 +839,59 @@ class _HomePageState extends State<HomePage>
     }
 
     return filteredJobs;
+  }
+
+  /// Parse salary string into a [min, max] range (in rupees per month).
+  /// Works with formats like:
+  /// - '₹16.0K - ₹22.0K'
+  /// - '₹14K-20K'
+  /// - '₹2.5 LPA'
+  Map<String, int>? _parseSalaryRangeToInt(String salaryText) {
+    if (salaryText.isEmpty) return null;
+
+    final regex = RegExp(r'([\d]+(?:\.\d+)?)');
+    final matches = regex.allMatches(salaryText).toList();
+    if (matches.isEmpty) return null;
+
+    // If only one number, treat it as both min and max
+    final firstStr = matches.first.group(1);
+    final lastStr = matches.last.group(1);
+    if (firstStr == null || lastStr == null) return null;
+
+    final firstVal = double.tryParse(firstStr);
+    final lastVal = double.tryParse(lastStr);
+    if (firstVal == null || lastVal == null) return null;
+
+    final lower = salaryText.toLowerCase();
+
+    int toRupees(double v) {
+      if (lower.contains('lpa') ||
+          lower.contains('lac') ||
+          lower.contains('lakh')) {
+        // Lakhs per annum -> approx per month
+        return (v * 100000 / 12).round();
+      } else if (lower.contains('k')) {
+        // Thousands per month
+        return (v * 1000).round();
+      } else {
+        return v.round();
+      }
+    }
+
+    final min = toRupees(firstVal);
+    final max = toRupees(lastVal);
+
+    return {
+      'min': min <= max ? min : max,
+      'max': max >= min ? max : min,
+    };
+  }
+
+  /// Check if job salary range [jobMin, jobMax] overlaps filter range [filterMin, filterMax].
+  /// If filterMax is null, treat it as "no upper limit".
+  bool _salaryOverlaps(int jobMin, int jobMax, int filterMin, int? filterMax) {
+    final effectiveFilterMax = filterMax ?? 1 << 31; // large number as infinity
+    return jobMax >= filterMin && jobMin <= effectiveFilterMax;
   }
 
   /// Builds the recommended jobs section
@@ -1291,6 +1372,35 @@ class _FilterModalContentState extends State<_FilterModalContent> {
         return ['All', 'Full-Time', 'Part-Time', 'Internship'];
       case 'work_mode':
         return ['All', 'Remote', 'On-site'];
+      case 'location':
+        // Fixed list of major Indian cities relevant for ITI/technical jobs
+        return [
+          'All',
+          'Pune',
+          'Nagpur',
+          'Mumbai',
+          'Delhi',
+          'Noida',
+          'Gurgaon',
+          'Bengaluru',
+          'Hyderabad',
+          'Chennai',
+          'Kolkata',
+          'Ahmedabad',
+          'Surat',
+          'Indore',
+          'Jaipur',
+        ];
+      case 'salary':
+        // Show user-friendly salary ranges instead of raw salary text
+        return [
+          'All',
+          '₹0 - ₹10K',
+          '₹10K - ₹15K',
+          '₹15K - ₹20K',
+          '₹20K - ₹30K',
+          'Above ₹30K',
+        ];
       default:
         // For dynamic filters (fields, salary, location), use getFilterOptions
         return [];

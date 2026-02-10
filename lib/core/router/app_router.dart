@@ -619,7 +619,23 @@ class AppRouter {
         name: 'campusApplicationDetails',
         builder: (context, state) {
           final id = state.pathParameters['id'] ?? '0';
-          return ApplicationDetailsScreen(applicationId: id);
+          int? driveId;
+
+          // When navigating from within the app we pass extra data that
+          // includes the related driveId. Use it if available so that the
+          // details API can send both application_id and drive_id.
+          final extra = state.extra;
+          if (extra is Map<String, dynamic>) {
+            final rawDriveId = extra['driveId'];
+            if (rawDriveId != null) {
+              driveId = int.tryParse(rawDriveId.toString());
+            }
+          }
+
+          return ApplicationDetailsScreen(
+            applicationId: id,
+            driveId: driveId,
+          );
         },
       ),
 

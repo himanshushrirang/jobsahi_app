@@ -51,10 +51,17 @@ class LoadMyApplicationsEvent extends CampusDriveEvent {
 class LoadApplicationDetailsEvent extends CampusDriveEvent {
   final int applicationId;
 
-  const LoadApplicationDetailsEvent(this.applicationId);
+  /// Optional drive ID to satisfy backend that expects drive_id
+  /// for fetching application details.
+  final int? driveId;
+
+  const LoadApplicationDetailsEvent({
+    required this.applicationId,
+    this.driveId,
+  });
 
   @override
-  List<Object?> get props => [applicationId];
+  List<Object?> get props => [applicationId, driveId];
 }
 
 /// Refresh live drives

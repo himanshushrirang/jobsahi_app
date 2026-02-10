@@ -123,9 +123,12 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         isDetailsLoading: true,
         errorMessage: null,
       ));
-      
-      final application = await _repository.getApplicationDetails(event.applicationId);
-      
+
+      final application = await _repository.getApplicationDetails(
+        applicationId: event.applicationId,
+        driveId: event.driveId,
+      );
+
       emit(state.copyWith(
         status: CampusDriveStatus.success,
         selectedApplicationDetails: application,

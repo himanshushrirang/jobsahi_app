@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.jobsahi.app",
+      "sha256_cert_fingerprints": [
+        "CD:A4:29:FE:07:3F:8B:BA:AF:7B:9C:3C:EE:6C:F9:53:07:0F:FC:BA:17:32:C1:16:50:12:0B:C7:FF:1D:9B:CE"
+      ]
+    }
+  }
+]
