@@ -269,38 +269,30 @@ class FcmService {
 
     final data = message.data;
     final type = data['type'] as String?;
-    final jobId = data['job_id'] as String?;
 
-    if (type == null) return;
+    if (type == null) {
+      AppRouter.push(AppRoutes.home);
+      return;
+    }
 
     switch (type) {
-      case 'new_job':
-        if (jobId != null) {
-          AppRouter.push(AppRoutes.jobDetailsWithId(jobId));
-        } else {
-          AppRouter.push(AppRoutes.home);
-        }
+      case 'application_submitted':
+        AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '0'});
         break;
 
       case 'shortlisted':
-        // Navigate to application tracker or specific application
-        if (jobId != null) {
-          AppRouter.push(AppRoutes.studentApplicationDetailWithId(jobId));
-        } else {
-          AppRouter.push(AppRoutes.applicationTracker);
-        }
+        AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '1'});
         break;
 
       case 'selected':
-        // Navigate to application success page or application tracker
-        if (jobId != null) {
-          AppRouter.push(AppRoutes.jobApplicationSuccessWithId(jobId));
-        } else {
-          AppRouter.push(AppRoutes.applicationTracker);
-        }
+        AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '2'});
         break;
 
+      case 'new_job':
+      case 'admin_push':
+      case 'general':
       default:
+        // Admin updates and other general notifications go to home
         AppRouter.push(AppRoutes.home);
         break;
     }
@@ -311,111 +303,42 @@ class FcmService {
     debugPrint('👆 Local notification tapped: ${response.payload}');
     
     if (response.payload == null || response.payload!.isEmpty) {
-      // If no payload, just navigate to home
       AppRouter.push(AppRoutes.home);
       return;
     }
 
     try {
-      // ✅ Parse payload - it's stored as JSON string
-      final payloadJson = response.payload!;
-      final Map<String, dynamic> data = jsonDecode(payloadJson);
-      
+      final Map<String, dynamic> data = jsonDecode(response.payload!);
       final type = data['type'] as String?;
-      final jobId = data['job_id'] as String?;
-      
-      // Navigate based on notification type
-      if (type != null) {
-        switch (type) {
-          case 'new_job':
-            if (jobId != null) {
-              AppRouter.push(AppRoutes.jobDetailsWithId(jobId));
-            } else {
-              AppRouter.push(AppRoutes.home);
-            }
-            break;
-            
-          case 'shortlisted':
-            if (jobId != null) {
-              AppRouter.push(AppRoutes.studentApplicationDetailWithId(jobId));
-            } else {
-              AppRouter.push(AppRoutes.applicationTracker);
-            }
-            break;
-            
-          case 'selected':
-            if (jobId != null) {
-              AppRouter.push(AppRoutes.jobApplicationSuccessWithId(jobId));
-            } else {
-              AppRouter.push(AppRoutes.applicationTracker);
-            }
-            break;
-            
-          default:
-            AppRouter.push(AppRoutes.home);
-            break;
-        }
-      } else {
-        // If type not found, navigate to home
+
+      if (type == null) {
         AppRouter.push(AppRoutes.home);
+        return;
       }
+
+       switch (type) {
+         case 'application_submitted':
+           AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '0'});
+           break;
+ 
+         case 'shortlisted':
+           AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '1'});
+           break;
+ 
+         case 'selected':
+           AppRouter.push(AppRoutes.applicationTracker, queryParameters: {'tabIndex': '2'});
+           break;
+ 
+         case 'new_job':
+         case 'admin_push':
+         case 'general':
+         default:
+           AppRouter.push(AppRoutes.home);
+           break;
+       }
     } catch (e) {
       debugPrint('🔴 Error parsing notification payload: $e');
-      debugPrint('🔴 Payload: ${response.payload}');
-      // Fallback: try to extract from string format if JSON parsing fails
-      try {
-        final payload = response.payload!;
-        String? type;
-        String? jobId;
-        
-        // Try to extract type and job_id using simple string matching
-        if (payload.contains('type')) {
-          final typeIndex = payload.indexOf('type');
-          final afterType = payload.substring(typeIndex);
-          final colonIndex = afterType.indexOf(':');
-          if (colonIndex != -1) {
-            final valuePart = afterType.substring(colonIndex + 1).trim();
-            // Extract value (remove quotes if present)
-            final cleanValue = valuePart
-                .replaceAll('"', '')
-                .replaceAll("'", '')
-                .split(',')[0]
-                .split('}')[0]
-                .trim();
-            type = cleanValue;
-          }
-        }
-        
-        if (payload.contains('job_id')) {
-          final jobIdIndex = payload.indexOf('job_id');
-          final afterJobId = payload.substring(jobIdIndex);
-          final colonIndex = afterJobId.indexOf(':');
-          if (colonIndex != -1) {
-            final valuePart = afterJobId.substring(colonIndex + 1).trim();
-            // Extract numeric value
-            final cleanValue = valuePart
-                .replaceAll('"', '')
-                .replaceAll("'", '')
-                .split(',')[0]
-                .split('}')[0]
-                .trim();
-            jobId = cleanValue;
-          }
-        }
-        
-        if (type == 'selected' && jobId != null) {
-          AppRouter.push(AppRoutes.jobApplicationSuccessWithId(jobId));
-        } else if (type == 'shortlisted' && jobId != null) {
-          AppRouter.push(AppRoutes.studentApplicationDetailWithId(jobId));
-        } else if (type == 'new_job' && jobId != null) {
-          AppRouter.push(AppRoutes.jobDetailsWithId(jobId));
-        } else {
-          AppRouter.push(AppRoutes.home);
-        }
-      } catch (e2) {
-        debugPrint('🔴 Error in fallback parsing: $e2');
-        AppRouter.push(AppRoutes.home);
-      }
+      AppRouter.push(AppRoutes.home);
     }
   }
 

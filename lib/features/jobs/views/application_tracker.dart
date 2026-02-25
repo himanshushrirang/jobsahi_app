@@ -15,8 +15,14 @@ import '../bloc/jobs_state.dart';
 class ApplicationTrackerScreen extends StatefulWidget {
   /// Whether this screen is opened from profile navigation
   final bool isFromProfile;
+  /// Initial tab index to show (0: Applied, 1: Shortlisted, 2: Hired)
+  final int initialTabIndex;
 
-  const ApplicationTrackerScreen({super.key, this.isFromProfile = false});
+  const ApplicationTrackerScreen({
+    super.key,
+    this.isFromProfile = false,
+    this.initialTabIndex = 0,
+  });
 
   @override
   State<ApplicationTrackerScreen> createState() =>
@@ -41,14 +47,21 @@ class _ApplicationTrackerScreenState extends State<ApplicationTrackerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return _ApplicationTrackerScreenView(isFromProfile: widget.isFromProfile);
+    return _ApplicationTrackerScreenView(
+      isFromProfile: widget.isFromProfile,
+      initialTabIndex: widget.initialTabIndex,
+    );
   }
 }
 
 class _ApplicationTrackerScreenView extends StatefulWidget {
   final bool isFromProfile;
+  final int initialTabIndex;
 
-  const _ApplicationTrackerScreenView({required this.isFromProfile});
+  const _ApplicationTrackerScreenView({
+    required this.isFromProfile,
+    required this.initialTabIndex,
+  });
 
   @override
   State<_ApplicationTrackerScreenView> createState() =>
@@ -73,6 +86,7 @@ class _ApplicationTrackerScreenViewState
     _tabController = TabController(
       length: 3,
       vsync: this,
+      initialIndex: widget.initialTabIndex,
       animationDuration: const Duration(milliseconds: 400),
     );
   }

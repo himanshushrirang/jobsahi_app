@@ -33,21 +33,19 @@ class _HomeScreenState extends State<HomeScreen> {
     context.read<HomeBloc>().add(const LoadHomeDataEvent());
 
     // If coming from login/OAuth flow, prompt for phone immediately on dashboard entry
-    // COMMENTED OUT: Phone popup temporarily disabled
-    // WidgetsBinding.instance.addPostFrameCallback((_) {
-    //   _maybePromptPhoneOnEntry();
-    // });
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _maybePromptPhoneOnEntry();
+    });
   }
 
-  // COMMENTED OUT: Phone popup temporarily disabled
-  // Future<void> _maybePromptPhoneOnEntry() async {
-  //   if (!mounted || _handledEntryPhonePrompt) return;
-  //   _handledEntryPhonePrompt = true;
+  Future<void> _maybePromptPhoneOnEntry() async {
+    if (!mounted || _handledEntryPhonePrompt) return;
+    _handledEntryPhonePrompt = true;
 
-  //   // Run the phone check on dashboard entry.
-  //   // ApplicationUtils has an internal session guard so this won't repeat.
-  //   await ApplicationUtils.promptPhoneOnDashboardEntry(context: context);
-  // }
+    // Run the phone check on dashboard entry.
+    // ApplicationUtils has an internal session guard so this won't repeat.
+    await ApplicationUtils.promptPhoneOnDashboardEntry(context: context);
+  }
 
   @override
   Widget build(BuildContext context) {

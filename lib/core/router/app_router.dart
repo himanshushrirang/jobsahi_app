@@ -353,7 +353,11 @@ class AppRouter {
             builder: (context, state) {
               final fromProfile =
                   state.uri.queryParameters['fromProfile'] == 'true';
-              return ApplicationTrackerScreen(isFromProfile: fromProfile);
+              final tabIndex = int.tryParse(state.uri.queryParameters['tabIndex'] ?? '0') ?? 0;
+              return ApplicationTrackerScreen(
+                isFromProfile: fromProfile,
+                initialTabIndex: tabIndex,
+              );
             },
           ),
           GoRoute(
