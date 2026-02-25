@@ -60,6 +60,8 @@ class ApplicationUtils {
     debugPrint('🔵 [ApplicationUtils] Dashboard entry API phone: "$phone"');
 
     if (phone == null || phone.isEmpty) {
+      // Try to get raw phone even if invalid for pre-filling
+      final rawPhone = _getRawPhoneFromProfile(resolvedState.userProfile);
       _dashboardPhonePromptShown = true;
       await _showPhoneRequiredDialog(
         context,
@@ -67,8 +69,26 @@ class ApplicationUtils {
         message:
             'अपना मोबाइल नंबर अपडेट करें, ताकि सभी ज़रूरी सूचनाएँ और अपडेट समय पर आप तक पहुँच सकें।',
         actionButtonText: 'Save',
+        initialPhone: rawPhone,
       );
     }
+  }
+
+  /// Extracts any phone number from the profile map regardless of validity
+  static String? _getRawPhoneFromProfile(Map<String, dynamic> profile) {
+    final keys = ['phone', 'phone_number', 'mobile', 'mobile_number'];
+    for (final key in keys) {
+      final val = profile[key]?.toString().trim();
+      if (val != null && val.isNotEmpty) return val;
+    }
+    final personalInfo = profile['personal_info'];
+    if (personalInfo is Map<String, dynamic>) {
+      for (final key in keys) {
+        final val = personalInfo[key]?.toString().trim();
+        if (val != null && val.isNotEmpty) return val;
+      }
+    }
+    return null;
   }
 
   /// Forces a profile refresh and waits for the next loaded/error state.
@@ -114,18 +134,19 @@ class ApplicationUtils {
     return null;
   }
 
-  /// Public helper to show the strict "phone required" popup.
   static Future<void> showPhoneRequiredDialog(
     BuildContext context, {
     String? title,
     String? message,
     String? actionButtonText,
+    String? initialPhone,
   }) {
     return _showPhoneRequiredDialog(
       context,
       title: title,
       message: message,
       actionButtonText: actionButtonText,
+      initialPhone: initialPhone,
     );
   }
 
@@ -134,8 +155,9 @@ class ApplicationUtils {
     String? title,
     String? message,
     String? actionButtonText,
+    String? initialPhone,
   }) async {
-    final phoneController = TextEditingController();
+    final phoneController = TextEditingController(text: initialPhone);
     String? fieldError;
     bool isSaving = false;
 
@@ -164,10 +186,34 @@ class ApplicationUtils {
 
               try {
                 final apiService = sl<ApiService>();
-                await apiService.put(
+                // Changed back to put as the PHP backend strictly requires PUT
+                final response = await apiService.put(
                   AppConstants.updatePhoneNumberEndpoint,
                   data: {'phone_number': digits},
                 );
+
+                debugPrint(
+                  '🔵 [ApplicationUtils] Phone update response: ${response.statusCode} - ${response.data}',
+                );
+
+                // Handle cases where API returns 200 but with an error status in body
+                final responseData = response.data;
+                if (responseData is Map<String, dynamic>) {
+                  final status = responseData['status'];
+                  final success = responseData['success'];
+                  // Some APIs use 'status', some use 'success'
+                  if ((status != null && status == false) ||
+                      (success != null && success == false)) {
+                    setState(() {
+                      fieldError =
+                          responseData['message'] ??
+                          responseData['msg'] ??
+                          'Unable to save phone number';
+                      isSaving = false;
+                    });
+                    return;
+                  }
+                }
 
                 final profileBloc = context.read<ProfileBloc>();
                 profileBloc.add(const LoadProfileDataEvent(forceRefresh: true));
@@ -176,8 +222,13 @@ class ApplicationUtils {
                   Navigator.of(dialogContext).pop();
                 }
               } catch (e) {
+                debugPrint('🔴 [ApplicationUtils] Error saving phone number: $e');
                 setState(() {
-                  fieldError = 'Unable to save phone number. Please try again.';
+                  // Try to show a more descriptive error if possible
+                  final errorMsg = e.toString().contains('Exception:') 
+                      ? e.toString().split('Exception:').last.trim()
+                      : 'Unable to save phone number. Please try again.';
+                  fieldError = errorMsg.length > 60 ? 'Unable to save phone number. Please try again.' : errorMsg;
                   isSaving = false;
                 });
               }
