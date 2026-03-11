@@ -223,7 +223,7 @@ class AppConstants {
 
   /// Production server base URL
   static const String baseUrl =
-      'https://jobsahi.com/api';
+      'https://magenta-buffalo-115920.hostingersite.com/api';
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';

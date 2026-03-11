@@ -131,23 +131,6 @@ class _ApplicationCard extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: AppConstants.successColor,
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.smallBorderRadius,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.assignment_turned_in,
-                      color: Colors.white,
-                      size: 24,
-                    ),
-                  ),
-                  const SizedBox(width: AppConstants.defaultPadding),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,9 +150,58 @@ class _ApplicationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  _buildStatusBadge(application.status),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      if (application.preferences.any((p) => p.status == 'selected' && p.joiningDate != null && p.joiningDate!.isNotEmpty)) ...[
+                        _buildSimpleBadge(
+                          application.preferences.firstWhere((p) => p.status == 'selected' && p.joiningDate != null && p.joiningDate!.isNotEmpty).joiningDate!,
+                          Icons.calendar_month,
+                        ),
+                        const SizedBox(width: 8),
+                      ],
+                      _buildStatusBadge(
+                        application.preferences.any((p) => p.status == 'selected') 
+                            ? 'selected' 
+                            : application.status
+                      ),
+                    ],
+                  ),
                 ],
               ),
+              // Show selection info if selected
+              if (application.preferences.any((p) => p.status == 'selected')) ...[
+                const SizedBox(height: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppConstants.successColor.withOpacity(0.05),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: AppConstants.successColor.withOpacity(0.2)),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.stars, color: AppConstants.successColor, size: 20),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Selected for: ${application.preferences.firstWhere((p) => p.status == 'selected').companyName ?? 'Company'}',
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.bold,
+                                color: AppConstants.successColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               if (application.preferences.isNotEmpty) ...[
                 const SizedBox(height: 16),
                 Row(
@@ -195,19 +227,32 @@ class _ApplicationCard extends StatelessWidget {
                   spacing: 8,
                   runSpacing: 8,
                   children: application.preferences.map((pref) {
+                    final isSelected = pref.status == 'selected';
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
-                        color: Colors.grey[100],
+                        color: isSelected ? AppConstants.successColor.withOpacity(0.1) : Colors.grey[100],
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Colors.grey[300]!),
-                      ),
-                      child: Text(
-                        pref.companyName ?? 'Company ${pref.companyId}',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppConstants.textSecondaryColor,
+                        border: Border.all(
+                          color: isSelected ? AppConstants.successColor : Colors.grey[300]!,
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          if (isSelected) ...[
+                            const Icon(Icons.check_circle, size: 12, color: AppConstants.successColor),
+                            const SizedBox(width: 4),
+                          ],
+                          Text(
+                            pref.companyName ?? 'Company ${pref.companyId}',
+                            style: TextStyle(
+                              fontSize: 12,
+                              color: isSelected ? AppConstants.successColor : AppConstants.textSecondaryColor,
+                              fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                            ),
+                          ),
+                        ],
                       ),
                     );
                   }).toList(),
@@ -278,18 +323,26 @@ class _ApplicationCard extends StatelessWidget {
   Widget _buildStatusBadge(String status) {
     Color color;
     Color bgColor;
+    String displayStatus = status;
+
     switch (status.toLowerCase()) {
       case 'accepted':
       case 'selected':
+        final isSelected = status.toLowerCase() == 'selected';
+        color = isSelected ? Colors.white : AppConstants.successColor;
+        bgColor = isSelected ? AppConstants.successColor : AppConstants.successColor.withOpacity(0.1);
+        displayStatus = isSelected ? "Selected" : "Registered";
+        break;
       case 'pending':
         color = AppConstants.successColor;
         bgColor = AppConstants.successColor.withOpacity(0.1);
-        status = "Registered";
+        displayStatus = "Registered";
         break;
 
       case 'rejected':
         color = AppConstants.errorColor;
         bgColor = AppConstants.errorColor.withOpacity(0.1);
+        displayStatus = "Rejected";
         break;
 
       default:
@@ -305,12 +358,38 @@ class _ApplicationCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Text(
-        status.toUpperCase(),
+        displayStatus.toUpperCase(),
         style: TextStyle(
           fontSize: 10,
           fontWeight: FontWeight.bold,
           color: color,
         ),
+      ),
+    );
+  }
+
+  Widget _buildSimpleBadge(String text, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppConstants.primaryColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppConstants.primaryColor.withOpacity(0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 12, color: AppConstants.primaryColor),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 10,
+              fontWeight: FontWeight.bold,
+              color: AppConstants.primaryColor,
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -108,6 +108,11 @@ class CampusPreference {
   final List<String> jobRoles;
   final Map<String, dynamic> criteria;
   final int? vacancies;
+  final String? status;
+  final String? joiningDate;
+  final String? narration;
+  final String? joinedStatus;
+  final String? notJoinedReason;
 
   CampusPreference({
     required this.preferenceNumber,
@@ -118,6 +123,11 @@ class CampusPreference {
     this.jobRoles = const [],
     this.criteria = const {},
     this.vacancies,
+    this.status,
+    this.joiningDate,
+    this.narration,
+    this.joinedStatus,
+    this.notJoinedReason,
   });
 
   factory CampusPreference.fromJson(Map<String, dynamic> json) {
@@ -139,7 +149,7 @@ class CampusPreference {
 
     return CampusPreference(
       preferenceNumber: _toInt(json['preference_number']) ?? 0,
-      driveCompanyId: _toInt(json['id']), // This is cdc.id from API response
+      driveCompanyId: _toInt(json['drive_company_id'] ?? json['id']), // Try drive_company_id first, then id
       companyId: _toInt(json['company_id']),
       companyName: json['company_name']?.toString(),
       logo: json['logo']?.toString(),
@@ -149,6 +159,11 @@ class CampusPreference {
           [],
       criteria: _parseCriteria(json['criteria']),
       vacancies: _toInt(json['vacancies']),
+      status: json['status']?.toString(),
+      joiningDate: json['joining_date']?.toString(),
+      narration: json['narration']?.toString(),
+      joinedStatus: json['joined_status']?.toString(),
+      notJoinedReason: json['not_joined_reason']?.toString(),
     );
   }
 }

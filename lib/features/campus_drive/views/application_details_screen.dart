@@ -143,25 +143,8 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: AppConstants.successColor,
-                        borderRadius: BorderRadius.circular(
-                          AppConstants.smallBorderRadius,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.assignment_turned_in,
-                        color: Colors.white,
-                        size: 24,
-                      ),
-                    ),
-                    const SizedBox(width: AppConstants.defaultPadding),
+                    const SizedBox(width: 4),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -185,7 +168,30 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
                         ],
                       ),
                     ),
-                    _buildStatusBadge(application.status),
+                    const SizedBox(width: 8),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        _buildStatusBadge(
+                          application.preferences.any((p) => p.status == 'selected') 
+                              ? 'selected' 
+                              : application.status
+                        ),
+                        if (application.preferences.any((p) => p.status == 'selected' && p.joinedStatus != null && p.joinedStatus!.isNotEmpty)) ...[
+                          const SizedBox(height: 8),
+                          _buildJoinedStatusBadge(
+                            application.preferences.firstWhere((p) => p.status == 'selected' && p.joinedStatus != null && p.joinedStatus!.isNotEmpty).joinedStatus!
+                          ),
+                        ],
+                        if (application.preferences.any((p) => p.status == 'selected' && p.joiningDate != null && p.joiningDate!.isNotEmpty)) ...[
+                          const SizedBox(height: 8),
+                          _buildSimpleBadge(
+                            application.preferences.firstWhere((p) => p.status == 'selected' && p.joiningDate != null && p.joiningDate!.isNotEmpty).joiningDate!,
+                            Icons.calendar_month,
+                          ),
+                        ],
+                      ],
+                    ),
                   ],
                 ),
                 const SizedBox(height: 24),
@@ -258,18 +264,26 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
     Color color;
     Color bgColor;
 
+    String displayStatus = status;
+
     switch (status.toLowerCase()) {
       case 'accepted':
       case 'selected':
+        final isSelected = status.toLowerCase() == 'selected';
+        color = isSelected ? Colors.white : AppConstants.successColor;
+        bgColor = isSelected ? AppConstants.successColor : AppConstants.successColor.withOpacity(0.1);
+        displayStatus = isSelected ? "Selected" : "Registered";
+        break;
       case 'pending':
         color = AppConstants.successColor;
         bgColor = AppConstants.successColor.withOpacity(0.1);
-        status = "Registered";
+        displayStatus = "Registered";
         break;
 
       case 'rejected':
         color = AppConstants.errorColor;
         bgColor = AppConstants.errorColor.withOpacity(0.1);
+        displayStatus = "Rejected";
         break;
 
       default:
@@ -285,12 +299,57 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         borderRadius: BorderRadius.circular(20),
       ),
       child: Text(
-        status.toUpperCase(),
+        displayStatus.toUpperCase(),
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.bold,
           color: color,
         ),
+      ),
+    );
+  }
+
+  Widget _buildJoinedStatusBadge(String status) {
+    final bool isJoined = status.toLowerCase() == 'joined';
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: isJoined ? Colors.green : Colors.red,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        isJoined ? "JOINED" : "NOT JOINED",
+        style: const TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: Colors.white,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSimpleBadge(String text, IconData icon) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(
+        color: AppConstants.primaryColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppConstants.primaryColor.withOpacity(0.2)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: AppConstants.primaryColor),
+          const SizedBox(width: 4),
+          Text(
+            text,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.bold,
+              color: AppConstants.primaryColor,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -345,11 +404,25 @@ class _PreferenceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isSelected = preference.status == 'selected';
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isSelected ? Colors.green.shade50.withOpacity(0.5) : Colors.white,
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(
+          color: isSelected ? AppConstants.successColor : Colors.grey.shade200,
+          width: isSelected ? 1.5 : 1,
+        ),
+        boxShadow: isSelected
+            ? [
+                BoxShadow(
+                  color: AppConstants.successColor.withOpacity(0.1),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                )
+              ]
+            : null,
       ),
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       child: Column(
@@ -363,8 +436,8 @@ class _PreferenceCard extends StatelessWidget {
                 width: 32,
                 height: 32,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(
-                  color: AppConstants.primaryColor,
+                decoration: BoxDecoration(
+                  color: isSelected ? AppConstants.successColor : AppConstants.primaryColor,
                   shape: BoxShape.circle,
                 ),
                 child: Text(
@@ -378,41 +451,6 @@ class _PreferenceCard extends StatelessWidget {
               ),
               const SizedBox(width: 16),
 
-              // Company Logo
-              if (preference.logo != null && preference.logo!.isNotEmpty)
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: Image.network(
-                    preference.logo!,
-                    width: 50,
-                    height: 50,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        width: 50,
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: Colors.grey[200],
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: const Icon(Icons.business, color: Colors.grey),
-                      );
-                    },
-                  ),
-                )
-              else
-                Container(
-                  width: 50,
-                  height: 50,
-                  decoration: BoxDecoration(
-                    color: Colors.grey[200],
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.business, color: Colors.grey),
-                ),
-
-              const SizedBox(width: 16),
-
               // Company Name
               Expanded(
                 child: Column(
@@ -420,10 +458,10 @@ class _PreferenceCard extends StatelessWidget {
                   children: [
                     Text(
                       preference.companyName ?? 'Unknown Company',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: AppConstants.textPrimaryColor,
+                        color: isSelected ? AppConstants.successColor : AppConstants.textPrimaryColor,
                       ),
                     ),
                     if (preference.jobRoles.isNotEmpty) ...[
@@ -456,6 +494,12 @@ class _PreferenceCard extends StatelessWidget {
                   ],
                 ),
               ),
+              if (isSelected)
+                const Icon(
+                  Icons.verified,
+                  color: AppConstants.successColor,
+                  size: 24,
+                ),
             ],
           ),
 
@@ -485,40 +529,254 @@ class _PreferenceCard extends StatelessWidget {
                           : '')
                       .join(' ');
 
-              String displayValue = value is List
-                  ? (value).join(', ')
-                  : value.toString();
+              String displayValue = value is List ? (value).join(', ') : value.toString();
+
+              if (displayValue.trim().isEmpty || displayValue == 'null') {
+                return const SizedBox.shrink();
+              }
 
               return Padding(
-                padding: const EdgeInsets.only(bottom: 8.0),
-                child: Row(
+                padding: const EdgeInsets.only(bottom: 12.0),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(
-                      width: 120,
-                      child: Text(
-                        displayKey,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppConstants.textSecondaryColor,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    Text(
+                      displayKey,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppConstants.textSecondaryColor,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    Expanded(
-                      child: Text(
-                        displayValue,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          color: AppConstants.textPrimaryColor,
-                          fontWeight: FontWeight.w500,
-                        ),
+                    const SizedBox(height: 4),
+                    Text(
+                      displayValue,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: AppConstants.textPrimaryColor,
+                        fontWeight: FontWeight.w500,
                       ),
                     ),
                   ],
                 ),
               );
             }),
+          ],
+
+          // Moved Status and Narration below Eligibility/Criteria
+          if (preference.status != null && preference.status != 'pending') ...[
+            const SizedBox(height: 16),
+            const Divider(),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: isSelected
+                        ? AppConstants.successColor
+                        : (preference.status == 'rejected'
+                            ? AppConstants.errorColor.withOpacity(0.1)
+                            : Colors.blue.withOpacity(0.1)),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: isSelected
+                          ? AppConstants.successColor
+                          : (preference.status == 'rejected'
+                              ? AppConstants.errorColor.withOpacity(0.3)
+                              : Colors.blue.withOpacity(0.3)),
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        isSelected
+                            ? Icons.check_circle
+                            : (preference.status == 'rejected' ? Icons.cancel : Icons.info),
+                        size: 14,
+                        color: isSelected
+                            ? Colors.white
+                            : (preference.status == 'rejected' ? AppConstants.errorColor : Colors.blue),
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        preference.status!.toUpperCase(),
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          color: isSelected
+                              ? Colors.white
+                              : (preference.status == 'rejected' ? AppConstants.errorColor : Colors.blue),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (isSelected && preference.joiningDate != null && preference.joiningDate!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppConstants.primaryColor,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: AppConstants.primaryColor),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const Icon(
+                          Icons.calendar_month,
+                          size: 14,
+                          color: Colors.white,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          preference.joiningDate!,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                if (isSelected && preference.joinedStatus != null && preference.joinedStatus!.isNotEmpty) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: preference.joinedStatus == 'joined' ? Colors.green : Colors.red,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      preference.joinedStatus == 'joined' ? 'JOINED' : 'NOT JOINED',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ],
+
+          if (isSelected || (preference.narration != null && preference.narration!.isNotEmpty)) ...[
+            const SizedBox(height: 16),
+            if (preference.joinedStatus == 'not_joined' && preference.notJoinedReason != null && preference.notJoinedReason!.isNotEmpty) ...[
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                margin: const EdgeInsets.only(bottom: 8),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: Colors.red.shade100),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Non-Joining Reason:',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.red,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      preference.notJoinedReason!,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Colors.red.shade900,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 16),
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppConstants.successColor,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(4),
+                  topRight: Radius.circular(16),
+                  bottomLeft: Radius.circular(16),
+                  bottomRight: Radius.circular(16),
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppConstants.successColor.withOpacity(0.3),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 12,
+                    backgroundColor: Colors.white.withOpacity(0.2),
+                    child: const Icon(Icons.business, size: 14, color: Colors.white),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          preference.companyName ?? 'Company',
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        if (preference.joiningDate != null) ...[
+                          Row(
+                            children: [
+                              const Icon(Icons.calendar_month, size: 14, color: Colors.white),
+                              const SizedBox(width: 8),
+                              Text(
+                                'Joining Date: ${preference.joiningDate}',
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (isSelected || (preference.narration != null && preference.narration!.isNotEmpty)) ...[
+                          Text(
+                            (preference.narration != null && preference.narration!.isNotEmpty)
+                                ? preference.narration!
+                                : "Congratulations! You have been selected.",
+                            style: const TextStyle(
+                              fontSize: 13,
+                              color: Colors.white,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ],
       ),
