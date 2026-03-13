@@ -94,6 +94,36 @@ class CampusDrive {
   }
 }
 
+/// Lightweight model for home strip: id, title, start_date, end_date (from get_live_drives_summary API)
+class LiveDriveSummary {
+  final int id;
+  final String title;
+  final String startDate;
+  final String endDate;
+
+  LiveDriveSummary({
+    required this.id,
+    required this.title,
+    required this.startDate,
+    this.endDate = '',
+  });
+
+  factory LiveDriveSummary.fromJson(Map<String, dynamic> json) {
+    int? _toInt(dynamic value) {
+      if (value == null) return null;
+      if (value is int) return value;
+      if (value is String) return int.tryParse(value);
+      return null;
+    }
+    return LiveDriveSummary(
+      id: _toInt(json['id']) ?? 0,
+      title: json['title']?.toString() ?? '',
+      startDate: json['start_date']?.toString() ?? '',
+      endDate: json['end_date']?.toString() ?? '',
+    );
+  }
+}
+
 /// Campus Drive Company Model
 /// Represents a company participating in a campus drive
 class CampusDriveCompany {

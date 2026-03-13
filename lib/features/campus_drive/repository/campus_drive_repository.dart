@@ -5,6 +5,8 @@ import '../models/campus_application.dart';
 
 /// Abstract interface for campus drive repository
 abstract class CampusDriveRepository {
+  /// Lightweight list for home strip: id, title, start_date only
+  Future<List<LiveDriveSummary>> getLiveDrivesSummary();
   Future<List<CampusDrive>> getLiveDrives();
   Future<CampusDriveDetails> getDriveDetails(int driveId);
   Future<CampusApplication> applyToDrive({
@@ -34,6 +36,32 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
 
   CampusDriveRepositoryImpl({required ApiService apiService})
       : _apiService = apiService;
+
+  @override
+  Future<List<LiveDriveSummary>> getLiveDrivesSummary() async {
+    try {
+      debugPrint('🔵 [Campus Drive] Fetching live drives summary...');
+      final response = await _apiService.get(
+        '/campus_drive/candidate/get_live_drives_summary.php',
+      );
+      final responseData = response.data as Map<String, dynamic>? ?? {};
+      if (responseData['status'] == true || responseData['status'] == 'success') {
+        final data = responseData['data'] as List<dynamic>? ?? [];
+        final list = data
+            .map((json) => LiveDriveSummary.fromJson(json as Map<String, dynamic>))
+            .toList();
+        debugPrint('✅ [Campus Drive] Fetched ${list.length} live drives summary');
+        return list;
+      } else {
+        throw Exception(
+          responseData['message']?.toString() ?? 'Failed to fetch live drives summary',
+        );
+      }
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error fetching live drives summary: $e');
+      rethrow;
+    }
+  }
 
   @override
   Future<List<CampusDrive>> getLiveDrives() async {

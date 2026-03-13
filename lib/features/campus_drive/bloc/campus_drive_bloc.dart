@@ -16,6 +16,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         super(const CampusDriveState()) {
     // Register event handlers
     on<LoadLiveDrivesEvent>(_onLoadLiveDrives);
+    on<LoadLiveDrivesSummaryEvent>(_onLoadLiveDrivesSummary);
     on<LoadDriveDetailsEvent>(_onLoadDriveDetails);
     on<ApplyToDriveEvent>(_onApplyToDrive);
     on<RefreshLiveDrivesEvent>(_onRefreshLiveDrives);
@@ -51,6 +52,29 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         status: CampusDriveStatus.failure,
         errorMessage: errorMessage,
         isLiveDrivesLoading: false,
+      ));
+    }
+  }
+
+  /// Handle load live drives summary (for home strip: id, title, date only)
+  Future<void> _onLoadLiveDrivesSummary(
+    LoadLiveDrivesSummaryEvent event,
+    Emitter<CampusDriveState> emit,
+  ) async {
+    try {
+      emit(state.copyWith(
+        isLiveDrivesSummaryLoading: true,
+        errorMessage: null,
+      ));
+      final list = await _repository.getLiveDrivesSummary();
+      emit(state.copyWith(
+        liveDrivesSummary: list,
+        isLiveDrivesSummaryLoading: false,
+      ));
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error loading live drives summary: $e');
+      emit(state.copyWith(
+        isLiveDrivesSummaryLoading: false,
       ));
     }
   }

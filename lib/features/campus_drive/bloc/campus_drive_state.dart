@@ -17,6 +17,10 @@ class CampusDriveState extends Equatable {
   final bool isMyApplicationsLoading;
   final bool isDetailsLoading;
 
+  /// Home strip: lightweight list (id, title, start_date only)
+  final List<LiveDriveSummary> liveDrivesSummary;
+  final bool isLiveDrivesSummaryLoading;
+
   const CampusDriveState({
     this.status = CampusDriveStatus.initial,
     this.liveDrives = const [],
@@ -27,6 +31,8 @@ class CampusDriveState extends Equatable {
     this.isLiveDrivesLoading = false,
     this.isMyApplicationsLoading = false,
     this.isDetailsLoading = false,
+    this.liveDrivesSummary = const [],
+    this.isLiveDrivesSummaryLoading = false,
   });
 
   CampusDriveState copyWith({
@@ -39,6 +45,8 @@ class CampusDriveState extends Equatable {
     bool? isLiveDrivesLoading,
     bool? isMyApplicationsLoading,
     bool? isDetailsLoading,
+    List<LiveDriveSummary>? liveDrivesSummary,
+    bool? isLiveDrivesSummaryLoading,
   }) {
     return CampusDriveState(
       status: status ?? this.status,
@@ -50,6 +58,8 @@ class CampusDriveState extends Equatable {
       isLiveDrivesLoading: isLiveDrivesLoading ?? this.isLiveDrivesLoading,
       isMyApplicationsLoading: isMyApplicationsLoading ?? this.isMyApplicationsLoading,
       isDetailsLoading: isDetailsLoading ?? this.isDetailsLoading,
+      liveDrivesSummary: liveDrivesSummary ?? this.liveDrivesSummary,
+      isLiveDrivesSummaryLoading: isLiveDrivesSummaryLoading ?? this.isLiveDrivesSummaryLoading,
     );
   }
 
@@ -64,5 +74,7 @@ class CampusDriveState extends Equatable {
         isLiveDrivesLoading,
         isMyApplicationsLoading,
         isDetailsLoading,
+        liveDrivesSummary,
+        isLiveDrivesSummaryLoading,
       ];
 }

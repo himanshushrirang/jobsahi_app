@@ -12,6 +12,10 @@ import '../../../shared/widgets/common/custom_tab_structure.dart';
 import '../../../shared/widgets/cards/job_card.dart';
 import '../../../shared/widgets/activity_tracker.dart';
 import '../../../shared/services/home_cache_service.dart';
+import '../../campus_drive/bloc/campus_drive_bloc.dart';
+import '../../campus_drive/bloc/campus_drive_event.dart';
+import '../../campus_drive/bloc/campus_drive_state.dart';
+import '../../campus_drive/models/campus_drive.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
@@ -113,6 +117,15 @@ class _HomePageState extends State<HomePage>
   bool _allImagesPreloaded = false;
   bool _isUserHolding = false;
 
+  /// Campus drive summary strip: auto-scroll + manual scroll (timer pauses when user drags)
+  ScrollController? _driveSummaryScrollController;
+  Timer? _driveSummaryScrollTimer;
+  int _driveSummaryItemCount = 0;
+  bool _driveSummaryScrollListenerAdded = false;
+  static const double _driveCardWidth = 280.0;
+  static const double _driveCardGap = 12.0;
+  static const double _driveCardStep = _driveCardWidth + _driveCardGap;
+
   // Banner images from assets (default, will be loaded from cache if available)
   List<String> _bannerImages = [
     'assets/images/banner/banner1.jpg',
@@ -138,6 +151,12 @@ class _HomePageState extends State<HomePage>
 
     // Load banner images from cache or use default
     _loadBannerImages();
+    // Load live drives summary (id, title, date only) for home strip — uses get_live_drives_summary API
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        context.read<CampusDriveBloc>().add(const LoadLiveDrivesSummaryEvent());
+      }
+    });
     // Timer will start after first image loads (see frameBuilder)
 
     // Removed auto-loading saved jobs on tab switch to avoid redundant API calls
@@ -333,9 +352,53 @@ class _HomePageState extends State<HomePage>
     }
   }
 
+  void _startDriveSummaryAutoScroll(int itemCount) {
+    if (itemCount <= 1 || !mounted) return;
+    _driveSummaryItemCount = itemCount;
+    _driveSummaryScrollTimer?.cancel();
+    _driveSummaryScrollController ??= ScrollController();
+    _driveSummaryScrollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+      if (!mounted || _driveSummaryScrollController == null) return;
+      final sc = _driveSummaryScrollController!;
+      if (!sc.hasClients) return;
+      final max = sc.position.maxScrollExtent;
+      final current = sc.offset;
+      // Scroll last tak (end tak), then loop back to start
+      if (current >= max - 2) {
+        sc.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+      } else {
+        final next = (current + _driveCardStep).clamp(0.0, max);
+        sc.animateTo(next, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+      }
+    });
+  }
+
+  void _onDriveSummaryScrollChanged() {
+    if (_driveSummaryScrollController == null || !_driveSummaryScrollController!.hasClients) return;
+    final isScrolling = _driveSummaryScrollController!.position.isScrollingNotifier.value;
+    if (isScrolling) {
+      _driveSummaryScrollTimer?.cancel();
+      _driveSummaryScrollTimer = null;
+    } else {
+      // User stopped scrolling; resume auto-scroll after 3 seconds
+      Future.delayed(const Duration(seconds: 3), () {
+        if (mounted && _driveSummaryScrollTimer == null && _driveSummaryItemCount > 1) {
+          _startDriveSummaryAutoScroll(_driveSummaryItemCount);
+        }
+      });
+    }
+  }
+
   @override
   void dispose() {
     _bannerTimer?.cancel();
+    _driveSummaryScrollTimer?.cancel();
+    if (_driveSummaryScrollController != null &&
+        _driveSummaryScrollController!.hasClients &&
+        _driveSummaryScrollListenerAdded) {
+      _driveSummaryScrollController!.position.isScrollingNotifier.removeListener(_onDriveSummaryScrollChanged);
+    }
+    _driveSummaryScrollController?.dispose();
     _skeletonController.dispose();
     _tabController?.dispose();
     super.dispose();
@@ -364,8 +427,8 @@ class _HomePageState extends State<HomePage>
         if (current is HomeError) return true;
         if (previous is! HomeLoaded || current is! HomeLoaded) return true;
         // For HomeLoaded states, check if data actually changed
-        final prevLoaded = previous as HomeLoaded;
-        final currLoaded = current as HomeLoaded;
+        final prevLoaded = previous;
+        final currLoaded = current;
         return prevLoaded.filteredJobs != currLoaded.filteredJobs ||
             prevLoaded.recommendedJobs != currLoaded.recommendedJobs ||
             prevLoaded.savedJobIds != currLoaded.savedJobIds ||
@@ -395,6 +458,8 @@ class _HomePageState extends State<HomePage>
                   return [
                     // Banner Sliver - scrollable (not sticky)
                     SliverToBoxAdapter(child: _buildBanner()),
+                    // Live campus drive strip - full width, horizontal scroll cards
+                    SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
                   ];
                 },
                 body: isLoading
@@ -678,6 +743,73 @@ class _HomePageState extends State<HomePage>
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Section below banner: full width, horizontal scroll of live campus drive cards.
+  /// Each card shows drive name, date, and "View drive" button.
+  static const double _liveDriveSectionHeight = 100.0;
+
+  Widget _buildLiveCampusDriveSection() {
+    return SizedBox(
+      height: _liveDriveSectionHeight,
+      width: double.infinity,
+      child: BlocBuilder<CampusDriveBloc, CampusDriveState>(
+        buildWhen: (prev, curr) =>
+            prev.liveDrivesSummary != curr.liveDrivesSummary ||
+            prev.isLiveDrivesSummaryLoading != curr.isLiveDrivesSummaryLoading,
+        builder: (context, state) {
+          if (state.isLiveDrivesSummaryLoading && state.liveDrivesSummary.isEmpty) {
+            return const Center(
+              child: SizedBox(
+                width: 24,
+                height: 24,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: AppConstants.secondaryColor,
+                ),
+              ),
+            );
+          }
+          if (state.liveDrivesSummary.isEmpty) {
+            _driveSummaryScrollTimer?.cancel();
+            return const SizedBox.shrink();
+          }
+          _driveSummaryScrollController ??= ScrollController();
+          if (state.liveDrivesSummary.length > 1 && _driveSummaryScrollTimer == null) {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (mounted) _startDriveSummaryAutoScroll(state.liveDrivesSummary.length);
+            });
+          }
+          // Pause auto-scroll when user manually scrolls; resume after they stop
+          if (!_driveSummaryScrollListenerAdded && _driveSummaryScrollController!.hasClients) {
+            _driveSummaryScrollListenerAdded = true;
+            _driveSummaryScrollController!.position.isScrollingNotifier.addListener(_onDriveSummaryScrollChanged);
+          }
+          return ListView.separated(
+            controller: _driveSummaryScrollController,
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppConstants.defaultPadding,
+              vertical: 10,
+            ),
+            itemCount: state.liveDrivesSummary.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 12),
+            itemBuilder: (context, index) {
+              final summary = state.liveDrivesSummary[index];
+              return _LiveCampusDriveCard(
+                summary: summary,
+                onTap: () {
+                  NavigationHelper.navigateTo(
+                    AppRoutes.campusDriveDetailsWithId(summary.id.toString()),
+                  );
+                },
+              );
+            },
+          );
+        },
       ),
     );
   }
@@ -1214,6 +1346,125 @@ class _HomePageState extends State<HomePage>
           jobs: state.recommendedJobs,
         );
       },
+    );
+  }
+}
+
+/// Compact card for live campus drive in the horizontal strip below banner.
+/// Uses [LiveDriveSummary] from get_live_drives_summary API; tap opens drive details.
+class _LiveCampusDriveCard extends StatelessWidget {
+  final LiveDriveSummary summary;
+  final VoidCallback onTap;
+
+  const _LiveCampusDriveCard({
+    required this.summary,
+    required this.onTap,
+  });
+
+  String _formatDate(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return '—';
+    try {
+      final date = DateTime.parse(dateStr);
+      return '${date.day}/${date.month}/${date.year}';
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 280,
+      height: 80,
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+          child: Container(
+            decoration: BoxDecoration(
+              color: AppConstants.cardBackgroundColor,
+              borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+              border: Border.all(
+                color: AppConstants.borderColor,
+                width: 1,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06),
+                  blurRadius: 6,
+                  offset: const Offset(0, 2),
+                ),
+              ],
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppConstants.smallPadding,
+              vertical: 8,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        summary.title,
+                        style: const TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: AppConstants.primaryColor,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 4),
+                      Text.rich(
+                        TextSpan(
+                          text: 'Last date: ',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppConstants.textSecondaryColor,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: _formatDate(summary.endDate.isNotEmpty
+                                  ? summary.endDate
+                                  : summary.startDate),
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: AppConstants.textSecondaryColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: onTap,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppConstants.secondaryColor,
+                    foregroundColor: Colors.white,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    minimumSize: const Size(0, 36),
+                    shape: RoundedRectangleBorder(
+                      borderRadius:
+                          BorderRadius.circular(AppConstants.smallBorderRadius),
+                    ),
+                  ),
+                  child: const Text('View drive'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

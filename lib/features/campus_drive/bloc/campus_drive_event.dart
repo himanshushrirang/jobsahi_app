@@ -8,7 +8,7 @@ abstract class CampusDriveEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Load live campus drives
+/// Load live campus drives (full list for Campus Drive tab)
 class LoadLiveDrivesEvent extends CampusDriveEvent {
   final bool forceRefresh;
 
@@ -16,6 +16,11 @@ class LoadLiveDrivesEvent extends CampusDriveEvent {
 
   @override
   List<Object?> get props => [forceRefresh];
+}
+
+/// Load live drives summary (id, title, date only) for home strip
+class LoadLiveDrivesSummaryEvent extends CampusDriveEvent {
+  const LoadLiveDrivesSummaryEvent();
 }
 
 /// Load campus drive details
