@@ -787,6 +787,26 @@ extension JobsApi on ApiService {
   }
 }
 
+/// Banner API methods
+extension BannerApi on ApiService {
+  /// Get active banners for mobile app
+  Future<List<Map<String, dynamic>>> getActiveBanners() async {
+    try {
+      final response = await get('/banners/get_active.php');
+      if (response.statusCode == 200) {
+        final data = response.data;
+        if (data != null && data['success'] == true) {
+          return List<Map<String, dynamic>>.from(data['data'] ?? []);
+        }
+        throw Exception(data['message'] ?? 'Failed to fetch banners');
+      }
+      throw Exception('Server error: ${response.statusCode}');
+    } catch (e) {
+      rethrow;
+    }
+  }
+}
+
 /// Student Profile API methods
 extension StudentProfileApi on ApiService {
   /// Get student profile data

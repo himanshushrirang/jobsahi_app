@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/utils/application_utils.dart';
 import '../../../core/constants/app_routes.dart';
@@ -19,6 +20,11 @@ import '../../campus_drive/models/campus_drive.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
+import '../bloc/banner_bloc.dart';
+import '../bloc/banner_event.dart';
+import '../bloc/banner_state.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import '../../../shared/widgets/loaders/jobsahi_loader.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -55,7 +61,14 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     return ActivityTracker(
       child: KeyboardDismissWrapper(
-        child: BlocBuilder<HomeBloc, HomeState>(
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (context) => BannerBloc()..add(const LoadBannersEvent()),
+            ),
+            BlocProvider.value(value: context.read<HomeBloc>()),
+          ],
+          child: BlocBuilder<HomeBloc, HomeState>(
           buildWhen: (previous, current) {
             // Only rebuild if state type changes
             return previous.runtimeType != current.runtimeType;
@@ -94,8 +107,9 @@ class _HomeScreenState extends State<HomeScreen> {
           },
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }
 
 /// Home Page Widget
@@ -110,6 +124,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage>
     with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   TabController? _tabController;
+  PageController? _bannerController;
   int _currentBannerIndex = 0;
   Timer? _bannerTimer;
   bool _isBannerLoading = true;
@@ -120,20 +135,16 @@ class _HomePageState extends State<HomePage>
   /// Campus drive summary strip: auto-scroll + manual scroll (timer pauses when user drags)
   ScrollController? _driveSummaryScrollController;
   Timer? _driveSummaryScrollTimer;
+  Timer? _driveSummaryResumeTimer;
   int _driveSummaryItemCount = 0;
   bool _driveSummaryScrollListenerAdded = false;
   static const double _driveCardWidth = 280.0;
   static const double _driveCardGap = 12.0;
   static const double _driveCardStep = _driveCardWidth + _driveCardGap;
 
-  // Banner images from assets (default, will be loaded from cache if available)
-  List<String> _bannerImages = [
-    'assets/images/banner/banner1.jpg',
-    'assets/images/banner/banner2.jpg',
-    'assets/images/banner/banner3.jpg',
-    'assets/images/banner/banner4.jpg',
-    'assets/images/banner/banner5.jpg',
-  ];
+  // Banner data from API
+  List<Map<String, dynamic>> _banners = [];
+
 
   @override
   void initState() {
@@ -143,18 +154,24 @@ class _HomePageState extends State<HomePage>
       vsync: this,
       animationDuration: const Duration(milliseconds: 400),
     );
+    _bannerController = PageController(initialPage: _currentBannerIndex);
 
     _skeletonController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat();
 
-    // Load banner images from cache or use default
-    _loadBannerImages();
     // Load live drives summary (id, title, date only) for home strip — uses get_live_drives_summary API
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         context.read<CampusDriveBloc>().add(const LoadLiveDrivesSummaryEvent());
+        
+        // Also check if banners are already loaded to start timer
+        final bannerState = context.read<BannerBloc>().state;
+        if (bannerState is BannerLoaded && bannerState.banners.isNotEmpty) {
+          _banners = bannerState.banners;
+          _startBannerTimer();
+        }
       }
     });
     // Timer will start after first image loads (see frameBuilder)
@@ -162,174 +179,36 @@ class _HomePageState extends State<HomePage>
     // Removed auto-loading saved jobs on tab switch to avoid redundant API calls
   }
 
-  /// Load banner images from cache or use default
-  Future<void> _loadBannerImages() async {
-    try {
-      final cacheService = HomeCacheService.instance;
-      await cacheService.initialize();
-
-      // Check if banners are already loaded from cache
-      final isBannerLoaded = await cacheService.isBannerLoaded();
-
-      // Try to load from cache
-      final cachedBanners = await cacheService.getBannerImages();
-      if (cachedBanners != null && cachedBanners.isNotEmpty) {
-        if (mounted) {
-          setState(() {
-            _bannerImages = cachedBanners;
-          });
-        }
-        debugPrint(
-          '🔵 [Home] Loaded ${_bannerImages.length} banner images from cache',
-        );
-
-        // If banners are already loaded, mark as preloaded to skip reload
-        if (isBannerLoaded) {
-          if (mounted) {
-            setState(() {
-              _allImagesPreloaded = true;
-              _isBannerLoading = false;
-            });
-          }
-          // Start timer if not already running
-          if (mounted && (_bannerTimer == null || !_bannerTimer!.isActive)) {
-            _startBannerTimer();
-          }
-          debugPrint(
-            '🔵 [Home] Banners already loaded from cache, skipping preload',
-          );
-          return; // Skip preloading if already loaded
-        }
-      } else {
-        // Store default banner images in cache for first time
-        await cacheService.storeBannerImages(_bannerImages);
-        debugPrint('🔵 [Home] Stored default banner images in cache');
-      }
-    } catch (e) {
-      debugPrint('🔴 [Home] Error loading banner images from cache: $e');
-    }
-
-    // Only preload if banners haven't been loaded before
-    if (!_allImagesPreloaded) {
-      _preloadAllBannerImages();
-    }
-  }
-
-  /// Preload all banner images to ensure smooth transitions
-  void _preloadAllBannerImages() {
-    // Only preload once - if already preloaded, don't reload
-    if (_allImagesPreloaded) {
-      debugPrint('🔵 [Home] Banner images already preloaded, skipping');
-      return;
-    }
-
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (mounted && !_allImagesPreloaded) {
-        // Preload all images and ensure they are fully loaded and decoded
-        final List<Future<void>> loadFutures = [];
-
-        for (int i = 0; i < _bannerImages.length; i++) {
-          final imagePath = _bannerImages[i];
-          final imageProvider = AssetImage(imagePath);
-
-          // Create a future that ensures image is fully loaded and decoded
-          final loadFuture = precacheImage(imageProvider, context)
-              .then((_) async {
-                // Additional step: Resolve the image to ensure it's fully decoded
-                final resolved = imageProvider.resolve(
-                  ImageConfiguration(
-                    size: Size(MediaQuery.of(context).size.width, 180),
-                  ),
-                );
-
-                // Wait for the image to be fully decoded
-                final completer = Completer<void>();
-                final listener = ImageStreamListener(
-                  (ImageInfo info, bool synchronousCall) {
-                    if (!completer.isCompleted) {
-                      completer.complete();
-                    }
-                  },
-                  onError: (exception, stackTrace) {
-                    if (!completer.isCompleted) {
-                      completer.complete();
-                    }
-                  },
-                );
-
-                resolved.addListener(listener);
-
-                // Wait for image to load with timeout
-                try {
-                  await completer.future.timeout(
-                    const Duration(seconds: 5),
-                    onTimeout: () {
-                      if (!completer.isCompleted) {
-                        completer.complete();
-                      }
-                    },
-                  );
-                } catch (e) {
-                  if (!completer.isCompleted) {
-                    completer.complete();
-                  }
-                } finally {
-                  resolved.removeListener(listener);
-                }
-              })
-              .catchError((error) {
-                // Continue even if image fails to load
-              });
-
-          loadFutures.add(loadFuture);
-        }
-
-        // Wait for all images to be fully loaded and decoded
-        try {
-          await Future.wait(loadFutures);
-
-          // Store banner images in cache after successful load
-          final cacheService = HomeCacheService.instance;
-          await cacheService.initialize();
-          await cacheService.storeBannerImages(_bannerImages);
-          debugPrint('🔵 [Home] Stored banner images in cache after load');
-        } catch (e) {
-          // Continue even if some images fail
-          debugPrint('🔴 [Home] Error storing banner images in cache: $e');
-        }
-
-        if (mounted && !_allImagesPreloaded) {
-          setState(() {
-            _allImagesPreloaded = true;
-          });
-
-          // Additional delay to ensure all images are in memory and ready
-          await Future.delayed(const Duration(milliseconds: 150));
-
-          if (mounted && (_bannerTimer == null || !_bannerTimer!.isActive)) {
-            _startBannerTimer();
-          }
-        }
-      }
-    });
-  }
+  // Removed old manual preloading logic as it's now handled by the Bloc and Image.network
 
   void _startBannerTimer() {
-    // Only start timer if not already running
-    if (_bannerTimer != null && _bannerTimer!.isActive) {
-      debugPrint('🔵 [Home] Banner timer already running, skipping restart');
-      return;
-    }
-
     _bannerTimer?.cancel();
-    _bannerTimer = Timer.periodic(const Duration(seconds: 4), (timer) {
-      if (!_isUserHolding && mounted) {
-        setState(() {
-          _currentBannerIndex =
-              (_currentBannerIndex + 1) % _bannerImages.length;
-        });
+    final bannersCount = _banners.length;
+    if (bannersCount == 0) return;
+    
+    _bannerTimer = Timer(const Duration(seconds: 4), () {
+      if (mounted && !_isUserHolding) {
+        final nextIndex = (_currentBannerIndex + 1) % bannersCount;
+        _bannerController?.animateToPage(
+          nextIndex,
+          duration: const Duration(milliseconds: 600),
+          curve: Curves.easeInOut,
+        );
+      } else if (mounted) {
+        _startBannerTimer(); // Retry if user was holding
       }
     });
+  }
+
+  /// Preload all banner images in background so they don't load when scrolling into view
+  void _preloadBannerImages(List<Map<String, dynamic>> banners) {
+    if (!mounted) return;
+    for (final banner in banners) {
+      final url = banner['image_url'] as String?;
+      if (url != null && url.isNotEmpty) {
+        precacheImage(CachedNetworkImageProvider(url), context);
+      }
+    }
   }
 
   /// Pause banner auto-scroll when user holds
@@ -357,35 +236,52 @@ class _HomePageState extends State<HomePage>
     _driveSummaryItemCount = itemCount;
     _driveSummaryScrollTimer?.cancel();
     _driveSummaryScrollController ??= ScrollController();
-    _driveSummaryScrollTimer = Timer.periodic(const Duration(seconds: 3), (_) {
+
+    _driveSummaryScrollTimer = Timer(const Duration(seconds: 3), () {
       if (!mounted || _driveSummaryScrollController == null) return;
       final sc = _driveSummaryScrollController!;
       if (!sc.hasClients) return;
       final max = sc.position.maxScrollExtent;
       final current = sc.offset;
-      // Scroll last tak (end tak), then loop back to start
+
+      double nextPixels;
       if (current >= max - 2) {
-        sc.animateTo(0, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+        nextPixels = 0;
       } else {
-        final next = (current + _driveCardStep).clamp(0.0, max);
-        sc.animateTo(next, duration: const Duration(milliseconds: 400), curve: Curves.easeInOut);
+        nextPixels = (current + _driveCardStep).clamp(0.0, max);
       }
+
+      sc.animateTo(
+        nextPixels,
+        duration: const Duration(milliseconds: 400),
+        curve: Curves.easeInOut,
+      );
+      // Note: _startDriveSummaryAutoScroll will be called via _onDriveSummaryScrollChanged
+      // when the animation stops.
     });
   }
 
   void _onDriveSummaryScrollChanged() {
-    if (_driveSummaryScrollController == null || !_driveSummaryScrollController!.hasClients) return;
-    final isScrolling = _driveSummaryScrollController!.position.isScrollingNotifier.value;
+    if (_driveSummaryScrollController == null ||
+        !_driveSummaryScrollController!.hasClients) return;
+    final isScrolling =
+        _driveSummaryScrollController!.position.isScrollingNotifier.value;
+
+    // Reset the resume timer on any scroll state change
+    _driveSummaryResumeTimer?.cancel();
+
     if (isScrolling) {
+      // User is interacting; pause the auto-scroll timer
       _driveSummaryScrollTimer?.cancel();
       _driveSummaryScrollTimer = null;
     } else {
-      // User stopped scrolling; resume auto-scroll after 3 seconds
-      Future.delayed(const Duration(seconds: 3), () {
-        if (mounted && _driveSummaryScrollTimer == null && _driveSummaryItemCount > 1) {
-          _startDriveSummaryAutoScroll(_driveSummaryItemCount);
-        }
-      });
+      // User stopped interacting (including snapping finish);
+      // schedule the next auto-scroll
+      if (mounted &&
+          _driveSummaryScrollTimer == null &&
+          _driveSummaryItemCount > 1) {
+        _startDriveSummaryAutoScroll(_driveSummaryItemCount);
+      }
     }
   }
 
@@ -393,6 +289,8 @@ class _HomePageState extends State<HomePage>
   void dispose() {
     _bannerTimer?.cancel();
     _driveSummaryScrollTimer?.cancel();
+    _driveSummaryResumeTimer?.cancel();
+    _bannerController?.dispose();
     if (_driveSummaryScrollController != null &&
         _driveSummaryScrollController!.hasClients &&
         _driveSummaryScrollListenerAdded) {
@@ -419,7 +317,21 @@ class _HomePageState extends State<HomePage>
   @override
   Widget build(BuildContext context) {
     super.build(context); // Required for AutomaticKeepAliveClientMixin
-    return BlocBuilder<HomeBloc, HomeState>(
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<BannerBloc, BannerState>(
+          listener: (context, state) {
+            if (state is BannerLoaded && state.banners.isNotEmpty) {
+              // Sync banners and start timer
+              _banners = state.banners;
+              _startBannerTimer();
+              // Preload all banner images in background
+              _preloadBannerImages(state.banners);
+            }
+          },
+        ),
+      ],
+      child: BlocBuilder<HomeBloc, HomeState>(
       buildWhen: (previous, current) {
         // Rebuild only on relevant state changes
         if (previous is HomeLoading && current is HomeLoaded) return true;
@@ -435,114 +347,131 @@ class _HomePageState extends State<HomePage>
             prevLoaded.showFilters != currLoaded.showFilters;
       },
       builder: (context, state) {
-        final isLoading = state is HomeLoading;
-        final homeLoaded = state is HomeLoaded ? state : null;
+        return BlocBuilder<BannerBloc, BannerState>(
+          builder: (context, bannerState) {
+            return BlocBuilder<CampusDriveBloc, CampusDriveState>(
+              builder: (BuildContext context, CampusDriveState driveState) {
+                final bool isHomeLoading = state is HomeLoading;
+                final bool isBannerLoading = bannerState is BannerLoading;
+                final bool isDriveLoading = driveState.isLiveDrivesSummaryLoading && driveState.liveDrivesSummary.isEmpty;
 
-        if (state is HomeError) {
-          return NoInternetErrorWidget(
-            errorMessage: state.message,
-            onRetry: () {
-              context.read<HomeBloc>().add(const LoadHomeDataEvent());
-            },
-            showImage: true,
-            enablePullToRefresh: true,
-          );
-        }
+                // Unified loading check
+                final bool showUnifiedLoader = isHomeLoading || isBannerLoading || isDriveLoading;
 
-        return SafeArea(
-          child: KeyboardDismissWrapper(
-            child: Container(
-              color: Colors.white,
-              child: NestedScrollView(
-                headerSliverBuilder: (context, innerBoxIsScrolled) {
-                  return [
-                    // Banner Sliver - scrollable (not sticky)
-                    SliverToBoxAdapter(child: _buildBanner()),
-                    // Live campus drive strip - full width, horizontal scroll cards
-                    SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
-                  ];
-                },
-                body: isLoading
-                    ? const Center(
-                        child: CircularProgressIndicator(
-                          color: AppConstants.secondaryColor,
-                        ),
-                      )
-                    : homeLoaded != null
-                    ? DefaultTabController(
-                        length: 2,
-                        child: Builder(
-                          builder: (innerContext) {
-                            return Stack(
-                              children: [
-                                // Main content structure (same as courses section)
-                                CustomTabStructure(
-                                  tabs: const [
-                                    TabConfig(title: 'All Jobs'),
-                                    TabConfig(title: 'Saved Jobs'),
-                                  ],
-                                  tabContents: [
-                                    _buildAllJobsTab(),
-                                    _buildSavedJobsTab(),
-                                  ],
-                                ),
-                                // Filter chips overlay - positioned right after tab bar (same as courses section)
-                                Positioned(
-                                  top:
-                                      56, // Tab bar height (48px) + bottom padding (8px) = 56px
-                                  left: 0,
-                                  right: 0,
-                                  child: BlocBuilder<HomeBloc, HomeState>(
-                                    builder: (context, state) {
-                                      if (state is HomeLoaded) {
-                                        final showFilters = state.showFilters;
-                                        return TweenAnimationBuilder<double>(
-                                          tween: Tween(
-                                            begin: 0.0,
-                                            end: showFilters ? 1.0 : 0.0,
-                                          ),
-                                          duration: const Duration(
-                                            milliseconds: 300,
-                                          ),
-                                          curve: Curves.easeInOut,
-                                          builder: (context, value, child) {
-                                            return ClipRect(
-                                              child: Transform.translate(
-                                                offset: Offset(
-                                                  0,
-                                                  -80 * (1 - value),
-                                                ),
-                                                child: Opacity(
-                                                  opacity: value,
-                                                  child: child,
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                          child: _buildFiltersSection(),
-                                        );
-                                      }
-                                      return const SizedBox.shrink();
-                                    },
-                                  ),
-                                ),
-                              ],
-                            );
-                          },
-                        ),
-                      )
-                    : const Center(
-                        child: CircularProgressIndicator(
-                          color: AppConstants.secondaryColor,
-                        ),
+                if (showUnifiedLoader) {
+                  return const Scaffold(
+                    backgroundColor: Colors.white,
+                    body: Center(
+                      child: JobsahiLoader(
+                        size: 50,
+                        strokeWidth: 4,
+                        showMessage: false,
                       ),
-              ),
-            ),
-          ),
+                    ),
+                  );
+                }
+
+                if (state is HomeError) {
+                  return NoInternetErrorWidget(
+                    errorMessage: state.message,
+                    onRetry: () {
+                      context.read<HomeBloc>().add(const LoadHomeDataEvent());
+                    },
+                    showImage: true,
+                    enablePullToRefresh: true,
+                  );
+                }
+
+                final HomeLoaded? homeLoaded = state is HomeLoaded ? state : null;
+
+                final Widget bodyWidget;
+                if (homeLoaded != null) {
+                  bodyWidget = DefaultTabController(
+                    length: 2,
+                    child: Builder(
+                      builder: (BuildContext innerContext) {
+                        return Stack(
+                          children: <Widget>[
+                            CustomTabStructure(
+                              tabs: const <TabConfig>[
+                                TabConfig(title: 'All Jobs'),
+                                TabConfig(title: 'Saved Jobs'),
+                              ],
+                              tabContents: <Widget>[
+                                _buildAllJobsTab(),
+                                _buildSavedJobsTab(),
+                              ],
+                            ),
+                            Positioned(
+                              top: 56,
+                              left: 0,
+                              right: 0,
+                              child: BlocBuilder<HomeBloc, HomeState>(
+                                builder: (BuildContext context, HomeState state) {
+                                  if (state is HomeLoaded) {
+                                    final bool showFilters = state.showFilters;
+                                    return TweenAnimationBuilder<double>(
+                                      tween: Tween<double>(
+                                        begin: 0.0,
+                                        end: showFilters ? 1.0 : 0.0,
+                                      ),
+                                      duration: const Duration(milliseconds: 300),
+                                      curve: Curves.easeInOut,
+                                      builder: (BuildContext context, double value, Widget? child) {
+                                        return ClipRect(
+                                          child: Transform.translate(
+                                            offset: Offset(0, -80 * (1 - value)),
+                                            child: Opacity(
+                                              opacity: value,
+                                              child: child,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      child: _buildFiltersSection(),
+                                    );
+                                  }
+                                  return const SizedBox.shrink();
+                                },
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  );
+                } else {
+                  bodyWidget = const Center(
+                    child: CircularProgressIndicator(
+                      color: AppConstants.secondaryColor,
+                    ),
+                  );
+                }
+
+                return SafeArea(
+                  child: KeyboardDismissWrapper(
+                    child: Container(
+                      color: Colors.white,
+                      child: NestedScrollView(
+                        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+                          return <Widget>[
+                            SliverToBoxAdapter(child: _buildBanner()),
+                            SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
+                          ];
+                        },
+                        body: bodyWidget,
+                      ),
+                    ),
+                  ),
+                );
+              },
+            );
+          },
         );
       },
-    );
-  }
+    ),
+  );
+}
 
   /// Handle save toggle for a job
   void _handleSaveToggle(Map<String, dynamic> job) {
@@ -563,192 +492,110 @@ class _HomePageState extends State<HomePage>
 
   /// Builds a single banner image widget
   Widget _buildBannerImage(int index) {
-    // Calculate cache dimensions based on screen width for better performance
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cacheWidth = (screenWidth * MediaQuery.of(context).devicePixelRatio)
-        .round();
-    final cacheHeight = (180 * MediaQuery.of(context).devicePixelRatio).round();
+    final imageUrl = _banners[index]['image_url'];
 
-    return SizedBox.expand(
-      key: ValueKey('banner_$index'),
-      child: Image.asset(
-        _bannerImages[index],
-        fit: BoxFit.cover,
-        width: double.infinity,
-        height: double.infinity,
-        gaplessPlayback: true,
-        filterQuality: FilterQuality.medium,
-        cacheWidth: cacheWidth,
-        cacheHeight: cacheHeight,
-        alignment: Alignment.center,
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
-          // If image is already loaded (precached), show it immediately
-          if (wasSynchronouslyLoaded || frame != null) {
-            // Update loading state only for the first image
-            if (index == 0 && _isBannerLoading) {
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (mounted && _isBannerLoading) {
-                  setState(() {
-                    _isBannerLoading = false;
-                  });
-                }
-              });
-            }
-            return child;
-          }
-          // If image is not loaded yet, show a placeholder that matches the image background
-          // This prevents white flash during transitions
-          return Container(color: Colors.grey.shade300, child: child);
-        },
-        errorBuilder: (context, error, stackTrace) {
-          if (index == _currentBannerIndex && mounted) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                setState(() {
-                  _isBannerLoading = false;
-                });
-              }
-            });
-          }
-          return Container(
-            color: AppConstants.primaryColor,
-            child: Center(
-              child: Icon(
-                Icons.image_outlined,
-                size: 64,
-                color: Colors.white.withValues(alpha: 0.7),
-              ),
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  /// Builds the banner carousel
-  Widget _buildBanner() {
-    return Container(
-      height: 180,
-      margin: const EdgeInsets.symmetric(
-        horizontal: AppConstants.defaultPadding,
-        vertical: AppConstants.defaultPadding,
-      ),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        border: _isBannerLoading
-            ? Border.all(color: Colors.grey.withValues(alpha: 0.2), width: 1)
-            : null,
-        boxShadow: _isBannerLoading
-            ? null
-            : [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 8,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-        child: GestureDetector(
-          onTapDown: (_) => _pauseBannerTimer(),
-          onTapUp: (_) => _resumeBannerTimer(),
-          onTapCancel: () => _resumeBannerTimer(),
-          child: Stack(
-            children: [
-              // Skeleton loader with green loader in center
-              if (_isBannerLoading)
-                SizedBox.expand(
-                  child: AnimatedBuilder(
-                    animation: _skeletonController,
-                    builder: (context, child) {
-                      return Container(
-                        width: double.infinity,
-                        height: double.infinity,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            begin: Alignment(
-                              -1.0 - _skeletonController.value * 2,
-                              0.0,
-                            ),
-                            end: Alignment(
-                              1.0 - _skeletonController.value * 2,
-                              0.0,
-                            ),
-                            colors: [
-                              Colors.white,
-                              Colors.grey[50]!,
-                              Colors.white,
-                            ],
-                            stops: const [0.0, 0.5, 1.0],
-                          ),
-                        ),
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppConstants.secondaryColor,
-                            strokeWidth: 3,
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              // Stack-based cross-fade transition to prevent white space
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 600),
-                switchInCurve: Curves.easeInOut,
-                switchOutCurve: Curves.easeInOut,
-                transitionBuilder: (Widget child, Animation<double> animation) {
-                  return FadeTransition(opacity: animation, child: child);
-                },
-                layoutBuilder:
-                    (Widget? currentChild, List<Widget> previousChildren) {
-                      return Stack(
-                        fit: StackFit.expand,
-                        children: <Widget>[
-                          // Keep previous images visible during fade out
-                          ...previousChildren,
-                          // Show current image fading in
-                          if (currentChild != null) currentChild,
-                        ],
-                      );
-                    },
-                child: _buildBannerImage(_currentBannerIndex),
-              ),
-              // Page indicators with animated width (matching drive section style)
-              if (!_isBannerLoading)
-                Positioned(
-                  bottom: 12,
-                  left: 0,
-                  right: 0,
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: List.generate(
-                      _bannerImages.length,
-                      (index) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 300),
-                        width: _currentBannerIndex == index ? 24 : 8,
-                        height: 8,
-                        margin: const EdgeInsets.symmetric(horizontal: 4),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(4),
-                          color: _currentBannerIndex == index
-                              ? Colors.white
-                              : Colors.white.withOpacity(0.5),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
+    return CachedNetworkImage(
+      imageUrl: imageUrl,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      placeholder: (context, url) => const SizedBox.shrink(),
+      errorWidget: (context, url, error) => Container(
+        color: AppConstants.primaryColor,
+        child: const Center(
+          child: Icon(Icons.image_not_supported, color: Colors.white),
         ),
       ),
     );
   }
+  /// Builds the banner carousel
+  Widget _buildBanner() {
+    return BlocBuilder<BannerBloc, BannerState>(
+      builder: (context, state) {
+        if (state is BannerLoaded) {
+          _banners = state.banners;
+        }
+
+        if (_banners.isEmpty && state is! BannerLoading) {
+          return const SizedBox.shrink();
+        }
+
+        final bool showLoading = state is BannerLoading && _banners.isEmpty;
+        final int itemCount = _banners.length;
+
+        return Container(
+          height: 180,
+          margin: const EdgeInsets.only(
+            left: AppConstants.defaultPadding,
+            right: AppConstants.defaultPadding,
+            top: AppConstants.defaultPadding,
+            bottom: 8,
+          ),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+            child: GestureDetector(
+              onTapDown: (_) => _pauseBannerTimer(),
+              onTapUp: (_) => _resumeBannerTimer(),
+              onTapCancel: () => _resumeBannerTimer(),
+              child: Stack(
+                children: [
+                  if (showLoading)
+                    const SizedBox.shrink(), // Unified loader handles initial load
+                  PageView.builder(
+                    controller: _bannerController,
+                    itemCount: itemCount,
+                    onPageChanged: (index) {
+                      setState(() {
+                        _currentBannerIndex = index;
+                      });
+                      _startBannerTimer();
+                    },
+                    itemBuilder: (context, index) => _buildBannerImage(index),
+                  ),
+                  if (itemCount > 1)
+                    Positioned(
+                      bottom: 12,
+                      left: 0,
+                      right: 0,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(
+                          itemCount,
+                          (index) => AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            width: _currentBannerIndex == index ? 24 : 8,
+                            height: 8,
+                            margin: const EdgeInsets.symmetric(horizontal: 4),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(4),
+                              color: _currentBannerIndex == index
+                                  ? Colors.white
+                                  : Colors.white.withOpacity(0.5),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   /// Section below banner: full width, horizontal scroll of live campus drive cards.
-  /// Each card shows drive name, date, and "View drive" button.
+  /// Each card shows drive name, date, and "Apply Now" button.
   static const double _liveDriveSectionHeight = 100.0;
 
   Widget _buildLiveCampusDriveSection() {
@@ -761,16 +608,7 @@ class _HomePageState extends State<HomePage>
             prev.isLiveDrivesSummaryLoading != curr.isLiveDrivesSummaryLoading,
         builder: (context, state) {
           if (state.isLiveDrivesSummaryLoading && state.liveDrivesSummary.isEmpty) {
-            return const Center(
-              child: SizedBox(
-                width: 24,
-                height: 24,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: AppConstants.secondaryColor,
-                ),
-              ),
-            );
+            return const SizedBox.shrink(); // Unified loader handles initial load
           }
           if (state.liveDrivesSummary.isEmpty) {
             _driveSummaryScrollTimer?.cancel();
@@ -790,7 +628,7 @@ class _HomePageState extends State<HomePage>
           return ListView.separated(
             controller: _driveSummaryScrollController,
             scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
+            physics: const _SnappingScrollPhysics(itemSize: _driveCardStep),
             padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.defaultPadding,
               vertical: 10,
@@ -802,7 +640,9 @@ class _HomePageState extends State<HomePage>
               return _LiveCampusDriveCard(
                 summary: summary,
                 onTap: () {
-                  NavigationHelper.navigateTo(
+                  // Navigate directly using go_router push
+                  // Back button will return to home screen (not Campus Drive tab)
+                  context.push(
                     AppRoutes.campusDriveDetailsWithId(summary.id.toString()),
                   );
                 },
@@ -1458,7 +1298,7 @@ class _LiveCampusDriveCard extends StatelessWidget {
                           BorderRadius.circular(AppConstants.smallBorderRadius),
                     ),
                   ),
-                  child: const Text('View drive'),
+                  child: const Text('Apply Now'),
                 ),
               ],
             ),
@@ -1780,3 +1620,67 @@ class _FilterModalContentState extends State<_FilterModalContent> {
 
 /// Bottom Navigation Screen Widgets
 /// These are placeholder screens for the bottom navigation tabs
+
+/// Custom scroll physics that snaps to the nearest item in a list.
+class _SnappingScrollPhysics extends ScrollPhysics {
+  final double itemSize;
+
+  const _SnappingScrollPhysics({required this.itemSize, super.parent});
+
+  @override
+  _SnappingScrollPhysics applyTo(ScrollPhysics? ancestor) {
+    return _SnappingScrollPhysics(
+      itemSize: itemSize,
+      parent: buildParent(ancestor),
+    );
+  }
+
+  double _getTargetPixels(
+    ScrollMetrics position,
+    double tolerance,
+    double velocity,
+  ) {
+    double pixels = position.pixels;
+    double actualItemSize = itemSize;
+    double index = pixels / actualItemSize;
+    if (velocity < -tolerance) {
+      index = index.floorToDouble();
+    } else if (velocity > tolerance) {
+      index = index.ceilToDouble();
+    } else {
+      index = index.roundToDouble();
+    }
+    return index * actualItemSize;
+  }
+
+  @override
+  Simulation? createBallisticSimulation(
+    ScrollMetrics position,
+    double velocity,
+  ) {
+    // If we're at an edge and we're trying to scroll off it, use the normal ballistic simulation
+    if ((velocity <= 0.0 && position.pixels <= position.minScrollExtent) ||
+        (velocity >= 0.0 && position.pixels >= position.maxScrollExtent)) {
+      return super.createBallisticSimulation(position, velocity);
+    }
+    final Tolerance tolerance = toleranceFor(position);
+    final double target = _getTargetPixels(
+      position,
+      tolerance.velocity,
+      velocity,
+    );
+    if (target != position.pixels) {
+      return ScrollSpringSimulation(
+        spring,
+        position.pixels,
+        target,
+        velocity,
+        tolerance: tolerance,
+      );
+    }
+    return null;
+  }
+
+  @override
+  bool get allowImplicitScrolling => false;
+}

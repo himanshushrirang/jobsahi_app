@@ -9,6 +9,11 @@ class NavigationHelper {
     _navManager.navigateToRoute(route);
   }
 
+  /// Switch the active tab
+  static void switchTab(int index) {
+    _navManager.switchToTab(index);
+  }
+
   /// Navigate back within current tab
   static bool goBack() {
     return _navManager.handleBackNavigation();
