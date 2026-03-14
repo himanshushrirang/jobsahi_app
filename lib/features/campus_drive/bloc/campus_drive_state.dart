@@ -20,6 +20,9 @@ class CampusDriveState extends Equatable {
   /// Home strip: lightweight list (id, title, start_date only)
   final List<LiveDriveSummary> liveDrivesSummary;
   final bool isLiveDrivesSummaryLoading;
+  
+  /// Flag to indicate application was just submitted successfully
+  final bool applicationSubmitted;
 
   const CampusDriveState({
     this.status = CampusDriveStatus.initial,
@@ -33,6 +36,7 @@ class CampusDriveState extends Equatable {
     this.isDetailsLoading = false,
     this.liveDrivesSummary = const [],
     this.isLiveDrivesSummaryLoading = false,
+    this.applicationSubmitted = false,
   });
 
   CampusDriveState copyWith({
@@ -47,6 +51,7 @@ class CampusDriveState extends Equatable {
     bool? isDetailsLoading,
     List<LiveDriveSummary>? liveDrivesSummary,
     bool? isLiveDrivesSummaryLoading,
+    bool? applicationSubmitted,
   }) {
     return CampusDriveState(
       status: status ?? this.status,
@@ -60,6 +65,7 @@ class CampusDriveState extends Equatable {
       isDetailsLoading: isDetailsLoading ?? this.isDetailsLoading,
       liveDrivesSummary: liveDrivesSummary ?? this.liveDrivesSummary,
       isLiveDrivesSummaryLoading: isLiveDrivesSummaryLoading ?? this.isLiveDrivesSummaryLoading,
+      applicationSubmitted: applicationSubmitted ?? false, // Reset to false by default
     );
   }
 
@@ -76,5 +82,6 @@ class CampusDriveState extends Equatable {
         isDetailsLoading,
         liveDrivesSummary,
         isLiveDrivesSummaryLoading,
+        applicationSubmitted,
       ];
 }
