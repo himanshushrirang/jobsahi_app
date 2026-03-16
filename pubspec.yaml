@@ -87,6 +87,12 @@ dependencies:
   # Cache network images for performance
   cached_network_image: ^3.4.1
 
+  # PDF generation for CV download
+  pdf: ^3.11.1
+  
+  # File system access
+  path_provider: ^2.1.4
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
