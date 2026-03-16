@@ -27,6 +27,9 @@ class AppRoutes {
   /// Create account success popup
   static const String createAccountPopup = '/auth/create-account-popup';
 
+  /// Introduce yourself (after account creation)
+  static const String introduceYourself = '/auth/introduce-yourself';
+
   /// Forgot password
   static const String forgotPassword = '/auth/forgot-password';
 

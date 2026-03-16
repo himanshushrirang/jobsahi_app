@@ -48,7 +48,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     try {
       // Initialize cache service
       await _cacheService.initialize();
-      
+
       // Check if cache is available and valid
       final isCacheValid = await _cacheService.isCacheValid(maxAgeHours: 24);
       if (isCacheValid) {
@@ -95,26 +95,26 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
             statusIsError: false,
             statusMessageKey: 0,
           );
-          
+
           // Trigger rebuild to show cached data
           if (mounted) {
             setState(() {});
           }
         }
       }
-      
+
       // Load profile data from ProfileBloc (will use cache if available, then refresh)
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-    final profileBloc = context.read<ProfileBloc>();
-        
+        final profileBloc = context.read<ProfileBloc>();
+
         // First load from cache for instant display
         profileBloc.add(const LoadProfileDataEvent(forceRefresh: false));
-        
+
         // Then immediately refresh to get latest data (rewrite blue section)
         Future.delayed(const Duration(milliseconds: 100), () {
           if (mounted) {
-    profileBloc.add(const LoadProfileDataEvent(forceRefresh: true));
+            profileBloc.add(const LoadProfileDataEvent(forceRefresh: true));
           }
         });
       });
@@ -140,7 +140,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     super.didChangeAppLifecycleState(state);
     // Refresh profile data when app comes to foreground
     if (state == AppLifecycleState.resumed && mounted) {
-      context.read<ProfileBloc>().add(const LoadProfileDataEvent(forceRefresh: true));
+      context.read<ProfileBloc>().add(
+        const LoadProfileDataEvent(forceRefresh: true),
+      );
     }
   }
 
@@ -168,7 +170,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
         } catch (e) {
           debugPrint('⚠️ [Menu] Reverse geocoding failed: $e');
         }
-        
+
         // If reverse geocoding fails, don't show raw coordinates
         // Return "Location not provided" instead
         return 'Location not provided';
@@ -186,7 +188,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
   /// Reverse geocode coordinates to get city and state
   Future<String?> _reverseGeocode(double latitude, double longitude) async {
     try {
-      debugPrint('🔵 [Menu] Starting reverse geocoding for: $latitude, $longitude');
+      debugPrint(
+        '🔵 [Menu] Starting reverse geocoding for: $latitude, $longitude',
+      );
 
       // Using OpenStreetMap Nominatim API (free, no API key required)
       final url = Uri.parse(
@@ -235,10 +239,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           }
 
           // Extract state
-          final state = (address['state'] ?? 
-                        address['region'] ?? 
-                        address['state_district'] ?? 
-                        '').toString().trim();
+          final state =
+              (address['state'] ??
+                      address['region'] ??
+                      address['state_district'] ??
+                      '')
+                  .toString()
+                  .trim();
 
           // Return city, state if both available
           if (city.isNotEmpty && state.isNotEmpty) {
@@ -307,19 +314,19 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
   /// Check if location string is coordinates (lat, lng format)
   bool _isCoordinates(String location) {
     if (location.isEmpty) return false;
-    
+
     // Check for patterns like "28.7041, 77.1025" or "28.7041,77.1025"
     final coordPattern = RegExp(r'^-?\d+\.?\d*\s*,\s*-?\d+\.?\d*$');
     if (coordPattern.hasMatch(location.trim())) {
       return true;
     }
-    
+
     // Check for "Lat: X, Lng: Y" format
-    if (location.toLowerCase().contains('lat:') && 
+    if (location.toLowerCase().contains('lat:') &&
         location.toLowerCase().contains('lng:')) {
       return true;
     }
-    
+
     return false;
   }
 
@@ -328,7 +335,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     // Check if we came from a specific screen
     final state = GoRouterState.of(context);
     final fromScreen = state.uri.queryParameters['from'];
-    
+
     if (context.canPop()) {
       context.pop();
     } else {
@@ -444,12 +451,14 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
 
           // For non-network errors, show fallback with error message
           final fallbackUser = UserData.currentUser;
+          int completionPercent = 18;
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ProfileHeaderCard(
                 name: fallbackUser['name'] ?? 'User Name',
                 email: fallbackUser['email'] ?? 'user@email.com',
+                profileCompletion: completionPercent,
                 location:
                     _extractLocation(fallbackUser['location'] ?? '') ??
                     'Location not provided',
@@ -513,9 +522,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
         email: userProfile['email']?.toString().isNotEmpty == true
             ? userProfile['email'] as String
             : (UserData.currentUser['email'] ?? 'user@email.com'),
+        profileCompletion: 50,
         location: resolvedLocation,
-        profileImagePath:
-            state.profileImagePath ?? userProfile['profileImage'],
+        profileImagePath: state.profileImagePath ?? userProfile['profileImage'],
         bio: _extractBio(userProfile['bio']),
         onTap: () => context.push(AppRoutes.profileDetails),
         margin: EdgeInsets.zero,
@@ -527,7 +536,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     if (location != null && location.isNotEmpty) {
       // Check if it's coordinates format (e.g., "28.7041, 77.1025" or "Lat: 28.7041, Lng: 77.1025")
       final locationLower = location.toLowerCase();
-      if (_isCoordinates(location) || locationLower.contains('lat:') || locationLower.contains('lng:')) {
+      if (_isCoordinates(location) ||
+          locationLower.contains('lat:') ||
+          locationLower.contains('lng:')) {
         // It's coordinates, try to get saved location or show "Location not provided"
         displayLocation = null;
       } else {

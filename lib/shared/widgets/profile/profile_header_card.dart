@@ -14,11 +14,13 @@ class ProfileHeaderCard extends StatelessWidget {
   final VoidCallback? onEditPressed;
   final bool isCompact;
   final EdgeInsets? margin;
+  final int profileCompletion;
 
   const ProfileHeaderCard({
     super.key,
     required this.name,
     required this.email,
+    required this.profileCompletion,
     this.location,
     this.profileImagePath,
     this.bio,
@@ -90,7 +92,8 @@ class ProfileHeaderCard extends StatelessWidget {
                           child: CircleAvatar(
                             radius: isCompact ? 20 : 26,
                             backgroundColor: Colors.white,
-                            child: profileImagePath != null &&
+                            child:
+                                profileImagePath != null &&
                                     profileImagePath!.isNotEmpty
                                 ? ClipOval(
                                     child: Image.network(
@@ -98,10 +101,14 @@ class ProfileHeaderCard extends StatelessWidget {
                                       fit: BoxFit.cover,
                                       width: isCompact ? 40 : 52,
                                       height: isCompact ? 40 : 52,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
-                                        return _buildDefaultProfileImage(isCompact);
-                                      },
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                            if (loadingProgress == null)
+                                              return child;
+                                            return _buildDefaultProfileImage(
+                                              isCompact,
+                                            );
+                                          },
                                       errorBuilder:
                                           (context, error, stackTrace) {
                                             return _buildDefaultProfileImage(
@@ -114,14 +121,31 @@ class ProfileHeaderCard extends StatelessWidget {
                           ),
                         ),
                         // Online Status Indicator
+                        // Positioned(
+                        //   bottom: 4,
+                        //   right: 4,
+                        //   child: Container(
+                        //     width: isCompact ? 10 : 14,
+                        //     height: isCompact ? 10 : 14,
+                        //     decoration: BoxDecoration(
+                        //       color: AppConstants.successColor,
+                        //       shape: BoxShape.circle,
+                        //       border: Border.all(color: Colors.white, width: 2),
+                        //     ),
+                        //   ),
+                        // ),
+                        // Profile Completion Indicator
+                        // Profile Completion Indicator
                         Positioned(
                           bottom: 4,
                           right: 4,
                           child: Container(
-                            width: isCompact ? 10 : 14,
-                            height: isCompact ? 10 : 14,
+                            width: 12,
+                            height: 12,
                             decoration: BoxDecoration(
-                              color: AppConstants.successColor,
+                              color: profileCompletion <= 50
+                                  ? Colors.red
+                                  : Colors.green,
                               shape: BoxShape.circle,
                               border: Border.all(color: Colors.white, width: 2),
                             ),
@@ -209,14 +233,14 @@ class ProfileHeaderCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                          bio!.trim(),
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 13,
-                            height: 1.4,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
+                      bio!.trim(),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -298,8 +322,7 @@ class CompactProfileHeader extends StatelessWidget {
                 backgroundColor: AppConstants.primaryColor.withValues(
                   alpha: 0.1,
                 ),
-                child: profileImagePath != null &&
-                        profileImagePath!.isNotEmpty
+                child: profileImagePath != null && profileImagePath!.isNotEmpty
                     ? ClipOval(
                         child: Image.network(
                           profileImagePath!,

@@ -16,6 +16,7 @@ import '../../features/auth/views/onboarding.dart';
 import '../../features/auth/views/login_otp_email.dart';
 import '../../features/auth/views/login_otp_code.dart';
 import '../../features/auth/views/create_account.dart';
+import '../../features/auth/views/introduce_yourself.dart';
 import '../../features/auth/views/success_popup.dart';
 import '../../features/auth/views/forgot_password.dart';
 import '../../features/auth/views/set_password_code.dart';
@@ -110,6 +111,7 @@ class AppRouter {
         AppRoutes.loginVerifiedPopup,
         AppRoutes.createAccount,
         AppRoutes.createAccountPopup,
+        AppRoutes.introduceYourself,
         AppRoutes.forgotPassword,
         AppRoutes.setPasswordCode,
         AppRoutes.setNewPassword,
@@ -165,6 +167,7 @@ class AppRouter {
           AppRoutes.loginVerifiedPopup,
           AppRoutes.createAccount,
           AppRoutes.createAccountPopup,
+          AppRoutes.introduceYourself,
           AppRoutes.forgotPassword,
           AppRoutes.setPasswordCode,
           AppRoutes.setNewPassword,
@@ -300,6 +303,12 @@ class AppRouter {
           buttonText: 'Continue',
           navigationRoute: AppRoutes.loginOtpEmail,
         ),
+      ),
+
+      GoRoute(
+        path: AppRoutes.introduceYourself,
+        name: 'introduceYourself',
+        builder: (context, state) => const IntroduceYourselfScreen(),
       ),
 
       GoRoute(
