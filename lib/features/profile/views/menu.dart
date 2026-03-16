@@ -16,6 +16,7 @@ import '../../../shared/widgets/loaders/jobsahi_loader.dart';
 import '../../../shared/widgets/profile/profile_header_card.dart';
 import '../../../shared/services/location_service.dart';
 import '../../../shared/services/profile_cache_service.dart';
+import '../services/profile_completion_service.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
@@ -514,6 +515,18 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     final userProfile = state.userProfile;
     final location = _extractLocation(userProfile['location']);
 
+    final completionPercentage =
+        ProfileCompletionService.calculateCompletionPercentage(
+      userProfile: state.userProfile,
+      skills: state.skills,
+      education: state.education,
+      experience: state.experience,
+      certificates: state.certificates,
+      resumeFileName: state.resumeFileName,
+      profileImagePath: state.profileImagePath,
+    );
+    final completionPercent = completionPercentage.round().clamp(0, 100);
+
     Widget headerCard(String? resolvedLocation) {
       return ProfileHeaderCard(
         name: userProfile['name']?.toString().isNotEmpty == true
@@ -522,7 +535,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
         email: userProfile['email']?.toString().isNotEmpty == true
             ? userProfile['email'] as String
             : (UserData.currentUser['email'] ?? 'user@email.com'),
-        profileCompletion: 50,
+        profileCompletion: completionPercent,
         location: resolvedLocation,
         profileImagePath: state.profileImagePath ?? userProfile['profileImage'],
         bio: _extractBio(userProfile['bio']),

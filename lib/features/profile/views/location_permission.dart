@@ -588,14 +588,16 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
 
         if (context.mounted) {
           if (locationSuccess) {
-            debugPrint('✅ Location flow successful, navigating to home');
+            debugPrint('✅ Location flow successful, navigating to introduce yourself');
             // Immediately update state and navigate
             context.read<ProfileBloc>().add(
               const LocationPermissionGrantedEvent(),
             );
             // Navigate immediately without waiting
             if (context.mounted) {
-              context.go(AppRoutes.home);
+              final introduceRoute =
+                  '${AppRoutes.introduceYourself}?returnPath=${Uri.encodeComponent(AppRoutes.home)}';
+              context.go(introduceRoute);
             }
           } else {
             debugPrint('❌ Location flow failed, showing error dialog');
@@ -670,14 +672,18 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
       if (context.mounted) {
         context.read<ProfileBloc>().add(const LocationPermissionDeniedEvent());
 
-        // Navigate to home screen
-        context.go(AppRoutes.home);
+        // Navigate to introduce yourself before home
+        final introduceRoute =
+            '${AppRoutes.introduceYourself}?returnPath=${Uri.encodeComponent(AppRoutes.home)}';
+        context.go(introduceRoute);
       }
     } catch (e) {
       // Even if there's an error, emit denied state and navigate to home
       if (context.mounted) {
         context.read<ProfileBloc>().add(const LocationPermissionDeniedEvent());
-        context.go(AppRoutes.home);
+        final introduceRoute =
+            '${AppRoutes.introduceYourself}?returnPath=${Uri.encodeComponent(AppRoutes.home)}';
+        context.go(introduceRoute);
       }
     }
   }

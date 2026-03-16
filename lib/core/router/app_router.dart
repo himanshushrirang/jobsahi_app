@@ -174,12 +174,13 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
+          // Let logged-in user stay on Introduce yourself when sent from location permission (profile incomplete)
+          if (path == AppRoutes.introduceYourself) {
+            return null;
+          }
           debugPrint(
             '🔒 Logged-in user trying to access auth route. Redirecting to location permission page.',
           );
-
-          // Always redirect to location permission page first after login
-          // This ensures all users go through location permission flow
           debugPrint(
             '🔒 Redirecting logged-in user to location permission page',
           );
@@ -308,7 +309,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.introduceYourself,
         name: 'introduceYourself',
-        builder: (context, state) => const IntroduceYourselfScreen(),
+        builder: (context, state) {
+          final returnPath = state.uri.queryParameters['returnPath'];
+          return IntroduceYourselfScreen(returnPath: returnPath);
+        },
       ),
 
       GoRoute(

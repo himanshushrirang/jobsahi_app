@@ -1,49 +1,68 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
+import 'package:flutter/services.dart';
 
-/// Screen shown after account creation - "Introduce yourself" form.
-/// Matches the design: progress bar, icon, name, gender, education,
-/// work experience, salary, WhatsApp checkbox, Next button.
+/// Simple Introduce Yourself screen.
+/// Currently UI-only (no backend connectivity) with a single required field.
 class IntroduceYourselfScreen extends StatefulWidget {
-  const IntroduceYourselfScreen({super.key});
+  final String? returnPath;
+
+  const IntroduceYourselfScreen({super.key, this.returnPath});
 
   @override
-  State<IntroduceYourselfScreen> createState() => _IntroduceYourselfScreenState();
+  State<IntroduceYourselfScreen> createState() =>
+      _IntroduceYourselfScreenState();
 }
 
 class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
+  String? _education;
+  String? _experienceType;
+
+  final _educationController = TextEditingController();
+  final _companyController = TextEditingController();
+  final _bioController = TextEditingController();
   static const double _progressValue = 0.18; // ~18% filled
 
   final _nameController = TextEditingController();
-  final _salaryController = TextEditingController();
-
-  String? _selectedGender; // 'male' | 'female'
-  String? _selectedEducation;
-  String? _selectedExperience; // 'experienced' | 'fresher'
-  bool _whatsAppUpdates = true;
 
   @override
   void dispose() {
     _nameController.dispose();
-    _salaryController.dispose();
     super.dispose();
   }
 
   bool get _canProceed {
     final nameOk = _nameController.text.trim().length >= 2;
-    return nameOk &&
-        _selectedGender != null &&
-        _selectedEducation != null &&
-        _selectedExperience != null;
+    return nameOk;
   }
 
+  // void _onNext() {
+  //   if (!_canProceed) return;
+
+  //   final nextRoute =
+  //       (widget.returnPath != null && widget.returnPath!.isNotEmpty)
+  //       ? widget.returnPath!
+  //       : AppRoutes.createAccountPopup;
+  //   context.go(nextRoute);
+  // }
   void _onNext() {
-    if (!_canProceed) return;
-    context.go(AppRoutes.createAccountPopup);
+    final data = {
+      "name": _nameController.text.trim(),
+      "education": _education,
+      "education_details": _educationController.text,
+      "experience_type": _experienceType,
+      "company": _companyController.text,
+      "bio": _bioController.text,
+    };
+
+    print(data);
+
+    final nextRoute = widget.returnPath ?? AppRoutes.createAccountPopup;
+
+    context.go(nextRoute);
   }
 
   @override
@@ -57,8 +76,8 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 16),
-                _buildProgressBar(),
+                // const SizedBox(height: 16),
+                // _buildProgressBar(),
                 const SizedBox(height: 24),
                 _buildIcon(),
                 const SizedBox(height: 16),
@@ -68,27 +87,31 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
                 const SizedBox(height: 8),
                 _buildNameField(),
                 const SizedBox(height: 20),
-                _buildSectionLabel('Gender'),
-                const SizedBox(height: 8),
-                _buildGenderChips(),
-                const SizedBox(height: 20),
+
                 _buildSectionLabel('Education'),
-                const SizedBox(height: 8),
-                _buildEducationChips(),
+                _buildEducationTabs(),
+
+                if (_education != null) ...[
+                  const SizedBox(height: 10),
+                  _buildEducationInput(),
+                ],
+
                 const SizedBox(height: 20),
-                _buildSectionLabel('Work Experience'),
-                const SizedBox(height: 8),
-                _buildWorkExperienceChips(),
+
+                _buildSectionLabel('Experience'),
+                _buildExperienceTabs(),
+
+                if (_experienceType == 'Experienced') ...[
+                  const SizedBox(height: 10),
+                  _buildCompanyInput(),
+                ],
+
                 const SizedBox(height: 20),
-                _buildSectionLabel('Monthly Salary'),
-                _buildSalarySubtitle(),
-                const SizedBox(height: 8),
-                _buildSalaryField(),
-                const SizedBox(height: 20),
-                _buildWhatsAppCheckbox(),
-                const SizedBox(height: 32),
-                _buildNextButton(),
+
+                _buildSectionLabel('Bio (Optional)'),
+                _buildBioInput(),
                 const SizedBox(height: 24),
+                _buildNextButton(),
               ],
             ),
           ),
@@ -97,17 +120,19 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
     );
   }
 
-  Widget _buildProgressBar() {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
-      child: LinearProgressIndicator(
-        value: _progressValue,
-        minHeight: 6,
-        backgroundColor: const Color(0xFFE8E8E8),
-        valueColor: const AlwaysStoppedAnimation<Color>(AppConstants.successColor),
-      ),
-    );
-  }
+  // Widget _buildProgressBar() {
+  //   return ClipRRect(
+  //     borderRadius: BorderRadius.circular(4),
+  //     child: LinearProgressIndicator(
+  //       value: _progressValue,
+  //       minHeight: 6,
+  //       backgroundColor: const Color(0xFFE8E8E8),
+  //       valueColor: const AlwaysStoppedAnimation<Color>(
+  //         AppConstants.successColor,
+  //       ),
+  //     ),
+  //   );
+  // }
 
   Widget _buildIcon() {
     return Center(
@@ -167,153 +192,80 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
           borderRadius: BorderRadius.circular(10),
           borderSide: const BorderSide(color: AppConstants.successColor),
         ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 14,
+        ),
       ),
       onChanged: (_) => setState(() {}),
     );
   }
 
-  Widget _buildGenderChips() {
-    return Row(
-      children: [
-        _buildChip(
-          label: 'Male',
-          emoji: '👨',
-          isSelected: _selectedGender == 'male',
-          onTap: () => setState(() => _selectedGender = 'male'),
-        ),
-        const SizedBox(width: 12),
-        _buildChip(
-          label: 'Female',
-          emoji: '👩',
-          isSelected: _selectedGender == 'female',
-          onTap: () => setState(() => _selectedGender = 'female'),
-        ),
-      ],
-    );
-  }
+  Widget _buildEducationTabs() {
+    final options = ['10th', '12th', 'Graduate'];
 
-  Widget _buildEducationChips() {
-    const options = [
-      'Below 10th',
-      '10th Pass',
-      '12th Pass',
-      'Diploma',
-      'Graduate',
-      'Post Graduate',
-    ];
     return Wrap(
       spacing: 10,
-      runSpacing: 10,
       children: options.map((e) {
-        return _buildChip(
-          label: e,
-          isSelected: _selectedEducation == e,
-          onTap: () => setState(() => _selectedEducation = e),
+        return ChoiceChip(
+          label: Text(e),
+          selected: _education == e,
+          onSelected: (_) {
+            setState(() {
+              _education = e;
+            });
+          },
         );
       }).toList(),
     );
   }
 
-  Widget _buildWorkExperienceChips() {
-    return Row(
-      children: [
-        Expanded(
-          child: _buildChip(
-            label: 'I have experience',
-            isSelected: _selectedExperience == 'experienced',
-            onTap: () => setState(() => _selectedExperience = 'experienced'),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: _buildChip(
-            label: 'I am a fresher',
-            isSelected: _selectedExperience == 'fresher',
-            onTap: () => setState(() => _selectedExperience = 'fresher'),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSalarySubtitle() {
-    return const Padding(
-      padding: EdgeInsets.only(top: 2),
-      child: Text(
-        '(or add your last salary)',
-        style: TextStyle(
-          fontSize: 12,
-          color: Color(0xFF9E9E9E),
-          fontStyle: FontStyle.italic,
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSalaryField() {
+  Widget _buildEducationInput() {
     return TextFormField(
-      controller: _salaryController,
-      keyboardType: TextInputType.number,
-      inputFormatters: [
-        FilteringTextInputFormatter.digitsOnly,
-      ],
+      controller: _educationController,
       decoration: InputDecoration(
-        hintText: 'Eg. ₹12,000',
-        hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
-        suffixText: 'Per month',
-        suffixStyle: const TextStyle(
-          fontSize: 13,
-          color: Color(0xFF757575),
-        ),
-        filled: true,
-        fillColor: const Color(0xFFF5F5F5),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide.none,
-        ),
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        hintText: 'Enter $_education details',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
-  Widget _buildWhatsAppCheckbox() {
-    return InkWell(
-      onTap: () => setState(() => _whatsAppUpdates = !_whatsAppUpdates),
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 4),
-        child: Row(
-          children: [
-            SizedBox(
-              width: 24,
-              height: 24,
-              child: Checkbox(
-                value: _whatsAppUpdates,
-                onChanged: (v) => setState(() => _whatsAppUpdates = v ?? true),
-                activeColor: AppConstants.successColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            const Text(
-              'Get job updates on ',
-              style: TextStyle(fontSize: 14, color: Color(0xFF424242)),
-            ),
-            const Icon(Icons.chat, size: 20, color: Color(0xFF25D366)),
-            const SizedBox(width: 4),
-            const Text(
-              'WhatsApp',
-              style: TextStyle(
-                fontSize: 14,
-                color: Color(0xFF424242),
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
+  Widget _buildExperienceTabs() {
+    final options = ['Fresher', 'Experienced'];
+
+    return Wrap(
+      spacing: 10,
+      children: options.map((e) {
+        return ChoiceChip(
+          label: Text(e),
+          selected: _experienceType == e,
+          onSelected: (_) {
+            setState(() {
+              _experienceType = e;
+            });
+          },
+        );
+      }).toList(),
+    );
+  }
+
+  Widget _buildCompanyInput() {
+    return TextFormField(
+      controller: _companyController,
+      decoration: InputDecoration(
+        hintText: 'Company Name',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+      ),
+    );
+  }
+
+  Widget _buildBioInput() {
+    return TextFormField(
+      controller: _bioController,
+      maxLines: 3,
+      decoration: InputDecoration(
+        hintText: 'Tell us about yourself',
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -339,52 +291,6 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
         child: const Text(
           'Next',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildChip({
-    required String label,
-    String? emoji,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return Material(
-      color: isSelected
-          ? AppConstants.successColor.withOpacity(0.15)
-          : const Color(0xFFEEEEEE),
-      borderRadius: BorderRadius.circular(24),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(24),
-            border: isSelected
-                ? Border.all(color: AppConstants.successColor, width: 1.5)
-                : null,
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (emoji != null) ...[
-                Text(emoji, style: const TextStyle(fontSize: 16)),
-                const SizedBox(width: 6),
-              ],
-              Text(
-                label,
-                style: TextStyle(
-                  fontSize: 14,
-                  color: isSelected
-                      ? AppConstants.successColor
-                      : const Color(0xFF424242),
-                  fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );
