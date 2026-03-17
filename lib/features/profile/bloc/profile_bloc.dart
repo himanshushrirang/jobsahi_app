@@ -728,14 +728,34 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   }
 
   /// Handle toggle section expand/collapse
+  // void _onToggleSection(ToggleSectionEvent event, Emitter<ProfileState> emit) {
+  //   if (state is ProfileDetailsLoaded) {
+  //     final currentState = state as ProfileDetailsLoaded;
+  //     final updatedExpansionStates = Map<String, bool>.from(
+  //       currentState.sectionExpansionStates,
+  //     );
+  //     updatedExpansionStates[event.section] =
+  //         !(updatedExpansionStates[event.section] ?? false);
+
+  //     emit(
+  //       currentState.copyWith(sectionExpansionStates: updatedExpansionStates),
+  //     );
+  //   }
+  // }
   void _onToggleSection(ToggleSectionEvent event, Emitter<ProfileState> emit) {
     if (state is ProfileDetailsLoaded) {
       final currentState = state as ProfileDetailsLoaded;
-      final updatedExpansionStates = Map<String, bool>.from(
-        currentState.sectionExpansionStates,
-      );
-      updatedExpansionStates[event.section] =
-          !(updatedExpansionStates[event.section] ?? false);
+
+      final updatedExpansionStates = <String, bool>{};
+
+      for (final key in currentState.sectionExpansionStates.keys) {
+        updatedExpansionStates[key] = false;
+      }
+
+      final wasOpen =
+          currentState.sectionExpansionStates[event.section] ?? false;
+
+      updatedExpansionStates[event.section] = !wasOpen;
 
       emit(
         currentState.copyWith(sectionExpansionStates: updatedExpansionStates),
@@ -1304,7 +1324,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     } else {
       // Always send bio field (even if empty) so backend can clear it
       payload['additional_info'] = {'bio': ''};
-      debugPrint('ℹ️ [ProfileBloc] Bio is empty, sending empty string to clear in backend');
+      debugPrint(
+        'ℹ️ [ProfileBloc] Bio is empty, sending empty string to clear in backend',
+      );
     }
 
     // Add contact_info if either field has a value

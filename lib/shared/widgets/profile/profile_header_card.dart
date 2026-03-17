@@ -14,11 +14,13 @@ class ProfileHeaderCard extends StatelessWidget {
   final VoidCallback? onEditPressed;
   final bool isCompact;
   final EdgeInsets? margin;
+  final int profileCompletion;
 
   const ProfileHeaderCard({
     super.key,
     required this.name,
     required this.email,
+    required this.profileCompletion,
     this.location,
     this.profileImagePath,
     this.bio,
@@ -33,6 +35,9 @@ class ProfileHeaderCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasBio = bio != null && bio!.trim().isNotEmpty;
     final displayName = _capitalizeEachWord(name);
+    final clampedCompletion = profileCompletion.clamp(0, 100);
+    final isLowCompletion = clampedCompletion < 50;
+    final completionColor = isLowCompletion ? Colors.red : Colors.green;
 
     return Container(
       margin: margin ?? const EdgeInsets.all(AppConstants.defaultPadding),
@@ -73,57 +78,105 @@ class ProfileHeaderCard extends StatelessWidget {
                     // Profile Image with Status
                     Stack(
                       children: [
-                        Container(
-                          width: isCompact ? 48 : 60,
-                          height: isCompact ? 48 : 60,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white, width: 3),
-                            boxShadow: [
-                              BoxShadow(
-                                color: Colors.black.withValues(alpha: 0.2),
-                                blurRadius: 10,
-                                offset: const Offset(0, 4),
+                        SizedBox(
+                          width: isCompact ? 60 : 72,
+                          height: isCompact ? 60 : 72,
+                          child: Stack(
+                            alignment: Alignment.center,
+                            children: [
+                              SizedBox(
+                                width: isCompact ? 60 : 72,
+                                height: isCompact ? 60 : 72,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: isCompact ? 4 : 5,
+                                  value: clampedCompletion / 100,
+                                  backgroundColor:
+                                      Colors.white.withValues(alpha: 0.15),
+                                  valueColor: AlwaysStoppedAnimation<Color>(
+                                    completionColor,
+                                  ),
+                                ),
+                              ),
+                              Container(
+                                width: isCompact ? 48 : 60,
+                                height: isCompact ? 48 : 60,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  border:
+                                      Border.all(color: Colors.white, width: 3),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color:
+                                          Colors.black.withValues(alpha: 0.2),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 4),
+                                    ),
+                                  ],
+                                ),
+                                child: CircleAvatar(
+                                  radius: isCompact ? 20 : 26,
+                                  backgroundColor: Colors.white,
+                                  child:
+                                      profileImagePath != null &&
+                                              profileImagePath!.isNotEmpty
+                                          ? ClipOval(
+                                              child: Image.network(
+                                                profileImagePath!,
+                                                fit: BoxFit.cover,
+                                                width: isCompact ? 40 : 52,
+                                                height: isCompact ? 40 : 52,
+                                                loadingBuilder: (
+                                                  context,
+                                                  child,
+                                                  loadingProgress,
+                                                ) {
+                                                  if (loadingProgress == null) {
+                                                    return child;
+                                                  }
+                                                  return _buildDefaultProfileImage(
+                                                    isCompact,
+                                                  );
+                                                },
+                                                errorBuilder: (
+                                                  context,
+                                                  error,
+                                                  stackTrace,
+                                                ) {
+                                                  return _buildDefaultProfileImage(
+                                                    isCompact,
+                                                  );
+                                                },
+                                              ),
+                                            )
+                                          : _buildDefaultProfileImage(isCompact),
+                                ),
                               ),
                             ],
                           ),
-                          child: CircleAvatar(
-                            radius: isCompact ? 20 : 26,
-                            backgroundColor: Colors.white,
-                            child: profileImagePath != null &&
-                                    profileImagePath!.isNotEmpty
-                                ? ClipOval(
-                                    child: Image.network(
-                                      profileImagePath!,
-                                      fit: BoxFit.cover,
-                                      width: isCompact ? 40 : 52,
-                                      height: isCompact ? 40 : 52,
-                                      loadingBuilder: (context, child, loadingProgress) {
-                                        if (loadingProgress == null) return child;
-                                        return _buildDefaultProfileImage(isCompact);
-                                      },
-                                      errorBuilder:
-                                          (context, error, stackTrace) {
-                                            return _buildDefaultProfileImage(
-                                              isCompact,
-                                            );
-                                          },
-                                    ),
-                                  )
-                                : _buildDefaultProfileImage(isCompact),
-                          ),
                         ),
-                        // Online Status Indicator
                         Positioned(
-                          bottom: 4,
-                          right: 4,
+                          bottom: 0,
+                          right: 0,
                           child: Container(
-                            width: isCompact ? 10 : 14,
-                            height: isCompact ? 10 : 14,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 2,
+                            ),
                             decoration: BoxDecoration(
-                              color: AppConstants.successColor,
-                              shape: BoxShape.circle,
-                              border: Border.all(color: Colors.white, width: 2),
+                              color: completionColor,
+                              borderRadius: BorderRadius.circular(10),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              '${clampedCompletion.toInt()}%',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: isCompact ? 9 : 10,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
@@ -209,14 +262,14 @@ class ProfileHeaderCard extends StatelessWidget {
                       ),
                     ),
                     child: Text(
-                          bio!.trim(),
-                          style: TextStyle(
-                            color: Colors.white.withValues(alpha: 0.92),
-                            fontSize: 13,
-                            height: 1.4,
-                          ),
-                          maxLines: 3,
-                          overflow: TextOverflow.ellipsis,
+                      bio!.trim(),
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.92),
+                        fontSize: 13,
+                        height: 1.4,
+                      ),
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ),
                 ],
@@ -298,8 +351,7 @@ class CompactProfileHeader extends StatelessWidget {
                 backgroundColor: AppConstants.primaryColor.withValues(
                   alpha: 0.1,
                 ),
-                child: profileImagePath != null &&
-                        profileImagePath!.isNotEmpty
+                child: profileImagePath != null && profileImagePath!.isNotEmpty
                     ? ClipOval(
                         child: Image.network(
                           profileImagePath!,

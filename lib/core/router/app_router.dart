@@ -16,6 +16,7 @@ import '../../features/auth/views/onboarding.dart';
 import '../../features/auth/views/login_otp_email.dart';
 import '../../features/auth/views/login_otp_code.dart';
 import '../../features/auth/views/create_account.dart';
+import '../../features/auth/views/introduce_yourself.dart';
 import '../../features/auth/views/success_popup.dart';
 import '../../features/auth/views/forgot_password.dart';
 import '../../features/auth/views/set_password_code.dart';
@@ -110,6 +111,7 @@ class AppRouter {
         AppRoutes.loginVerifiedPopup,
         AppRoutes.createAccount,
         AppRoutes.createAccountPopup,
+        AppRoutes.introduceYourself,
         AppRoutes.forgotPassword,
         AppRoutes.setPasswordCode,
         AppRoutes.setNewPassword,
@@ -165,18 +167,20 @@ class AppRouter {
           AppRoutes.loginVerifiedPopup,
           AppRoutes.createAccount,
           AppRoutes.createAccountPopup,
+          AppRoutes.introduceYourself,
           AppRoutes.forgotPassword,
           AppRoutes.setPasswordCode,
           AppRoutes.setNewPassword,
         };
 
         if (authRoutes.contains(path)) {
+          // Let logged-in user stay on Introduce yourself when sent from location permission (profile incomplete)
+          if (path == AppRoutes.introduceYourself) {
+            return null;
+          }
           debugPrint(
             '🔒 Logged-in user trying to access auth route. Redirecting to location permission page.',
           );
-
-          // Always redirect to location permission page first after login
-          // This ensures all users go through location permission flow
           debugPrint(
             '🔒 Redirecting logged-in user to location permission page',
           );
@@ -300,6 +304,15 @@ class AppRouter {
           buttonText: 'Continue',
           navigationRoute: AppRoutes.loginOtpEmail,
         ),
+      ),
+
+      GoRoute(
+        path: AppRoutes.introduceYourself,
+        name: 'introduceYourself',
+        builder: (context, state) {
+          final returnPath = state.uri.queryParameters['returnPath'];
+          return IntroduceYourselfScreen(returnPath: returnPath);
+        },
       ),
 
       GoRoute(

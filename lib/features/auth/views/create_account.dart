@@ -99,7 +99,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
               state.message.toLowerCase().contains('account created') ||
               state.message.toLowerCase().contains('student profile')) {
             // Keep submitting state true until navigation
-            context.go(AppRoutes.createAccountPopup);
+            context.go(AppRoutes.introduceYourself);
           } else {
             setState(() {
               _isLocallySubmitting = false;
@@ -108,7 +108,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           }
         } else if (state is AccountCreationSuccess) {
           // Keep submitting state true until navigation
-          context.go(AppRoutes.createAccountPopup);
+          context.go(AppRoutes.introduceYourself);
         }
       },
       child: BlocBuilder<AuthBloc, AuthState>(

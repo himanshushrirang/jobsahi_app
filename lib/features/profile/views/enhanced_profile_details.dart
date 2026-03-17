@@ -119,9 +119,7 @@ class _EnhancedProfileDetailsViewState
                     ),
                   ),
                   SizedBox(width: 16),
-                  Expanded(
-                    child: Text('Uploading ${state.fileName}...'),
-                  ),
+                  Expanded(child: Text('Uploading ${state.fileName}...')),
                 ],
               ),
               duration: Duration(seconds: 2),
@@ -257,9 +255,6 @@ class _EnhancedProfileDetailsViewState
                       ),
                       child: Column(
                         children: [
-                          // Profile Completion Widget
-                          _buildProfileCompletionWidget(context, state),
-                          const SizedBox(height: AppConstants.defaultPadding),
                           // Profile Sections
                           _buildProfileSections(context, state),
                         ],
@@ -282,6 +277,20 @@ class _EnhancedProfileDetailsViewState
     final String? profileBio = rawBio is String && rawBio.trim().isNotEmpty
         ? rawBio.trim()
         : null;
+
+    final completionPercentage =
+        ProfileCompletionService.calculateCompletionPercentage(
+          userProfile: state.userProfile,
+          skills: state.skills,
+          education: state.education,
+          experience: state.experience,
+          certificates: state.certificates,
+          resumeFileName: state.resumeFileName,
+          profileImagePath: state.profileImagePath,
+        );
+    final completionPercent = completionPercentage.round().clamp(0, 100);
+    final bool isLowCompletion = completionPercent < 50;
+    final Color completionColor = isLowCompletion ? Colors.red : Colors.green;
 
     return Container(
       width: double.infinity,
@@ -341,59 +350,98 @@ class _EnhancedProfileDetailsViewState
               // Profile Image (Centered)
               Stack(
                 children: [
-                  Container(
-                    width: 100,
-                    height: 100,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.2),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
+                  SizedBox(
+                    width: 110,
+                    height: 110,
+                    child: Stack(
+                      alignment: Alignment.center,
+                      children: [
+                        SizedBox(
+                          width: 110,
+                          height: 110,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 5,
+                            value: completionPercent / 100,
+                            backgroundColor: Colors.white.withValues(
+                              alpha: 0.15,
+                            ),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              completionColor,
+                            ),
+                          ),
+                        ),
+                        Container(
+                          width: 100,
+                          height: 100,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white, width: 1.5),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black.withValues(alpha: 0.2),
+                                blurRadius: 10,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: CircleAvatar(
+                            radius: 49,
+                            backgroundColor: Colors.white,
+                            child:
+                                state.profileImagePath != null &&
+                                    state.profileImagePath!.isNotEmpty
+                                ? ClipOval(
+                                    child: Image.network(
+                                      state.profileImagePath!,
+                                      fit: BoxFit.cover,
+                                      width: 97,
+                                      height: 97,
+                                      errorBuilder:
+                                          (context, error, stackTrace) {
+                                            return _buildDefaultProfileImage();
+                                          },
+                                      loadingBuilder:
+                                          (context, child, loadingProgress) {
+                                            if (loadingProgress == null) {
+                                              return child;
+                                            }
+                                            return const Center(
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                              ),
+                                            );
+                                          },
+                                    ),
+                                  )
+                                : _buildDefaultProfileImage(),
+                          ),
+                        ),
+                        Positioned(
+                          bottom: 0,
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: completionColor,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: Colors.white,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: Text(
+                              '${completionPercent.toInt()}%',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
                         ),
                       ],
-                    ),
-                    child: CircleAvatar(
-                      radius: 49,
-                      backgroundColor: Colors.white,
-                      child: state.profileImagePath != null &&
-                              state.profileImagePath!.isNotEmpty
-                          ? ClipOval(
-                              child: Image.network(
-                                state.profileImagePath!,
-                                fit: BoxFit.cover,
-                                width: 97,
-                                height: 97,
-                                errorBuilder: (context, error, stackTrace) {
-                                  return _buildDefaultProfileImage();
-                                },
-                                loadingBuilder: (context, child, loadingProgress) {
-                                  if (loadingProgress == null) return child;
-                                  return const Center(
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2,
-                                    ),
-                                  );
-                                },
-                              ),
-                            )
-                          : _buildDefaultProfileImage(),
-                    ),
-                  ),
-                  // Online Status Indicator
-                  Positioned(
-                    bottom: 4,
-                    right: 4,
-                    child: Container(
-                      width: 12,
-                      height: 12,
-                      decoration: BoxDecoration(
-                        color: AppConstants.successColor,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 2),
-                      ),
                     ),
                   ),
                 ],
@@ -842,7 +890,7 @@ class _EnhancedProfileDetailsViewState
                   } else {
                     currentProfileImagePath = state.profileImagePath;
                   }
-                  
+
                   return SafeArea(
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -877,27 +925,37 @@ class _EnhancedProfileDetailsViewState
                                           color: AppConstants.textPrimaryColor,
                                         ),
                                       ),
-                                      const SizedBox(height: AppConstants.smallPadding),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
                                       // Profile Image Preview
                                       Center(
                                         child: GestureDetector(
                                           onTap: () async {
                                             // Directly open gallery on tap
-                                            final file = await FilePickerHelper.pickProfileImage();
+                                            final file =
+                                                await FilePickerHelper.pickProfileImage();
                                             if (file != null) {
                                               // Check file size (max 5MB)
                                               if (file.size > 5 * 1024 * 1024) {
                                                 if (context.mounted) {
-                                                  ScaffoldMessenger.of(context).showSnackBar(
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
                                                     const SnackBar(
-                                                      content: Text('File size should be less than 5MB'),
-                                                      backgroundColor: Colors.red,
+                                                      content: Text(
+                                                        'File size should be less than 5MB',
+                                                      ),
+                                                      backgroundColor:
+                                                          Colors.red,
                                                     ),
                                                   );
                                                 }
                                                 return;
                                               }
-                                              bloc.add(UploadProfileImageEvent(file));
+                                              bloc.add(
+                                                UploadProfileImageEvent(file),
+                                              );
                                             }
                                           },
                                           child: Container(
@@ -911,7 +969,8 @@ class _EnhancedProfileDetailsViewState
                                               ),
                                               boxShadow: [
                                                 BoxShadow(
-                                                  color: Colors.black.withValues(alpha: 0.1),
+                                                  color: Colors.black
+                                                      .withValues(alpha: 0.1),
                                                   blurRadius: 10,
                                                   offset: const Offset(0, 4),
                                                 ),
@@ -920,38 +979,57 @@ class _EnhancedProfileDetailsViewState
                                             child: Stack(
                                               children: [
                                                 // Profile Image (only show if exists)
-                                                if (currentProfileImagePath != null &&
-                                                    currentProfileImagePath!.isNotEmpty)
+                                                if (currentProfileImagePath !=
+                                                        null &&
+                                                    currentProfileImagePath!
+                                                        .isNotEmpty)
                                                   ClipOval(
                                                     child: Image.network(
                                                       currentProfileImagePath!,
                                                       fit: BoxFit.cover,
                                                       width: 150,
                                                       height: 150,
-                                                      errorBuilder: (context, error, stackTrace) {
-                                                        // Return empty container on error
-                                                        return Container(
-                                                          color: AppConstants.backgroundColor,
-                                                        );
-                                                      },
-                                                      loadingBuilder: (context, child, loadingProgress) {
-                                                        if (loadingProgress == null) return child;
-                                                        return const Center(
-                                                          child: CircularProgressIndicator(),
-                                                        );
-                                                      },
+                                                      errorBuilder:
+                                                          (
+                                                            context,
+                                                            error,
+                                                            stackTrace,
+                                                          ) {
+                                                            // Return empty container on error
+                                                            return Container(
+                                                              color: AppConstants
+                                                                  .backgroundColor,
+                                                            );
+                                                          },
+                                                      loadingBuilder:
+                                                          (
+                                                            context,
+                                                            child,
+                                                            loadingProgress,
+                                                          ) {
+                                                            if (loadingProgress ==
+                                                                null)
+                                                              return child;
+                                                            return const Center(
+                                                              child:
+                                                                  CircularProgressIndicator(),
+                                                            );
+                                                          },
                                                     ),
                                                   ),
                                                 // Upload Icon Overlay - Centered (only show if no image)
-                                                if (currentProfileImagePath == null ||
-                                                    currentProfileImagePath!.isEmpty)
+                                                if (currentProfileImagePath ==
+                                                        null ||
+                                                    currentProfileImagePath!
+                                                        .isEmpty)
                                                   Center(
                                                     child: Container(
                                                       width: 36,
                                                       height: 36,
                                                       decoration: BoxDecoration(
                                                         shape: BoxShape.circle,
-                                                        color: AppConstants.secondaryColor,
+                                                        color: AppConstants
+                                                            .secondaryColor,
                                                         border: Border.all(
                                                           color: Colors.white,
                                                           width: 2,
@@ -969,30 +1047,42 @@ class _EnhancedProfileDetailsViewState
                                           ),
                                         ),
                                       ),
-                                      const SizedBox(height: AppConstants.smallPadding),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
                                       // Action Buttons Row
                                       Row(
-                                        mainAxisAlignment: MainAxisAlignment.center,
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
                                         children: [
                                           // Upload/Change Button
                                           TextButton.icon(
                                             onPressed: () async {
                                               // Directly open gallery
-                                              final file = await FilePickerHelper.pickProfileImage();
+                                              final file =
+                                                  await FilePickerHelper.pickProfileImage();
                                               if (file != null) {
                                                 // Check file size (max 5MB)
-                                                if (file.size > 5 * 1024 * 1024) {
+                                                if (file.size >
+                                                    5 * 1024 * 1024) {
                                                   if (context.mounted) {
-                                                    ScaffoldMessenger.of(context).showSnackBar(
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    ).showSnackBar(
                                                       const SnackBar(
-                                                        content: Text('File size should be less than 5MB'),
-                                                        backgroundColor: Colors.red,
+                                                        content: Text(
+                                                          'File size should be less than 5MB',
+                                                        ),
+                                                        backgroundColor:
+                                                            Colors.red,
                                                       ),
                                                     );
                                                   }
                                                   return;
                                                 }
-                                                bloc.add(UploadProfileImageEvent(file));
+                                                bloc.add(
+                                                  UploadProfileImageEvent(file),
+                                                );
                                               }
                                             },
                                             icon: const Icon(
@@ -1001,7 +1091,8 @@ class _EnhancedProfileDetailsViewState
                                             ),
                                             label: Text(
                                               currentProfileImagePath != null &&
-                                                      currentProfileImagePath!.isNotEmpty
+                                                      currentProfileImagePath!
+                                                          .isNotEmpty
                                                   ? 'Change Profile Image'
                                                   : 'Add Profile Image',
                                               style: const TextStyle(
@@ -1011,11 +1102,14 @@ class _EnhancedProfileDetailsViewState
                                           ),
                                           // Delete Button (only if image exists)
                                           if (currentProfileImagePath != null &&
-                                              currentProfileImagePath!.isNotEmpty) ...[
+                                              currentProfileImagePath!
+                                                  .isNotEmpty) ...[
                                             const SizedBox(width: 16),
                                             TextButton.icon(
                                               onPressed: () {
-                                                bloc.add(const RemoveProfileImageEvent());
+                                                bloc.add(
+                                                  const RemoveProfileImageEvent(),
+                                                );
                                               },
                                               icon: const Icon(
                                                 Icons.delete_outline,
@@ -1026,7 +1120,8 @@ class _EnhancedProfileDetailsViewState
                                                 'Delete',
                                                 style: TextStyle(
                                                   fontSize: 14,
-                                                  color: AppConstants.errorColor,
+                                                  color:
+                                                      AppConstants.errorColor,
                                                 ),
                                               ),
                                             ),
@@ -1035,256 +1130,268 @@ class _EnhancedProfileDetailsViewState
                                       ),
                                     ],
                                   ),
-                              const SizedBox(
-                                height: AppConstants.defaultPadding,
-                              ),
-                              _buildMainCard(
-                                children: [
-                                  TextFormField(
-                                    controller: nameController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Full Name *',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                    validator: (value) {
-                                      final name = value?.trim() ?? '';
-                                      if (name.isEmpty) {
-                                        return 'Name is required';
-                                      }
-                                      final lettersOnly = name.replaceAll(
-                                        RegExp(r'[^a-zA-Z]'),
-                                        '',
-                                      );
-                                      if (lettersOnly.length < 3) {
-                                        return 'Name must have at least 3 letters';
-                                      }
-                                      final words = name
-                                          .split(RegExp(r'\s+'))
-                                          .where((w) => w.isNotEmpty)
-                                          .toList();
-                                      if (words.length < 2) {
-                                        return 'Name must have at least 2 words';
-                                      }
-                                      return null;
-                                    },
-                                  ),
                                   const SizedBox(
-                                    height: AppConstants.smallPadding,
+                                    height: AppConstants.defaultPadding,
                                   ),
-                                  TextFormField(
-                                    controller: emailController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Email *',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    keyboardType: TextInputType.emailAddress,
-                                    validator: (value) {
-                                      final email = value?.trim() ?? '';
-                                      if (email.isEmpty) {
-                                        return 'Email is required';
-                                      }
-                                      final emailRegex = RegExp(
-                                        r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
-                                      );
-                                      if (!emailRegex.hasMatch(email)) {
-                                        return 'Enter a valid email address';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                  const SizedBox(
-                                    height: AppConstants.smallPadding,
-                                  ),
-                                  TextFormField(
-                                    controller: phoneController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Phone *',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    keyboardType: TextInputType.phone,
-                                    maxLength: 10,
-                                    validator: (value) {
-                                      final phone = value?.trim() ?? '';
-                                      if (phone.isEmpty) {
-                                        return 'Phone is required';
-                                      }
-                                      if (!RegExp(r'^\d+$').hasMatch(phone)) {
-                                        return 'Phone number must contain only digits';
-                                      }
-                                      if (phone.length != 10) {
-                                        return 'Phone number must be exactly 10 digits';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                  const SizedBox(
-                                    height: AppConstants.smallPadding,
-                                  ),
-                                  TextFormField(
-                                    controller: locationController,
-                                    decoration: InputDecoration(
-                                      labelText: 'Location',
-                                      hintText: 'City and State',
-                                      border: const OutlineInputBorder(),
-                                      suffixIcon: IconButton(
-                                        icon: const Icon(
-                                          Icons.my_location,
-                                          color: Color(0xFF58B248),
+                                  _buildMainCard(
+                                    children: [
+                                      TextFormField(
+                                        controller: nameController,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Full Name *',
+                                          border: OutlineInputBorder(),
                                         ),
-                                        onPressed: () async {
-                                          // Prevent multiple simultaneous requests
-                                          if (isLocationLoading) return;
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                        validator: (value) {
+                                          final name = value?.trim() ?? '';
+                                          if (name.isEmpty) {
+                                            return 'Name is required';
+                                          }
+                                          final lettersOnly = name.replaceAll(
+                                            RegExp(r'[^a-zA-Z]'),
+                                            '',
+                                          );
+                                          if (lettersOnly.length < 3) {
+                                            return 'Name must have at least 3 letters';
+                                          }
+                                          final words = name
+                                              .split(RegExp(r'\s+'))
+                                              .where((w) => w.isNotEmpty)
+                                              .toList();
+                                          if (words.length < 2) {
+                                            return 'Name must have at least 2 words';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
+                                      TextFormField(
+                                        controller: emailController,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Email *',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        keyboardType:
+                                            TextInputType.emailAddress,
+                                        validator: (value) {
+                                          final email = value?.trim() ?? '';
+                                          if (email.isEmpty) {
+                                            return 'Email is required';
+                                          }
+                                          final emailRegex = RegExp(
+                                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                          );
+                                          if (!emailRegex.hasMatch(email)) {
+                                            return 'Enter a valid email address';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
+                                      TextFormField(
+                                        controller: phoneController,
+                                        decoration: const InputDecoration(
+                                          labelText: 'Phone *',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        keyboardType: TextInputType.phone,
+                                        maxLength: 10,
+                                        validator: (value) {
+                                          final phone = value?.trim() ?? '';
+                                          if (phone.isEmpty) {
+                                            return 'Phone is required';
+                                          }
+                                          if (!RegExp(
+                                            r'^\d+$',
+                                          ).hasMatch(phone)) {
+                                            return 'Phone number must contain only digits';
+                                          }
+                                          if (phone.length != 10) {
+                                            return 'Phone number must be exactly 10 digits';
+                                          }
+                                          return null;
+                                        },
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
+                                      TextFormField(
+                                        controller: locationController,
+                                        decoration: InputDecoration(
+                                          labelText: 'Location',
+                                          hintText: 'City and State',
+                                          border: const OutlineInputBorder(),
+                                          suffixIcon: IconButton(
+                                            icon: const Icon(
+                                              Icons.my_location,
+                                              color: Color(0xFF58B248),
+                                            ),
+                                            onPressed: () async {
+                                              // Prevent multiple simultaneous requests
+                                              if (isLocationLoading) return;
 
-                                          final result =
-                                              await _showGetCurrentLocationDialog(
-                                                context,
-                                              );
-                                          if (result == true) {
-                                            isLocationLoading = true;
-                                            setModalState(() {});
-                                            final scaffoldMessenger =
-                                                ScaffoldMessenger.of(context);
-
-                                            // Dismiss any existing snackbars
-                                            scaffoldMessenger
-                                                .hideCurrentSnackBar();
-
-                                            // Get current location
-                                            try {
-                                              final locationService =
-                                                  LocationService.instance;
-                                              await locationService
-                                                  .initialize();
-
-                                              // Request permission and get location
-                                              final hasPermission =
-                                                  await locationService
-                                                      .requestLocationPermission(
-                                                        context: context,
-                                                      );
-
-                                              if (hasPermission) {
-                                                // Check GPS status first
-                                                final gpsEnabled =
-                                                    await locationService
-                                                        .isLocationServiceEnabled();
-                                                if (!gpsEnabled) {
-                                                  isLocationLoading = false;
-                                                  setModalState(() {});
-                                                  // Show GPS warning snackbar
-                                                  TopSnackBar.showGPSWarning(
+                                              final result =
+                                                  await _showGetCurrentLocationDialog(
                                                     context,
-                                                    message:
-                                                        'Please enable GPS to get your location',
-                                                    duration: const Duration(
-                                                      seconds: 5,
-                                                    ),
                                                   );
-                                                  // Try to get location - this will trigger system GPS "Turn on" dialog
-                                                  // The system will automatically show the GPS enable dialog
-                                                  try {
-                                                    // This will trigger the system GPS enable dialog
-                                                    // System will show "Turn on" popup automatically
-                                                    final locationData =
-                                                        await locationService
-                                                            .getCurrentLocation(
-                                                              context: context,
-                                                            );
-                                                    if (locationData != null &&
-                                                        context.mounted) {
-                                                      // GPS was enabled and location obtained
-                                                      // Now reverse geocode and update location field
-                                                      isLocationLoading = true;
-                                                      setModalState(() {});
+                                              if (result == true) {
+                                                isLocationLoading = true;
+                                                setModalState(() {});
+                                                final scaffoldMessenger =
+                                                    ScaffoldMessenger.of(
+                                                      context,
+                                                    );
 
-                                                      // Reverse geocode to get address
-                                                      final address =
-                                                          await _reverseGeocode(
-                                                            locationData
-                                                                .latitude,
-                                                            locationData
-                                                                .longitude,
+                                                // Dismiss any existing snackbars
+                                                scaffoldMessenger
+                                                    .hideCurrentSnackBar();
+
+                                                // Get current location
+                                                try {
+                                                  final locationService =
+                                                      LocationService.instance;
+                                                  await locationService
+                                                      .initialize();
+
+                                                  // Request permission and get location
+                                                  final hasPermission =
+                                                      await locationService
+                                                          .requestLocationPermission(
+                                                            context: context,
                                                           );
 
-                                                      if (address != null &&
-                                                          context.mounted) {
-                                                        locationController
-                                                                .text =
-                                                            address;
-                                                        isLocationLoading =
-                                                            false;
-                                                        setModalState(() {});
-                                                        TopSnackBar.showSuccess(
-                                                          context,
-                                                          message:
-                                                              'Location updated successfully',
-                                                        );
-                                                      } else {
-                                                        // Fallback to coordinates if geocoding fails
-                                                        locationController
-                                                                .text =
-                                                            '${locationData.latitude.toStringAsFixed(4)}, ${locationData.longitude.toStringAsFixed(4)}';
-                                                        isLocationLoading =
-                                                            false;
-                                                        setModalState(() {});
-                                                      }
-                                                      return;
-                                                    } else {
-                                                      // User cancelled GPS dialog or GPS still disabled
-                                                      return;
-                                                    }
-                                                  } catch (e) {
-                                                    debugPrint(
-                                                      '❌ GPS dialog cancelled or error: $e',
-                                                    );
-                                                    // User cancelled the system GPS dialog
-                                                    return;
-                                                  }
-                                                }
-
-                                                // Show loading indicator
-                                                TopSnackBar.showInfo(
-                                                  context,
-                                                  message:
-                                                      'Getting location...',
-                                                  duration: const Duration(
-                                                    seconds: 12,
-                                                  ),
-                                                );
-
-                                                // Clear field first
-                                                locationController.clear();
-                                                setModalState(() {});
-
-                                                // Get location - single attempt with shorter timeout
-                                                LocationData? locationData;
-                                                String? errorMessage;
-
-                                                try {
-                                                  // Double check permission before fetching
-                                                  final permissionGranted =
-                                                      await locationService
-                                                          .isLocationPermissionGranted();
-                                                  if (!permissionGranted) {
-                                                    errorMessage =
-                                                        'Location permission not granted';
-                                                    locationData = null;
-                                                  } else {
-                                                    // Double check GPS before fetching
+                                                  if (hasPermission) {
+                                                    // Check GPS status first
                                                     final gpsEnabled =
                                                         await locationService
                                                             .isLocationServiceEnabled();
                                                     if (!gpsEnabled) {
-                                                      errorMessage =
-                                                          'GPS is disabled. Please enable it.';
-                                                      locationData = null;
-                                                    } else {
-                                                      // Fetch location
+                                                      isLocationLoading = false;
+                                                      setModalState(() {});
+                                                      // Show GPS warning snackbar
+                                                      TopSnackBar.showGPSWarning(
+                                                        context,
+                                                        message:
+                                                            'Please enable GPS to get your location',
+                                                        duration:
+                                                            const Duration(
+                                                              seconds: 5,
+                                                            ),
+                                                      );
+                                                      // Try to get location - this will trigger system GPS "Turn on" dialog
+                                                      // The system will automatically show the GPS enable dialog
                                                       try {
-                                                        locationData =
+                                                        // This will trigger the system GPS enable dialog
+                                                        // System will show "Turn on" popup automatically
+                                                        final locationData =
                                                             await locationService
+                                                                .getCurrentLocation(
+                                                                  context:
+                                                                      context,
+                                                                );
+                                                        if (locationData !=
+                                                                null &&
+                                                            context.mounted) {
+                                                          // GPS was enabled and location obtained
+                                                          // Now reverse geocode and update location field
+                                                          isLocationLoading =
+                                                              true;
+                                                          setModalState(() {});
+
+                                                          // Reverse geocode to get address
+                                                          final address =
+                                                              await _reverseGeocode(
+                                                                locationData
+                                                                    .latitude,
+                                                                locationData
+                                                                    .longitude,
+                                                              );
+
+                                                          if (address != null &&
+                                                              context.mounted) {
+                                                            locationController
+                                                                    .text =
+                                                                address;
+                                                            isLocationLoading =
+                                                                false;
+                                                            setModalState(
+                                                              () {},
+                                                            );
+                                                            TopSnackBar.showSuccess(
+                                                              context,
+                                                              message:
+                                                                  'Location updated successfully',
+                                                            );
+                                                          } else {
+                                                            // Fallback to coordinates if geocoding fails
+                                                            locationController
+                                                                    .text =
+                                                                '${locationData.latitude.toStringAsFixed(4)}, ${locationData.longitude.toStringAsFixed(4)}';
+                                                            isLocationLoading =
+                                                                false;
+                                                            setModalState(
+                                                              () {},
+                                                            );
+                                                          }
+                                                          return;
+                                                        } else {
+                                                          // User cancelled GPS dialog or GPS still disabled
+                                                          return;
+                                                        }
+                                                      } catch (e) {
+                                                        debugPrint(
+                                                          '❌ GPS dialog cancelled or error: $e',
+                                                        );
+                                                        // User cancelled the system GPS dialog
+                                                        return;
+                                                      }
+                                                    }
+
+                                                    // Show loading indicator
+                                                    TopSnackBar.showInfo(
+                                                      context,
+                                                      message:
+                                                          'Getting location...',
+                                                      duration: const Duration(
+                                                        seconds: 12,
+                                                      ),
+                                                    );
+
+                                                    // Clear field first
+                                                    locationController.clear();
+                                                    setModalState(() {});
+
+                                                    // Get location - single attempt with shorter timeout
+                                                    LocationData? locationData;
+                                                    String? errorMessage;
+
+                                                    try {
+                                                      // Double check permission before fetching
+                                                      final permissionGranted =
+                                                          await locationService
+                                                              .isLocationPermissionGranted();
+                                                      if (!permissionGranted) {
+                                                        errorMessage =
+                                                            'Location permission not granted';
+                                                        locationData = null;
+                                                      } else {
+                                                        // Double check GPS before fetching
+                                                        final gpsEnabled =
+                                                            await locationService
+                                                                .isLocationServiceEnabled();
+                                                        if (!gpsEnabled) {
+                                                          errorMessage =
+                                                              'GPS is disabled. Please enable it.';
+                                                          locationData = null;
+                                                        } else {
+                                                          // Fetch location
+                                                          try {
+                                                            locationData = await locationService
                                                                 .getCurrentLocation(
                                                                   context:
                                                                       context,
@@ -1300,271 +1407,285 @@ class _EnhancedProfileDetailsViewState
                                                                     return null;
                                                                   },
                                                                 );
-                                                      } catch (e) {
-                                                        debugPrint(
-                                                          '⚠️ Location fetch error: $e',
-                                                        );
-                                                        errorMessage =
-                                                            'Failed to get location: ${e.toString().contains('timeout') ? 'Request timed out' : 'Please try again'}';
-                                                        locationData = null;
+                                                          } catch (e) {
+                                                            debugPrint(
+                                                              '⚠️ Location fetch error: $e',
+                                                            );
+                                                            errorMessage =
+                                                                'Failed to get location: ${e.toString().contains('timeout') ? 'Request timed out' : 'Please try again'}';
+                                                            locationData = null;
+                                                          }
+                                                        }
                                                       }
-                                                    }
-                                                  }
-                                                } catch (e) {
-                                                  debugPrint(
-                                                    '🔴 Location error: $e',
-                                                  );
-                                                  errorMessage =
-                                                      'Error: ${e.toString().length > 40 ? e.toString().substring(0, 40) + "..." : e.toString()}';
-                                                  locationData = null;
-                                                }
-
-                                                // Hide loading
-                                                scaffoldMessenger
-                                                    .hideCurrentSnackBar();
-
-                                                if (locationData == null) {
-                                                  isLocationLoading = false;
-                                                  setModalState(() {});
-
-                                                  final message =
-                                                      errorMessage ??
-                                                      'Could not get location. Please check GPS and try again.';
-
-                                                  TopSnackBar.showError(
-                                                    context,
-                                                    message: message,
-                                                  );
-                                                  return;
-                                                }
-
-                                                // Try reverse geocode with shorter timeout
-                                                String? addressResult;
-                                                try {
-                                                  addressResult =
-                                                      await _reverseGeocode(
-                                                        locationData.latitude,
-                                                        locationData.longitude,
-                                                      ).timeout(
-                                                        const Duration(
-                                                          seconds: 5,
-                                                        ),
-                                                        onTimeout: () => null,
+                                                    } catch (e) {
+                                                      debugPrint(
+                                                        '🔴 Location error: $e',
                                                       );
-                                                } catch (e) {
-                                                  debugPrint(
-                                                    '🔴 Geocoding error: $e',
-                                                  );
-                                                  addressResult = null;
-                                                }
+                                                      errorMessage =
+                                                          'Error: ${e.toString().length > 40 ? e.toString().substring(0, 40) + "..." : e.toString()}';
+                                                      locationData = null;
+                                                    }
 
-                                                // Fill location - only fill if we have city/state, don't fill coordinates
-                                                if (addressResult != null &&
-                                                    addressResult
-                                                        .trim()
-                                                        .isNotEmpty) {
-                                                  locationController.text =
-                                                      addressResult.trim();
-                                                } else {
-                                                  // Don't fill coordinates, leave field empty
-                                                  // User can manually enter city and state
-                                                  locationController.text = '';
-                                                }
+                                                    // Hide loading
+                                                    scaffoldMessenger
+                                                        .hideCurrentSnackBar();
 
-                                                setModalState(() {});
-                                                isLocationLoading = false;
+                                                    if (locationData == null) {
+                                                      isLocationLoading = false;
+                                                      setModalState(() {});
 
-                                                // Show result
-                                                final locationMessage =
-                                                    addressResult != null &&
+                                                      final message =
+                                                          errorMessage ??
+                                                          'Could not get location. Please check GPS and try again.';
+
+                                                      TopSnackBar.showError(
+                                                        context,
+                                                        message: message,
+                                                      );
+                                                      return;
+                                                    }
+
+                                                    // Try reverse geocode with shorter timeout
+                                                    String? addressResult;
+                                                    try {
+                                                      addressResult =
+                                                          await _reverseGeocode(
+                                                            locationData
+                                                                .latitude,
+                                                            locationData
+                                                                .longitude,
+                                                          ).timeout(
+                                                            const Duration(
+                                                              seconds: 5,
+                                                            ),
+                                                            onTimeout: () =>
+                                                                null,
+                                                          );
+                                                    } catch (e) {
+                                                      debugPrint(
+                                                        '🔴 Geocoding error: $e',
+                                                      );
+                                                      addressResult = null;
+                                                    }
+
+                                                    // Fill location - only fill if we have city/state, don't fill coordinates
+                                                    if (addressResult != null &&
                                                         addressResult
                                                             .trim()
-                                                            .isNotEmpty
-                                                    ? 'Location: ${addressResult.trim()}'
-                                                    : 'Coordinates filled. Enter city and state manually.';
+                                                            .isNotEmpty) {
+                                                      locationController.text =
+                                                          addressResult.trim();
+                                                    } else {
+                                                      // Don't fill coordinates, leave field empty
+                                                      // User can manually enter city and state
+                                                      locationController.text =
+                                                          '';
+                                                    }
 
-                                                if (addressResult != null &&
-                                                    addressResult
-                                                        .trim()
-                                                        .isNotEmpty) {
-                                                  TopSnackBar.showSuccess(
+                                                    setModalState(() {});
+                                                    isLocationLoading = false;
+
+                                                    // Show result
+                                                    final locationMessage =
+                                                        addressResult != null &&
+                                                            addressResult
+                                                                .trim()
+                                                                .isNotEmpty
+                                                        ? 'Location: ${addressResult.trim()}'
+                                                        : 'Coordinates filled. Enter city and state manually.';
+
+                                                    if (addressResult != null &&
+                                                        addressResult
+                                                            .trim()
+                                                            .isNotEmpty) {
+                                                      TopSnackBar.showSuccess(
+                                                        context,
+                                                        message:
+                                                            locationMessage,
+                                                      );
+                                                    } else {
+                                                      TopSnackBar.showInfo(
+                                                        context,
+                                                        message:
+                                                            locationMessage,
+                                                      );
+                                                    }
+                                                  } else {
+                                                    // Permission denied
+                                                    isLocationLoading = false;
+                                                    setModalState(() {});
+                                                    TopSnackBar.showError(
+                                                      context,
+                                                      message:
+                                                          'Location permission denied. Please enable it in settings.',
+                                                    );
+                                                  }
+                                                } catch (e) {
+                                                  isLocationLoading = false;
+                                                  setModalState(() {});
+                                                  scaffoldMessenger
+                                                      .hideCurrentSnackBar();
+                                                  TopSnackBar.showError(
                                                     context,
-                                                    message: locationMessage,
-                                                  );
-                                                } else {
-                                                  TopSnackBar.showInfo(
-                                                    context,
-                                                    message: locationMessage,
+                                                    message:
+                                                        'Error getting location: ${e.toString()}',
                                                   );
                                                 }
                                               } else {
-                                                // Permission denied
                                                 isLocationLoading = false;
                                                 setModalState(() {});
-                                                TopSnackBar.showError(
-                                                  context,
-                                                  message:
-                                                      'Location permission denied. Please enable it in settings.',
-                                                );
                                               }
-                                            } catch (e) {
-                                              isLocationLoading = false;
-                                              setModalState(() {});
-                                              scaffoldMessenger
-                                                  .hideCurrentSnackBar();
-                                              TopSnackBar.showError(
-                                                context,
-                                                message:
-                                                    'Error getting location: ${e.toString()}',
-                                              );
+                                            },
+                                          ),
+                                        ),
+                                        textCapitalization:
+                                            TextCapitalization.words,
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
+                                      TextFormField(
+                                        controller: bioController,
+                                        decoration: const InputDecoration(
+                                          labelText: 'About me',
+                                          hintText:
+                                              'Write a short summary about yourself',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        maxLines: 4,
+                                        validator: (value) {
+                                          final bio = value?.trim() ?? '';
+                                          if (bio.isNotEmpty) {
+                                            final lettersOnly = bio.replaceAll(
+                                              RegExp(r'[^a-zA-Z]'),
+                                              '',
+                                            );
+                                            if (lettersOnly.length < 15) {
+                                              return 'About me must have at least 15 letters';
                                             }
-                                          } else {
-                                            isLocationLoading = false;
-                                            setModalState(() {});
                                           }
+                                          return null;
                                         },
                                       ),
-                                    ),
-                                    textCapitalization:
-                                        TextCapitalization.words,
-                                  ),
-                                  const SizedBox(
-                                    height: AppConstants.smallPadding,
-                                  ),
-                                  TextFormField(
-                                    controller: bioController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'About me',
-                                      hintText:
-                                          'Write a short summary about yourself',
-                                      border: OutlineInputBorder(),
-                                    ),
-                                    maxLines: 4,
-                                    validator: (value) {
-                                      final bio = value?.trim() ?? '';
-                                      if (bio.isNotEmpty) {
-                                        final lettersOnly = bio.replaceAll(
-                                          RegExp(r'[^a-zA-Z]'),
-                                          '',
-                                        );
-                                        if (lettersOnly.length < 15) {
-                                          return 'About me must have at least 15 letters';
-                                        }
-                                      }
-                                      return null;
-                                    },
+                                    ],
                                   ),
                                 ],
                               ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ),
-                    // Fixed bottom button
-                    Container(
-                      padding: EdgeInsets.only(
-                        left: AppConstants.defaultPadding,
-                        right: AppConstants.defaultPadding,
-                        top: AppConstants.defaultPadding,
-                        bottom: viewInsets + AppConstants.defaultPadding,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppConstants.cardBackgroundColor,
-                        border: Border(
-                          top: BorderSide(color: Colors.grey.shade200),
-                        ),
-                      ),
-                      child: SizedBox(
-                        width: double.infinity,
-                        child: ElevatedButton(
-                          onPressed: hasChanges
-                              ? () {
-                                  if (!formKey.currentState!.validate()) {
-                                    return;
-                                  }
-                                  // Extract values from correct controllers
-                                  final updatedName = nameController.text
-                                      .trim();
-                                  final updatedEmail = emailController.text
-                                      .trim();
-                                  final updatedPhone = phoneController.text
-                                      .trim();
-                                  final updatedLocation = locationController
-                                      .text
-                                      .trim();
-                                  final updatedBio = bioController.text.trim();
+                        // Fixed bottom button
+                        Container(
+                          padding: EdgeInsets.only(
+                            left: AppConstants.defaultPadding,
+                            right: AppConstants.defaultPadding,
+                            top: AppConstants.defaultPadding,
+                            bottom: viewInsets + AppConstants.defaultPadding,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppConstants.cardBackgroundColor,
+                            border: Border(
+                              top: BorderSide(color: Colors.grey.shade200),
+                            ),
+                          ),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton(
+                              onPressed: hasChanges
+                                  ? () {
+                                      if (!formKey.currentState!.validate()) {
+                                        return;
+                                      }
+                                      // Extract values from correct controllers
+                                      final updatedName = nameController.text
+                                          .trim();
+                                      final updatedEmail = emailController.text
+                                          .trim();
+                                      final updatedPhone = phoneController.text
+                                          .trim();
+                                      final updatedLocation = locationController
+                                          .text
+                                          .trim();
+                                      final updatedBio = bioController.text
+                                          .trim();
 
-                                  // Validate bio: must be empty OR have at least 15 letters
-                                  String? finalBio;
-                                  if (updatedBio.isNotEmpty) {
-                                    final lettersOnly = updatedBio.replaceAll(
-                                      RegExp(r'[^a-zA-Z]'),
-                                      '',
-                                    );
-                                    if (lettersOnly.length >= 15) {
-                                      finalBio = updatedBio;
-                                    } else {
-                                      // If bio has less than 15 letters, treat as empty
-                                      finalBio = null;
+                                      // Validate bio: must be empty OR have at least 15 letters
+                                      String? finalBio;
+                                      if (updatedBio.isNotEmpty) {
+                                        final lettersOnly = updatedBio
+                                            .replaceAll(
+                                              RegExp(r'[^a-zA-Z]'),
+                                              '',
+                                            );
+                                        if (lettersOnly.length >= 15) {
+                                          finalBio = updatedBio;
+                                        } else {
+                                          // If bio has less than 15 letters, treat as empty
+                                          finalBio = null;
+                                        }
+                                      } else {
+                                        finalBio = null;
+                                      }
+
+                                      // Debug: Verify controller values before sending
+                                      debugPrint(
+                                        '🔵 [ProfileForm] Saving profile header:',
+                                      );
+                                      debugPrint(
+                                        '   nameController.text: "${nameController.text}"',
+                                      );
+                                      debugPrint(
+                                        '   bioController.text: "${bioController.text}"',
+                                      );
+                                      debugPrint(
+                                        '   updatedName: "$updatedName"',
+                                      );
+                                      debugPrint(
+                                        '   updatedBio: "$updatedBio"',
+                                      );
+                                      debugPrint(
+                                        '   finalBio (after validation): "$finalBio"',
+                                      );
+
+                                      bloc.add(
+                                        UpdateProfileHeaderInlineEvent(
+                                          name: updatedName,
+                                          email: updatedEmail,
+                                          phone: updatedPhone,
+                                          location: updatedLocation,
+                                          bio: finalBio,
+                                        ),
+                                      );
+                                      Navigator.of(sheetContext).pop();
                                     }
-                                  } else {
-                                    finalBio = null;
-                                  }
-
-                                  // Debug: Verify controller values before sending
-                                  debugPrint(
-                                    '🔵 [ProfileForm] Saving profile header:',
-                                  );
-                                  debugPrint(
-                                    '   nameController.text: "${nameController.text}"',
-                                  );
-                                  debugPrint(
-                                    '   bioController.text: "${bioController.text}"',
-                                  );
-                                  debugPrint('   updatedName: "$updatedName"');
-                                  debugPrint('   updatedBio: "$updatedBio"');
-                                  debugPrint(
-                                    '   finalBio (after validation): "$finalBio"',
-                                  );
-
-                                  bloc.add(
-                                    UpdateProfileHeaderInlineEvent(
-                                      name: updatedName,
-                                      email: updatedEmail,
-                                      phone: updatedPhone,
-                                      location: updatedLocation,
-                                      bio: finalBio,
-                                    ),
-                                  );
-                                  Navigator.of(sheetContext).pop();
-                                }
-                              : null,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: hasChanges
-                                ? Colors.green
-                                : Colors.grey.shade400,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 18),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(
-                                AppConstants.borderRadius,
+                                  : null,
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: hasChanges
+                                    ? Colors.green
+                                    : Colors.grey.shade400,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 18,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.borderRadius,
+                                  ),
+                                ),
+                                elevation: hasChanges ? 2 : 0,
+                              ),
+                              child: const Text(
+                                'Save Changes',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
                               ),
                             ),
-                            elevation: hasChanges ? 2 : 0,
-                          ),
-                          child: const Text(
-                            'Save Changes',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
-                  ],
-                ),
                   );
                 },
               ),
@@ -3697,7 +3818,7 @@ class _EnhancedProfileDetailsViewState
               ],
             ),
             const SizedBox(height: AppConstants.defaultPadding),
-            
+
             // Upload Section
             ElevatedButton.icon(
               onPressed: () async {
@@ -3720,16 +3841,18 @@ class _EnhancedProfileDetailsViewState
                   Navigator.of(parentContext).pop();
                 } else {
                   if (mounted) {
-                    ScaffoldMessenger.of(parentContext).showSnackBar(
-                      SnackBar(
-                        content: Text('No file selected'),
-                      ),
-                    );
+                    ScaffoldMessenger.of(
+                      parentContext,
+                    ).showSnackBar(SnackBar(content: Text('No file selected')));
                   }
                 }
               },
               icon: Icon(Icons.upload_file),
-              label: Text(resumeFileName?.isEmpty ?? true ? 'Upload Resume' : 'Update Resume'),
+              label: Text(
+                resumeFileName?.isEmpty ?? true
+                    ? 'Upload Resume'
+                    : 'Update Resume',
+              ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppConstants.primaryColor,
                 foregroundColor: Colors.white,
@@ -3777,7 +3900,7 @@ class _EnhancedProfileDetailsViewState
               ],
             ),
             const SizedBox(height: AppConstants.defaultPadding),
-            
+
             // Upload Section
             ElevatedButton.icon(
               onPressed: () async {
@@ -3800,11 +3923,9 @@ class _EnhancedProfileDetailsViewState
                   Navigator.of(parentContext).pop();
                 } else {
                   if (mounted) {
-                    ScaffoldMessenger.of(parentContext).showSnackBar(
-                      SnackBar(
-                        content: Text('No file selected'),
-                      ),
-                    );
+                    ScaffoldMessenger.of(
+                      parentContext,
+                    ).showSnackBar(SnackBar(content: Text('No file selected')));
                   }
                 }
               },
@@ -4520,7 +4641,7 @@ class _EnhancedProfileDetailsViewState
               ],
             ),
             const SizedBox(height: AppConstants.defaultPadding),
-            
+
             // Current Image Preview
             Center(
               child: Container(
@@ -4528,10 +4649,7 @@ class _EnhancedProfileDetailsViewState
                 height: 150,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  border: Border.all(
-                    color: AppConstants.borderColor,
-                    width: 3,
-                  ),
+                  border: Border.all(color: AppConstants.borderColor, width: 3),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withValues(alpha: 0.1),
@@ -4562,7 +4680,7 @@ class _EnhancedProfileDetailsViewState
               ),
             ),
             const SizedBox(height: AppConstants.defaultPadding * 2),
-            
+
             // Upload Button
             ElevatedButton.icon(
               onPressed: () async {
@@ -4586,9 +4704,7 @@ class _EnhancedProfileDetailsViewState
                 } else {
                   if (mounted) {
                     ScaffoldMessenger.of(parentContext).showSnackBar(
-                      const SnackBar(
-                        content: Text('No image selected'),
-                      ),
+                      const SnackBar(content: Text('No image selected')),
                     );
                   }
                 }
@@ -4606,7 +4722,7 @@ class _EnhancedProfileDetailsViewState
               ),
             ),
             const SizedBox(height: AppConstants.smallPadding),
-            
+
             // Delete Button (only if image exists)
             if (currentImageUrl != null && currentImageUrl.isNotEmpty)
               OutlinedButton.icon(
@@ -4614,7 +4730,10 @@ class _EnhancedProfileDetailsViewState
                   bloc.add(const RemoveProfileImageEvent());
                   Navigator.of(parentContext).pop();
                 },
-                icon: const Icon(Icons.delete_outline, color: AppConstants.errorColor),
+                icon: const Icon(
+                  Icons.delete_outline,
+                  color: AppConstants.errorColor,
+                ),
                 label: const Text(
                   'Remove Image',
                   style: TextStyle(color: AppConstants.errorColor),
@@ -5225,6 +5344,109 @@ class _EnhancedProfileDetailsViewState
   }
 
   /// Modern Section Card with Better UX
+  // Widget _buildModernSectionCard({
+  //   required BuildContext context,
+  //   required ProfileDetailsLoaded state,
+  //   required String title,
+  //   required IconData icon,
+  //   required String section,
+  //   required Widget child,
+  // }) {
+  //   final isExpanded = state.sectionExpansionStates[section] ?? false;
+
+  //   return Container(
+  //     decoration: BoxDecoration(
+  //       color: Colors.white,
+  //       borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+  //       boxShadow: [
+  //         BoxShadow(
+  //           color: Colors.black.withValues(alpha: 0.05),
+  //           blurRadius: 10,
+  //           offset: const Offset(0, 2),
+  //         ),
+  //       ],
+  //     ),
+
+  //     child: Column(
+  //       children: [
+  //         // Header
+  //         Material(
+  //           color: Colors.transparent,
+  //           child: InkWell(
+  //             onTap: () => context.read<ProfileBloc>().add(
+  //               ToggleSectionEvent(section: section),
+  //             ),
+  //             borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+  //             child: Container(
+  //               padding: const EdgeInsets.all(AppConstants.defaultPadding),
+  //               child: Row(
+  //                 children: [
+  //                   Container(
+  //                     padding: const EdgeInsets.all(8),
+  //                     decoration: BoxDecoration(
+  //                       color: AppConstants.primaryColor.withValues(alpha: 0.1),
+  //                       borderRadius: BorderRadius.circular(8),
+  //                     ),
+  //                     child: Icon(
+  //                       icon,
+  //                       color: AppConstants.primaryColor,
+  //                       size: 20,
+  //                     ),
+  //                   ),
+  //                   const SizedBox(width: AppConstants.smallPadding),
+  //                   Expanded(
+  //                     child: Text(
+  //                       title,
+  //                       style: const TextStyle(
+  //                         fontSize: 16,
+  //                         fontWeight: FontWeight.w600,
+  //                         color: AppConstants.textPrimaryColor,
+  //                       ),
+  //                     ),
+  //                   ),
+  //                   IconButton(
+  //                     icon: Icon(
+  //                       isExpanded ? Icons.expand_less : Icons.expand_more,
+  //                       color: AppConstants.textSecondaryColor,
+  //                     ),
+  //                     onPressed: () => context.read<ProfileBloc>().add(
+  //                       ToggleSectionEvent(section: section),
+  //                     ),
+  //                   ),
+  //                   IconButton(
+  //                     icon: const Icon(
+  //                       Icons.edit,
+  //                       color: AppConstants.primaryColor,
+  //                       size: 18,
+  //                     ),
+  //                     onPressed: () => _showEditSectionSheet(
+  //                       context: context,
+  //                       section: section,
+  //                       state: state,
+  //                     ),
+  //                   ),
+  //                 ],
+  //               ),
+  //             ),
+  //           ),
+  //         ),
+
+  //         // Content
+  //         if (isExpanded)
+  //           Container(
+  //             padding: const EdgeInsets.fromLTRB(
+  //               AppConstants.defaultPadding,
+  //               0,
+  //               AppConstants.defaultPadding,
+  //               AppConstants.defaultPadding,
+  //             ),
+  //             child: child,
+  //           ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
   Widget _buildModernSectionCard({
     required BuildContext context,
     required ProfileDetailsLoaded state,
@@ -5284,15 +5506,22 @@ class _EnhancedProfileDetailsViewState
                         ),
                       ),
                     ),
+
+                    // Smooth rotating arrow
                     IconButton(
-                      icon: Icon(
-                        isExpanded ? Icons.expand_less : Icons.expand_more,
-                        color: AppConstants.textSecondaryColor,
+                      icon: AnimatedRotation(
+                        duration: const Duration(milliseconds: 250),
+                        turns: isExpanded ? 0.5 : 0,
+                        child: const Icon(
+                          Icons.expand_more,
+                          color: AppConstants.textSecondaryColor,
+                        ),
                       ),
                       onPressed: () => context.read<ProfileBloc>().add(
                         ToggleSectionEvent(section: section),
                       ),
                     ),
+
                     IconButton(
                       icon: const Icon(
                         Icons.edit,
@@ -5311,17 +5540,22 @@ class _EnhancedProfileDetailsViewState
             ),
           ),
 
-          // Content
-          if (isExpanded)
-            Container(
-              padding: const EdgeInsets.fromLTRB(
-                AppConstants.defaultPadding,
-                0,
-                AppConstants.defaultPadding,
-                AppConstants.defaultPadding,
-              ),
-              child: child,
-            ),
+          // Smooth expanding content
+          AnimatedSize(
+            duration: const Duration(milliseconds: 300),
+            curve: Curves.easeInOut,
+            child: isExpanded
+                ? Container(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppConstants.defaultPadding,
+                      0,
+                      AppConstants.defaultPadding,
+                      AppConstants.defaultPadding,
+                    ),
+                    child: child,
+                  )
+                : const SizedBox(),
+          ),
         ],
       ),
     );
@@ -5427,16 +5661,18 @@ class _EnhancedProfileDetailsViewState
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: certificates.map(
-        (cert) => _buildDocumentCard(
-          icon: _getCertificateIcon(cert['type'] ?? ''),
-          title: cert['name'] ?? 'Document',
-          fileName: cert['name'] ?? 'Document',
-          lastUpdated: cert['uploadDate'] ?? 'Unknown',
-          fileUrl: cert['path']?.toString(),
-          onDownload: () => _downloadDocument(context, cert),
-        ),
-      ).toList(),
+      children: certificates
+          .map(
+            (cert) => _buildDocumentCard(
+              icon: _getCertificateIcon(cert['type'] ?? ''),
+              title: cert['name'] ?? 'Document',
+              fileName: cert['name'] ?? 'Document',
+              lastUpdated: cert['uploadDate'] ?? 'Unknown',
+              fileUrl: cert['path']?.toString(),
+              onDownload: () => _downloadDocument(context, cert),
+            ),
+          )
+          .toList(),
     );
   }
 
@@ -5966,9 +6202,14 @@ class _EnhancedProfileDetailsViewState
                                   color: Colors.grey[100],
                                   child: Center(
                                     child: CircularProgressIndicator(
-                                      value: loadingProgress.expectedTotalBytes != null
-                                          ? loadingProgress.cumulativeBytesLoaded /
-                                              (loadingProgress.expectedTotalBytes ?? 1)
+                                      value:
+                                          loadingProgress.expectedTotalBytes !=
+                                              null
+                                          ? loadingProgress
+                                                    .cumulativeBytesLoaded /
+                                                (loadingProgress
+                                                        .expectedTotalBytes ??
+                                                    1)
                                           : null,
                                       strokeWidth: 3,
                                       color: AppConstants.primaryColor,
@@ -6025,8 +6266,8 @@ class _EnhancedProfileDetailsViewState
                               isImage
                                   ? Icons.image
                                   : isPdf
-                                      ? Icons.picture_as_pdf
-                                      : Icons.insert_drive_file,
+                                  ? Icons.picture_as_pdf
+                                  : Icons.insert_drive_file,
                               color: Colors.white,
                               size: 16,
                             ),
@@ -6035,8 +6276,8 @@ class _EnhancedProfileDetailsViewState
                               isImage
                                   ? 'Image'
                                   : isPdf
-                                      ? 'PDF'
-                                      : 'File',
+                                  ? 'PDF'
+                                  : 'File',
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 12,
@@ -6103,7 +6344,8 @@ class _EnhancedProfileDetailsViewState
                     if (canPreview && fileUrl != null)
                       Expanded(
                         child: ElevatedButton.icon(
-                          onPressed: () => _previewDocument(context, fileUrl!, fileName),
+                          onPressed: () =>
+                              _previewDocument(context, fileUrl!, fileName),
                           icon: Icon(
                             isImage ? Icons.preview : Icons.visibility,
                             size: 18,
@@ -6811,7 +7053,11 @@ class _EnhancedProfileDetailsViewState
                         child: const Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.error_outline, size: 48, color: Colors.red),
+                            Icon(
+                              Icons.error_outline,
+                              size: 48,
+                              color: Colors.red,
+                            ),
                             SizedBox(height: 8),
                             Text('Failed to load image'),
                           ],
@@ -6828,7 +7074,7 @@ class _EnhancedProfileDetailsViewState
                           child: CircularProgressIndicator(
                             value: loadingProgress.expectedTotalBytes != null
                                 ? loadingProgress.cumulativeBytesLoaded /
-                                    loadingProgress.expectedTotalBytes!
+                                      loadingProgress.expectedTotalBytes!
                                 : null,
                           ),
                         ),
@@ -6860,7 +7106,10 @@ class _EnhancedProfileDetailsViewState
               left: 16,
               right: 16,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.black54,
                   borderRadius: BorderRadius.circular(8),
@@ -6913,10 +7162,7 @@ class _EnhancedProfileDetailsViewState
     if (url != null && url.isNotEmpty) {
       _openUrl(context, url);
     } else {
-      TopSnackBar.showError(
-        context,
-        message: 'Document URL not available',
-      );
+      TopSnackBar.showError(context, message: 'Document URL not available');
     }
   }
 
