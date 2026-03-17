@@ -27,12 +27,27 @@ class CampusDriveDetailsScreen extends StatefulWidget {
 }
 
 class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
-  // Store selected preferences: [company_id_1, company_id_2, ..., company_id_6]
-  final List<int?> _selectedPreferences = List.filled(6, null);
+  // Store selected preferences as dynamic list (supports unlimited)
+  final List<int> _selectedPreferences = [];
   bool _isSubmitting = false;
 
   // Cache details to prevent white screen during state transitions
   CampusDriveDetails? _cachedDetails;
+  
+  // Helper to get effective max preferences from cached drive
+  // 0 = unlimited, positive = that exact limit
+  int get _effectiveMaxPreferences {
+    final drive = _cachedDetails?.drive;
+    if (drive == null) return 0; // Default unlimited
+    return drive.effectiveMaxPreferences;
+  }
+  
+  // Check if unlimited (no limit)
+  bool get _isUnlimited => _effectiveMaxPreferences == 0;
+  
+  bool get _hasPreferenceLimit {
+    return !_isUnlimited;
+  }
 
   // Search and Filter state
   final TextEditingController _searchController = TextEditingController();
@@ -59,10 +74,13 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
 
   // Get the next available preference number
   int? _getNextPreferenceNumber() {
-    for (int i = 0; i < 6; i++) {
-      if (_selectedPreferences[i] == null) {
-        return i + 1;
-      }
+    // For unlimited, always return next number
+    // For limited, check if we've reached max
+    if (_isUnlimited) {
+      return _selectedPreferences.length + 1;
+    }
+    if (_selectedPreferences.length < _effectiveMaxPreferences) {
+      return _selectedPreferences.length + 1;
     }
     return null;
   }
@@ -81,10 +99,9 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
 
   // Check if a company is already selected
   int? _getCompanyPreference(int companyId) {
-    for (int i = 0; i < 6; i++) {
-      if (_selectedPreferences[i] == companyId) {
-        return i + 1;
-      }
+    final index = _selectedPreferences.indexOf(companyId);
+    if (index != -1) {
+      return index + 1;
     }
     return null;
   }
@@ -93,20 +110,13 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
   void _selectCompany(int companyId, int? preferenceNumber) {
     setState(() {
       if (preferenceNumber != null) {
-        for (int i = 0; i < 6; i++) {
-          if (_selectedPreferences[i] == companyId) {
-            _selectedPreferences[i] = null;
-            break;
-          }
-        }
-        _selectedPreferences[preferenceNumber - 1] = companyId;
+        // Remove if already selected
+        _selectedPreferences.remove(companyId);
+        // Add at the end (new selection)
+        _selectedPreferences.add(companyId);
       } else {
-        for (int i = 0; i < 6; i++) {
-          if (_selectedPreferences[i] == companyId) {
-            _selectedPreferences[i] = null;
-            break;
-          }
-        }
+        // Deselect - just remove
+        _selectedPreferences.remove(companyId);
       }
     });
   }
@@ -132,13 +142,11 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
       return 'Selected as ${_getOrdinal(totalPref)} Preference';
     }
 
-    // Check if limit reached
-    final currentSelectedCount = _selectedPreferences
-        .where((p) => p != null)
-        .length;
+    // Check if limit reached (only if drive has a preference limit)
+    final currentSelectedCount = _selectedPreferences.length;
     final totalCount = alreadyAppliedCount + currentSelectedCount;
     
-    if (totalCount >= 6) {
+    if (_hasPreferenceLimit && totalCount >= _effectiveMaxPreferences) {
       return 'Application Limit Reached';
     }
 
@@ -169,12 +177,9 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     }
   }
 
-  // Check if at least 1 and max 6 preferences are selected
+  // Check if at least 1 preference is selected (max is validated by UI/backend)
   bool _isSelectionValid() {
-    final selectedCount = _selectedPreferences
-        .where((pref) => pref != null)
-        .length;
-    return selectedCount >= 1 && selectedCount <= 6;
+    return _selectedPreferences.isNotEmpty;
   }
 
   // Submit application
@@ -192,7 +197,6 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     });
 
     final preferences = _selectedPreferences
-        .where((id) => id != null)
         .map((companyId) => {'company_id': companyId})
         .toList();
 
@@ -235,18 +239,22 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
       ),
       body: BlocConsumer<CampusDriveBloc, CampusDriveState>(
         listener: (context, state) {
+          // Handle application submission failure
           if (state.status == CampusDriveStatus.failure &&
-              state.errorMessage != null) {
+              state.errorMessage != null &&
+              _isSubmitting) {
             TopSnackBar.showError(context, message: state.errorMessage!);
             setState(() {
               _isSubmitting = false;
             });
-          } else if (state.status == CampusDriveStatus.success &&
-              _isSubmitting) {
+          } 
+          // Handle application submission success - use dedicated flag
+          else if (state.applicationSubmitted && _isSubmitting) {
+            debugPrint('✅ Application submitted successfully - showing dialog');
             setState(() {
               _isSubmitting = false;
               // Clear selected preferences immediately to prevent double counting
-              _selectedPreferences.fillRange(0, 6, null);
+              _selectedPreferences.clear();
             });
             
             ApplicationUtils.showSuccessDialog(
@@ -569,11 +577,10 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                             if (existingPref != null) {
                               _selectCompany(companyId, null);
                             } else {
-                              final currentSelectedCount = _selectedPreferences
-                                  .where((p) => p != null)
-                                  .length;
-                              if (alreadyAppliedCount + currentSelectedCount >=
-                                  6) {
+                              final currentSelectedCount = _selectedPreferences.length;
+                              // Check limit only if drive has preference limit
+                              if (_hasPreferenceLimit && 
+                                  alreadyAppliedCount + currentSelectedCount >= _effectiveMaxPreferences) {
                                 return;
                               }
 
@@ -597,27 +604,26 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
 
                             return _getCompanyPreference(id) != null;
                           },
-                          showSelection: drive.status.toLowerCase() == 'live',
-                          isDisabled: (id) {
-                            final isAppliedInServer =
-                                _getAppliedPreference(id, driveApplication) !=
-                                null;
-                            if (isAppliedInServer) return true;
+                        showSelection: drive.status.toLowerCase() == 'live',
+                        isDisabled: (id) {
+                          final isAppliedInServer =
+                              _getAppliedPreference(id, driveApplication) !=
+                              null;
+                          if (isAppliedInServer) return true;
 
-                            final currentLocalSelections = _selectedPreferences
-                                .where((p) => p != null)
-                                .length;
-                            final totalCount =
-                                alreadyAppliedCount + currentLocalSelections;
+                          final currentLocalSelections = _selectedPreferences.length;
+                          final totalCount =
+                              alreadyAppliedCount + currentLocalSelections;
 
-                            if (totalCount >= 6) {
-                              final isInCurrentSelection =
-                                  _getCompanyPreference(id) != null;
-                              return !isInCurrentSelection;
-                            }
+                          // Only disable if drive has a preference limit and it's reached
+                          if (_hasPreferenceLimit && totalCount >= _effectiveMaxPreferences) {
+                            final isInCurrentSelection =
+                                _getCompanyPreference(id) != null;
+                            return !isInCurrentSelection;
+                          }
 
-                            return false;
-                          },
+                          return false;
+                        },
                         );
                       }),
                   ],
@@ -627,9 +633,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
               bottomNavigationBar: (drive.status.toLowerCase() == 'live')
                     ? Builder(
                       builder: (context) {
-                        final selectedCount = _selectedPreferences
-                            .where((p) => p != null)
-                            .length;
+                        final selectedCount = _selectedPreferences.length;
                         
                         // Total count = already applied + newly selected
                         final totalCount = alreadyAppliedCount + selectedCount;
@@ -694,7 +698,9 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                           const Icon(Icons.send, size: 20),
                                           const SizedBox(width: 8),
                                           Text(
-                                            'Apply Now ($totalCount/6)',
+                                            _hasPreferenceLimit 
+                                                ? 'Apply Now ($totalCount/$_effectiveMaxPreferences)'
+                                                : 'Apply Now ($totalCount selected)',
                                             style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold,
@@ -708,7 +714,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                         }
 
                         if (hasApplied) {
-                          if (alreadyAppliedCount >= 6) {
+                          if (_hasPreferenceLimit && alreadyAppliedCount >= _effectiveMaxPreferences) {
                             return Container(
                               padding: const EdgeInsets.all(
                                 AppConstants.defaultPadding,
@@ -747,10 +753,10 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                             color: Colors.orange,
                                           ),
                                           const SizedBox(width: 12),
-                                          const Expanded(
+                                          Expanded(
                                             child: Text(
-                                              'Application Limit Reached (6 Max)',
-                                              style: TextStyle(
+                                              'Application Limit Reached ($_effectiveMaxPreferences Max)',
+                                              style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,
                                                 color: Colors.orange,

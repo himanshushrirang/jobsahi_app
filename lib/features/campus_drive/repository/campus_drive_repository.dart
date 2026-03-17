@@ -123,10 +123,13 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
   }) async {
     try {
       debugPrint('🔵 [Campus Drive] Applying to drive ID: $driveId');
+      debugPrint('🔵 [Campus Drive] Preferences count: ${preferences.length}');
+      debugPrint('🔵 [Campus Drive] Preferences data: $preferences');
 
-      // Validate preferences (1 to 6 allowed)
-      if (preferences.isEmpty || preferences.length > 6) {
-        throw Exception('Please select between 1 and 6 company preferences');
+      // Basic validation - at least 1 preference required
+      // Max limit is now validated by backend based on drive's preference_limit
+      if (preferences.isEmpty) {
+        throw Exception('Please select at least 1 company preference');
       }
 
       // Check for duplicates
@@ -138,6 +141,8 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
         throw Exception('Duplicate company preferences are not allowed');
       }
 
+      debugPrint('🔵 [Campus Drive] Sending API request...');
+      
       final response = await _apiService.post(
         '/campus_drive/candidate/apply_to_drive.php',
         data: {
@@ -146,14 +151,27 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
         },
       );
 
+      debugPrint('🔵 [Campus Drive] API Response received');
+      debugPrint('🔵 [Campus Drive] Response data: ${response.data}');
+      
       final responseData = response.data as Map<String, dynamic>? ?? {};
+      final message = responseData['message']?.toString() ?? '';
+      
+      // Check if this is a "no new companies" response - treat as info, not error
+      if (message.contains('No new companies selected')) {
+        debugPrint('ℹ️ [Campus Drive] No new companies to add - already applied to these');
+        throw Exception('You have already applied to the selected companies');
+      }
+      
       if (responseData['status'] == true || responseData['status'] == 'success') {
         final data = responseData['data'] as Map<String, dynamic>? ?? {};
+        debugPrint('🔵 [Campus Drive] Application data from response: $data');
         final application = CampusApplication.fromJson(data);
 
-        debugPrint('✅ [Campus Drive] Application submitted successfully');
+        debugPrint('✅ [Campus Drive] Application submitted successfully, ID: ${application.id}');
         return application;
       } else {
+        debugPrint('🔴 [Campus Drive] API returned error: ${responseData['message']}');
         throw Exception(responseData['message']?.toString() ?? 'Failed to submit application');
       }
     } catch (e) {

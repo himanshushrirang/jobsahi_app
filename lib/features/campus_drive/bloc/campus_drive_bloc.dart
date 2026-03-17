@@ -228,6 +228,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         status: CampusDriveStatus.success,
         selectedDriveDetails: details,
         isDetailsLoading: false,
+        applicationSubmitted: true, // Flag for successful application
       ));
     } catch (e) {
       debugPrint('🔴 [Campus Drive] Error applying to drive: $e');
@@ -236,6 +237,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         status: CampusDriveStatus.failure,
         errorMessage: errorMessage,
         isDetailsLoading: false,
+        applicationSubmitted: false,
       ));
     }
   }
