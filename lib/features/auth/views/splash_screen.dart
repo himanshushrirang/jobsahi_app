@@ -130,8 +130,8 @@ class _SplashScreenViewState extends State<_SplashScreenView>
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) async {
         if (state is AuthSuccess) {
-          // User is already logged in, navigate to home (changed from campus drive)
-          await _navigateWithMinimumDelay(context, AppRoutes.home);
+          // User is already logged in, start profile builder flow first
+          await _navigateWithMinimumDelay(context, AppRoutes.profileBuilderStep1);
         } else if (state is AuthInitial || state is AuthError) {
           // User is not logged in, check if they've seen onboarding
           final hasSeenOnboarding = await OnboardingService.instance

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 
@@ -19,10 +20,9 @@ class SuccessPopupScreen extends StatefulWidget {
 
   /// Factory constructor to create from route state
   factory SuccessPopupScreen.fromRoute(GoRouterState state) {
-    final returnPath = state.uri.queryParameters['returnPath'];
-    final navigationRoute = returnPath != null && returnPath.isNotEmpty
-        ? returnPath
-        : '/home';
+    // For now, always route users into the profile builder flow after login
+    // so Step 1/2/3 screens are visible for both new and existing users.
+    final navigationRoute = AppRoutes.profileBuilderStep1;
 
     return SuccessPopupScreen(
       title: 'Login Successful!',
@@ -102,7 +102,7 @@ class _SuccessPopupScreenState extends State<SuccessPopupScreen>
       // Determine which popup this is based on the navigation route
       bool shouldRedirect = false;
 
-      if (widget.navigationRoute == '/home') {
+      if (widget.navigationRoute == AppRoutes.profileBuilderStep1) {
         // This is login success popup
         if (SuccessPopupState.hasShownLoginPopup()) {
           shouldRedirect = true;

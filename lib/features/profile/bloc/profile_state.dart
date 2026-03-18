@@ -272,35 +272,57 @@ class ProfileImageRemovedSuccess extends ProfileState {
 
 /// Profile builder state
 class ProfileBuilderState extends ProfileState {
-  final String? selectedJobType;
-  final String? selectedExperienceLevel;
-  final String? selectedPreferredLocation;
+  final String name;
+  final String? education; // 10th / 12th / Graduate
+  final String? experienceLevel; // Fresher / Experienced
+
+  /// Step 2
+  final List<String> selectedRoles; // multi-select
+  final String? companyType; // Startup / MNC (experienced only)
+
+  /// Step 3
+  final String? preferredCity;
+  final String? preferredLocality;
 
   const ProfileBuilderState({
-    this.selectedJobType,
-    this.selectedExperienceLevel,
-    this.selectedPreferredLocation,
+    this.name = '',
+    this.education,
+    this.experienceLevel,
+    this.selectedRoles = const [],
+    this.companyType,
+    this.preferredCity,
+    this.preferredLocality,
   });
 
   @override
   List<Object?> get props => [
-    selectedJobType,
-    selectedExperienceLevel,
-    selectedPreferredLocation,
+    name,
+    education,
+    experienceLevel,
+    selectedRoles,
+    companyType,
+    preferredCity,
+    preferredLocality,
   ];
 
   /// Copy with method for immutable state updates
   ProfileBuilderState copyWith({
-    String? selectedJobType,
-    String? selectedExperienceLevel,
-    String? selectedPreferredLocation,
+    String? name,
+    String? education,
+    String? experienceLevel,
+    List<String>? selectedRoles,
+    String? companyType,
+    String? preferredCity,
+    String? preferredLocality,
   }) {
     return ProfileBuilderState(
-      selectedJobType: selectedJobType ?? this.selectedJobType,
-      selectedExperienceLevel:
-          selectedExperienceLevel ?? this.selectedExperienceLevel,
-      selectedPreferredLocation:
-          selectedPreferredLocation ?? this.selectedPreferredLocation,
+      name: name ?? this.name,
+      education: education ?? this.education,
+      experienceLevel: experienceLevel ?? this.experienceLevel,
+      selectedRoles: selectedRoles ?? this.selectedRoles,
+      companyType: companyType ?? this.companyType,
+      preferredCity: preferredCity ?? this.preferredCity,
+      preferredLocality: preferredLocality ?? this.preferredLocality,
     );
   }
 }

@@ -79,6 +79,10 @@ class AppRoutes {
   /// Profile builder step 3
   static const String profileBuilderStep3 = '/profile/builder/step3';
 
+  /// Profile builder completion (shown after step 3)
+  static const String profileBuilderComplete = '/profile/builder/complete';
+
+
   // ==================== JOBS ROUTES ====================
   /// Job details screen with dynamic ID
   static const String jobDetails = '/jobs/details/:id';

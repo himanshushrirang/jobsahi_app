@@ -67,16 +67,13 @@ class LocationPermissionFlowService {
   /// Get the appropriate route based on location permission status
   Future<String> getInitialRouteAfterLogin() async {
     try {
-      // Always redirect to location permission page first after login
-      // This ensures all users go through location permission flow
       debugPrint(
-        '🔵 Always redirecting to location permission page after login',
+        '🔵 Redirecting to profile builder step 1 after login',
       );
-      return AppRoutes.locationPermission;
+      return AppRoutes.profileBuilderStep1;
     } catch (e) {
       debugPrint('🔴 Error getting initial route: $e');
-      return AppRoutes
-          .locationPermission; // Default to location permission page on error
+      return AppRoutes.profileBuilderStep1;
     }
   }
 

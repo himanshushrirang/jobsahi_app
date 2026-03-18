@@ -45,6 +45,7 @@ import '../../features/interviews/views/interview_detail.dart';
 import '../../features/profile/views/your_location.dart';
 import '../../features/profile/views/location_permission.dart';
 import '../../features/profile/views/profile_builder_steps.dart';
+import '../../features/profile/views/profile_builder_complete.dart';
 import '../../features/profile/views/menu.dart';
 import '../../features/profile/views/profile_details.dart';
 import '../../features/profile/views/personalize_jobfeed.dart';
@@ -179,12 +180,9 @@ class AppRouter {
             return null;
           }
           debugPrint(
-            '🔒 Logged-in user trying to access auth route. Redirecting to location permission page.',
+            '🔒 Logged-in user trying to access auth route. Redirecting to profile builder step 1.',
           );
-          debugPrint(
-            '🔒 Redirecting logged-in user to location permission page',
-          );
-          return AppRoutes.locationPermission;
+          return AppRoutes.profileBuilderStep1;
         }
 
         return null;
@@ -192,6 +190,17 @@ class AppRouter {
 
       // If on public route, allow access
       if (isPublicRoute) return null;
+
+      // For now, enforce the onboarding flow after splash:
+      // Location permission screen should only be reachable after completing
+      // Profile Builder Step 3 (passed via query param).
+      if (path == AppRoutes.locationPermission) {
+        final fromProfileBuilder =
+            state.uri.queryParameters['fromProfileBuilder'] == 'true';
+        if (!fromProfileBuilder) {
+          return AppRoutes.profileBuilderStep1;
+        }
+      }
 
       // Validate dynamic id segments for known patterns
       if (path.startsWith('/jobs/details/')) {
@@ -429,27 +438,21 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.profileBuilderStep2,
         name: 'profileBuilderStep2',
-        builder: (context, state) {
-          final selectedJobType =
-              state.uri.queryParameters['selectedJobType'] ?? 'Full Time';
-          return ProfileBuilderStep2Screen(selectedJobType: selectedJobType);
-        },
+        builder: (context, state) => const ProfileBuilderStep2Screen(),
       ),
 
       GoRoute(
         path: AppRoutes.profileBuilderStep3,
         name: 'profileBuilderStep3',
-        builder: (context, state) {
-          final selectedJobType =
-              state.uri.queryParameters['selectedJobType'] ?? 'Full Time';
-          final selectedExperienceLevel =
-              state.uri.queryParameters['selectedExperienceLevel'] ?? 'Fresher';
-          return ProfileBuilderStep3Screen(
-            selectedJobType: selectedJobType,
-            selectedExperienceLevel: selectedExperienceLevel,
-          );
-        },
+        builder: (context, state) => const ProfileBuilderStep3Screen(),
       ),
+
+      GoRoute(
+        path: AppRoutes.profileBuilderComplete,
+        name: 'profileBuilderComplete',
+        builder: (context, state) => const ProfileBuilderCompleteScreen(),
+      ),
+
 
       // ==================== JOBS ROUTES ====================
       GoRoute(
