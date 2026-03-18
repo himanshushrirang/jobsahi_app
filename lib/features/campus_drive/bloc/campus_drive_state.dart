@@ -24,6 +24,17 @@ class CampusDriveState extends Equatable {
   /// Flag to indicate application was just submitted successfully
   final bool applicationSubmitted;
 
+  /// Pagination fields
+  final int currentPage;
+  final int totalPages;
+  final int totalCount;
+  final String? lastDateFilter;
+  final int previousPage; // Track previous page for animation direction
+  final int? loadingPage; // Track which page is being loaded (for loader indicator)
+  
+  /// Cache for all loaded pages - key: page number, value: list of drives
+  final Map<int, List<CampusDrive>> cachedPages;
+
   const CampusDriveState({
     this.status = CampusDriveStatus.initial,
     this.liveDrives = const [],
@@ -37,6 +48,13 @@ class CampusDriveState extends Equatable {
     this.liveDrivesSummary = const [],
     this.isLiveDrivesSummaryLoading = false,
     this.applicationSubmitted = false,
+    this.currentPage = 1,
+    this.totalPages = 1,
+    this.totalCount = 0,
+    this.lastDateFilter,
+    this.previousPage = 1,
+    this.loadingPage,
+    this.cachedPages = const {},
   });
 
   CampusDriveState copyWith({
@@ -52,6 +70,13 @@ class CampusDriveState extends Equatable {
     List<LiveDriveSummary>? liveDrivesSummary,
     bool? isLiveDrivesSummaryLoading,
     bool? applicationSubmitted,
+    int? currentPage,
+    int? totalPages,
+    int? totalCount,
+    String? lastDateFilter,
+    int? previousPage,
+    int? loadingPage,
+    Map<int, List<CampusDrive>>? cachedPages,
   }) {
     return CampusDriveState(
       status: status ?? this.status,
@@ -65,7 +90,14 @@ class CampusDriveState extends Equatable {
       isDetailsLoading: isDetailsLoading ?? this.isDetailsLoading,
       liveDrivesSummary: liveDrivesSummary ?? this.liveDrivesSummary,
       isLiveDrivesSummaryLoading: isLiveDrivesSummaryLoading ?? this.isLiveDrivesSummaryLoading,
-      applicationSubmitted: applicationSubmitted ?? false, // Reset to false by default
+      applicationSubmitted: applicationSubmitted ?? false,
+      currentPage: currentPage ?? this.currentPage,
+      totalPages: totalPages ?? this.totalPages,
+      totalCount: totalCount ?? this.totalCount,
+      lastDateFilter: lastDateFilter ?? this.lastDateFilter,
+      previousPage: previousPage ?? this.previousPage,
+      loadingPage: loadingPage,
+      cachedPages: cachedPages ?? this.cachedPages,
     );
   }
 
@@ -83,5 +115,12 @@ class CampusDriveState extends Equatable {
         liveDrivesSummary,
         isLiveDrivesSummaryLoading,
         applicationSubmitted,
+        currentPage,
+        totalPages,
+        totalCount,
+        lastDateFilter,
+        previousPage,
+        loadingPage,
+        cachedPages,
       ];
 }

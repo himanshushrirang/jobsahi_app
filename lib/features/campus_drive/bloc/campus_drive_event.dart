@@ -92,3 +92,27 @@ class DeletePreferenceEvent extends CampusDriveEvent {
   @override
   List<Object?> get props => [applicationId, preferenceNumber];
 }
+
+/// Load drives page
+class LoadDrivesPageEvent extends CampusDriveEvent {
+  final int page;
+  final String? lastDateFilter;
+
+  const LoadDrivesPageEvent({
+    required this.page,
+    this.lastDateFilter,
+  });
+
+  @override
+  List<Object?> get props => [page, lastDateFilter];
+}
+
+/// Apply last date filter
+class ApplyLastDateFilterEvent extends CampusDriveEvent {
+  final String? lastDate;
+
+  const ApplyLastDateFilterEvent({this.lastDate});
+
+  @override
+  List<Object?> get props => [lastDate];
+}

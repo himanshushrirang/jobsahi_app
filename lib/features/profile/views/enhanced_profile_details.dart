@@ -16,6 +16,7 @@ import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
 import '../services/profile_completion_service.dart';
 import '../widgets/profile_completion_widget.dart';
+import '../widgets/download_cv_bottom_sheet.dart';
 
 /// Enhanced Profile Details Screen with Modern UI/UX
 class EnhancedProfileDetailsScreen extends StatelessWidget {
@@ -328,6 +329,10 @@ class _EnhancedProfileDetailsViewState
                   // Action Buttons
                   Row(
                     children: [
+                      // Download CV Button
+                      _buildDownloadCVButton(context, state),
+                      const SizedBox(width: 4),
+                      // Edit Profile Button
                       IconButton(
                         icon: const Icon(Icons.edit, color: Colors.white),
                         onPressed: () => _showProfileInfoEditSheet(
@@ -560,6 +565,108 @@ class _EnhancedProfileDetailsViewState
           ),
         ),
       ),
+    );
+  }
+
+  /// Download CV Button - Enabled only when profile completion >= 80%
+  Widget _buildDownloadCVButton(BuildContext context, ProfileDetailsLoaded state) {
+    final completionPercentage =
+        ProfileCompletionService.calculateCompletionPercentage(
+      userProfile: state.userProfile,
+      skills: state.skills,
+      education: state.education,
+      experience: state.experience,
+      certificates: state.certificates,
+      resumeFileName: state.resumeFileName,
+      profileImagePath: state.profileImagePath,
+    );
+
+    final isEnabled = completionPercentage >= 80;
+
+    return Tooltip(
+      message: isEnabled
+          ? 'Download your CV'
+          : 'Complete 80% of your profile to download CV (${completionPercentage.round()}% complete)',
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: isEnabled
+              ? () => _showDownloadCVSheet(context, state)
+              : () {
+                  TopSnackBar.showInfo(
+                    context,
+                    message:
+                        'Complete at least 80% of your profile to download CV. Currently ${completionPercentage.round()}% complete.',
+                  );
+                },
+          borderRadius: BorderRadius.circular(8),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: isEnabled
+                  ? Colors.white.withValues(alpha: 0.2)
+                  : Colors.white.withValues(alpha: 0.1),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: isEnabled
+                    ? Colors.white.withValues(alpha: 0.5)
+                    : Colors.white.withValues(alpha: 0.2),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  Icons.download_rounded,
+                  color: isEnabled
+                      ? Colors.white
+                      : Colors.white.withValues(alpha: 0.5),
+                  size: 18,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  'CV',
+                  style: TextStyle(
+                    color: isEnabled
+                        ? Colors.white
+                        : Colors.white.withValues(alpha: 0.5),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                if (!isEnabled) ...[
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.lock_outline,
+                    color: Colors.white.withValues(alpha: 0.5),
+                    size: 14,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Show Download CV Bottom Sheet
+  void _showDownloadCVSheet(BuildContext context, ProfileDetailsLoaded state) {
+    List<Map<String, dynamic>> socialLinks = [];
+    if (state.userProfile['socialLinks'] is List) {
+      socialLinks = List<Map<String, dynamic>>.from(
+        (state.userProfile['socialLinks'] as List).whereType<Map<String, dynamic>>(),
+      );
+    }
+    
+    showDownloadCVBottomSheet(
+      context: context,
+      userProfile: state.userProfile,
+      skills: state.skills,
+      education: state.education,
+      experience: state.experience,
+      socialLinks: socialLinks,
+      profileImagePath: state.profileImagePath,
     );
   }
 

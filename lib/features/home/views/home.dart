@@ -680,33 +680,11 @@ class _HomePageState extends State<HomePage>
             return state.savedJobIds.contains(jobId);
           }).toList();
 
-          // Apply search and filters if active (same as All Jobs tab)
-          var filteredSavedJobs = savedJobs;
-
-          // Apply search query if exists
-          if (state.searchQuery.isNotEmpty) {
-            filteredSavedJobs = filteredSavedJobs.where((job) {
-              final queryLower = state.searchQuery.toLowerCase();
-              return job['title'].toString().toLowerCase().contains(
-                    queryLower,
-                  ) ||
-                  job['company'].toString().toLowerCase().contains(
-                    queryLower,
-                  ) ||
-                  job['location'].toString().toLowerCase().contains(queryLower);
-            }).toList();
-          }
-
-          // Apply active filters if exists
-          if (state.activeFilters.isNotEmpty) {
-            filteredSavedJobs = _applyFiltersToJobs(
-              filteredSavedJobs,
-              state.activeFilters,
-            );
-          }
+          // Note: Saved jobs tab doesn't apply search/filters since we load all jobs initially
+          // and filters are applied server-side for All Jobs tab
 
           // Use the same recommended jobs section builder (replica of All Jobs)
-          return _buildRecommendedJobsSection(filteredSavedJobs);
+          return _buildRecommendedJobsSection(savedJobs);
         }
         return const SizedBox.shrink();
       },
@@ -928,44 +906,73 @@ class _HomePageState extends State<HomePage>
               ? 92.0
               : 12.0;
 
-          return CustomScrollView(
-            slivers: [
-              // Animated spacing at top (same as courses section)
-              SliverToBoxAdapter(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  curve: Curves.easeInOut,
-                  height: filterPadding - 12,
-                ),
-              ),
-              // Job list as SliverList
-              SliverPadding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppConstants.defaultPadding,
-                  12,
-                  AppConstants.defaultPadding,
-                  0,
-                ),
-                sliver: SliverList(
-                  delegate: SliverChildBuilderDelegate((context, index) {
-                    final job = jobs[index];
-                    final currentState = BlocProvider.of<HomeBloc>(
-                      context,
-                    ).state;
-                    final homeLoaded = currentState is HomeLoaded
-                        ? currentState
-                        : null;
+          // Calculate slide direction for animation
+          final isForward = state is HomeLoaded 
+              ? state.currentPage > state.previousPage
+              : true;
 
-                    // Check if this job is featured
-                    final jobId = job['id'] is int
-                        ? job['id'].toString()
-                        : job['id']?.toString() ?? '';
-                    final isFeatured =
-                        homeLoaded != null &&
-                        homeLoaded.featuredJobs.any((featuredJob) {
-                          final featuredJobId = featuredJob['id'] is int
-                              ? featuredJob['id'].toString()
-                              : featuredJob['id']?.toString() ?? '';
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              // Use the pre-calculated direction from state
+              final offsetBegin = isForward 
+                  ? const Offset(1.0, 0.0)  // Forward: slide from right
+                  : const Offset(-1.0, 0.0); // Backward: slide from left
+              
+              final offsetAnimation = Tween<Offset>(
+                begin: offsetBegin,
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeInOut,
+              ));
+
+              return SlideTransition(
+                position: offsetAnimation,
+                child: child,
+              );
+            },
+            child: CustomScrollView(
+              key: state is HomeLoaded 
+                  ? ValueKey<int>(state.currentPage)
+                  : const ValueKey<int>(0),
+              slivers: [
+                // Animated spacing at top (same as courses section)
+                SliverToBoxAdapter(
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    curve: Curves.easeInOut,
+                    height: filterPadding - 12,
+                  ),
+                ),
+                // Job list as SliverList
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppConstants.defaultPadding,
+                    12,
+                    AppConstants.defaultPadding,
+                    0,
+                  ),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      final job = jobs[index];
+                      final currentState = BlocProvider.of<HomeBloc>(
+                        context,
+                      ).state;
+                      final homeLoaded = currentState is HomeLoaded
+                          ? currentState
+                          : null;
+
+                      // Check if this job is featured
+                      final jobId = job['id'] is int
+                          ? job['id'].toString()
+                          : job['id']?.toString() ?? '';
+                      final isFeatured =
+                          homeLoaded != null &&
+                          homeLoaded.featuredJobs.any((featuredJob) {
+                            final featuredJobId = featuredJob['id'] is int
+                                ? featuredJob['id'].toString()
+                                : featuredJob['id']?.toString() ?? '';
                           return featuredJobId == jobId;
                         });
 
@@ -991,9 +998,249 @@ class _HomePageState extends State<HomePage>
                   }, childCount: jobs.length),
                 ),
               ),
+              // Pagination controls
+              if (state is HomeLoaded && state.totalPages > 1)
+                SliverToBoxAdapter(
+                  child: _buildPaginationControls(state),
+                ),
             ],
+          ),
           );
         },
+      ),
+    );
+  }
+
+  /// Builds the pagination controls
+  Widget _buildPaginationControls(HomeLoaded state) {
+    final currentPage = state.currentPage;
+    final totalPages = state.totalPages;
+
+    // Calculate which page numbers to show
+    List<int> pageNumbers = [];
+    const int maxPagesToShow = 5;
+    
+    if (totalPages <= maxPagesToShow) {
+      // Show all pages
+      pageNumbers = List.generate(totalPages, (index) => index + 1);
+    } else {
+      // Show pages with ellipsis
+      if (currentPage <= 3) {
+        // Show: 1 2 3 4 5
+        pageNumbers = List.generate(maxPagesToShow, (index) => index + 1);
+      } else if (currentPage >= totalPages - 2) {
+        // Show: n-4 n-3 n-2 n-1 n
+        pageNumbers = List.generate(maxPagesToShow, (index) => totalPages - maxPagesToShow + 1 + index);
+      } else {
+        // Show: current-2 current-1 current current+1 current+2
+        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 2 + index);
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(
+        vertical: 16,
+        horizontal: AppConstants.defaultPadding,
+      ),
+      child: Column(
+        children: [
+          // Page info text
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Page $currentPage of $totalPages',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppConstants.textSecondaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          
+          // Pagination buttons - centered
+          Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Previous button
+                  _buildPaginationButton(
+                    icon: Icons.chevron_left,
+                    enabled: currentPage > 1,
+                    onTap: () {
+                      if (currentPage > 1) {
+                        context.read<HomeBloc>().add(LoadPageEvent(page: currentPage - 1));
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 12),
+                  
+                  // First page if not visible
+                  if (pageNumbers.isNotEmpty && pageNumbers.first > 1) ...[
+                    _buildPageNumberButton(1, currentPage, state),
+                    if (pageNumbers.first > 2)
+                      _buildEllipsis(),
+                  ],
+                  
+                  // Page numbers
+                  ...pageNumbers.map((page) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: _buildPageNumberButton(page, currentPage, state),
+                  )),
+                  
+                  // Last page if not visible
+                  if (pageNumbers.isNotEmpty && pageNumbers.last < totalPages) ...[
+                    if (pageNumbers.last < totalPages - 1)
+                      _buildEllipsis(),
+                    _buildPageNumberButton(totalPages, currentPage, state),
+                  ],
+                  
+                  const SizedBox(width: 12),
+                  // Next button
+                  _buildPaginationButton(
+                    icon: Icons.chevron_right,
+                    enabled: currentPage < totalPages,
+                    onTap: () {
+                      if (currentPage < totalPages) {
+                        context.read<HomeBloc>().add(LoadPageEvent(page: currentPage + 1));
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Builds a pagination button (prev/next)
+  Widget _buildPaginationButton({
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: enabled ? Colors.white : Colors.grey[200],
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: enabled ? Colors.grey[300]! : Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: enabled
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Icon(
+            icon,
+            color: enabled ? Colors.black87 : Colors.grey[400],
+            size: 20,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds a page number button
+  Widget _buildPageNumberButton(int page, int currentPage, HomeLoaded state) {
+    final isActive = page == currentPage;
+    final isLoading = state.loadingPage == page; // Check if THIS page is loading
+    
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: isLoading ? null : () {
+          if (!isActive) {
+            context.read<HomeBloc>().add(LoadPageEvent(page: page));
+          }
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isLoading 
+                ? AppConstants.secondaryColor  // Green for loading page
+                : isActive 
+                    ? AppConstants.secondaryColor 
+                    : Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: (isActive || isLoading) 
+                  ? AppConstants.secondaryColor 
+                  : Colors.grey[300]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: (isActive || isLoading)
+                    ? AppConstants.secondaryColor.withOpacity(0.3)
+                    : Colors.black.withOpacity(0.08),
+                blurRadius: (isActive || isLoading) ? 8 : 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Center(
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
+                    ),
+                  )
+                : Text(
+                    page.toString(),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                      color: isActive ? Colors.white : Colors.black87,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds ellipsis for pagination
+  Widget _buildEllipsis() {
+    return Container(
+      width: 40,
+      height: 40,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      child: Center(
+        child: Text(
+          '...',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1,
+          ),
+        ),
       ),
     );
   }
@@ -1027,14 +1274,6 @@ class _HomePageState extends State<HomePage>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       SizedBox(width: AppConstants.defaultPadding),
-                      _buildFilterChip(
-                        context,
-                        state,
-                        'fields',
-                        'Fields',
-                        Icons.category_outlined,
-                      ),
-                      const SizedBox(width: 12),
                       _buildFilterChip(
                         context,
                         state,
@@ -1400,13 +1639,6 @@ class _FilterModalContentState extends State<_FilterModalContent> {
 
     for (final job in widget.jobs) {
       switch (widget.filterType) {
-        case 'fields':
-          // Get unique job titles
-          final title = job['title']?.toString();
-          if (title != null && title.isNotEmpty) {
-            options.add(title);
-          }
-          break;
         case 'salary':
           // Get unique salary ranges
           final salary = job['salary']?.toString();

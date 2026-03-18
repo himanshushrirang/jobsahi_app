@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:flutter/foundation.dart';
 import '../../../core/utils/network_error_helper.dart';
 import '../repository/campus_drive_repository.dart';
+import '../models/campus_drive.dart';
 import '../models/campus_application.dart';
 import 'campus_drive_event.dart';
 import 'campus_drive_state.dart';
@@ -24,6 +25,8 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
   on<LoadApplicationDetailsEvent>(_onLoadApplicationDetails);
   on<ClearCampusDriveErrorEvent>(_onClearError);
   on<DeletePreferenceEvent>(_onDeletePreference);
+  on<LoadDrivesPageEvent>(_onLoadDrivesPage);
+  on<ApplyLastDateFilterEvent>(_onApplyLastDateFilter);
   }
 
   /// Handle load live drives
@@ -38,12 +41,28 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         errorMessage: null,
       ));
       
-      final drives = await _repository.getLiveDrives();
+      final result = await _repository.getLiveDrives(page: 1, limit: 5);
+      final drives = result['drives'] as List;
+      final drivesList = drives.cast<CampusDrive>();
+      
+      // Safe int conversion
+      int _toInt(dynamic value) {
+        if (value is int) return value;
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+      
+      // Initialize cache with page 1
+      final initialCache = <int, List<CampusDrive>>{1: drivesList};
       
       emit(state.copyWith(
         status: CampusDriveStatus.success,
-        liveDrives: drives,
+        liveDrives: drivesList,
         isLiveDrivesLoading: false,
+        currentPage: _toInt(result['current_page']),
+        totalPages: _toInt(result['total_pages']),
+        totalCount: _toInt(result['total_count']),
+        cachedPages: initialCache,
       ));
     } catch (e) {
       debugPrint('🔴 [Campus Drive] Error loading live drives: $e');
@@ -53,6 +72,116 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         errorMessage: errorMessage,
         isLiveDrivesLoading: false,
       ));
+    }
+  }
+
+  /// Handle load drives page with caching
+  Future<void> _onLoadDrivesPage(
+    LoadDrivesPageEvent event,
+    Emitter<CampusDriveState> emit,
+  ) async {
+    try {
+      // Store previous page BEFORE changing
+      final prevPage = state.currentPage;
+      
+      // Check if page is already cached
+      if (state.cachedPages.containsKey(event.page)) {
+        debugPrint('✅ [Campus Drive] Page ${event.page} loaded from cache');
+        final cachedDrives = state.cachedPages[event.page]!;
+        emit(state.copyWith(
+          liveDrives: cachedDrives,
+          previousPage: prevPage,
+          currentPage: event.page,
+          loadingPage: null, // Clear loading page
+        ));
+        return;
+      }
+      
+      // Fetch from API if not cached - set loading page first
+      debugPrint('🔵 [Campus Drive] Fetching page ${event.page} from API');
+      emit(state.copyWith(
+        isLiveDrivesLoading: true,
+        loadingPage: event.page, // Set which page is loading
+      ));
+      
+      final result = await _repository.getLiveDrives(
+        page: event.page,
+        limit: 5,
+        lastDateFilter: event.lastDateFilter ?? state.lastDateFilter,
+      );
+      final drives = result['drives'] as List;
+      final drivesList = drives.cast<CampusDrive>();
+      
+      // Safe int conversion
+      int _toInt(dynamic value) {
+        if (value is int) return value;
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+      
+      // Update cache with new page
+      final updatedCache = Map<int, List<CampusDrive>>.from(state.cachedPages);
+      updatedCache[event.page] = drivesList;
+      
+      emit(state.copyWith(
+        liveDrives: drivesList,
+        isLiveDrivesLoading: false,
+        previousPage: prevPage,
+        currentPage: _toInt(result['current_page']),
+        totalPages: _toInt(result['total_pages']),
+        totalCount: _toInt(result['total_count']),
+        cachedPages: updatedCache,
+        loadingPage: null, // Clear loading page
+      ));
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error loading page: $e');
+      emit(state.copyWith(
+        isLiveDrivesLoading: false,
+        loadingPage: null, // Clear loading page on error
+      ));
+    }
+  }
+
+  /// Handle apply last date filter
+  Future<void> _onApplyLastDateFilter(
+    ApplyLastDateFilterEvent event,
+    Emitter<CampusDriveState> emit,
+  ) async {
+    try {
+      emit(state.copyWith(
+        isLiveDrivesLoading: true,
+        lastDateFilter: event.lastDate,
+      ));
+      
+      final result = await _repository.getLiveDrives(
+        page: 1,
+        limit: 5,
+        lastDateFilter: event.lastDate,
+      );
+      final drives = result['drives'] as List;
+      final drivesList = drives.cast<CampusDrive>();
+      
+      // Safe int conversion
+      int _toInt(dynamic value) {
+        if (value is int) return value;
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+      
+      // Clear cache and start fresh with filtered results
+      final newCache = <int, List<CampusDrive>>{1: drivesList};
+      
+      emit(state.copyWith(
+        liveDrives: drivesList,
+        isLiveDrivesLoading: false,
+        currentPage: _toInt(result['current_page']),
+        totalPages: _toInt(result['total_pages']),
+        totalCount: _toInt(result['total_count']),
+        cachedPages: newCache,
+      ));
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error applying filter: $e');
+      emit(state.copyWith(isLiveDrivesLoading: false));
     }
   }
 
@@ -85,15 +214,32 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
     Emitter<CampusDriveState> emit,
   ) async {
     try {
-      // Don't show full screen loading for refresh
-      // emit(state.copyWith(isLiveDrivesLoading: true));
-      
-      final drives = await _repository.getLiveDrives();
-      
+      final result = await _repository.getLiveDrives(
+        page: state.currentPage,
+        limit: 5,
+        lastDateFilter: state.lastDateFilter,
+      );
+      final drives = result['drives'] as List;
+      final drivesList = drives.cast<CampusDrive>();
+
+      // Safe int conversion
+      int _toInt(dynamic value) {
+        if (value is int) return value;
+        if (value is String) return int.tryParse(value) ?? 0;
+        return 0;
+      }
+
+      // Update cache for current page
+      final updatedCache = Map<int, List<CampusDrive>>.from(state.cachedPages);
+      updatedCache[state.currentPage] = drivesList;
+
       emit(state.copyWith(
         status: CampusDriveStatus.success,
-        liveDrives: drives,
-        // isLiveDrivesLoading: false,
+        liveDrives: drivesList,
+        currentPage: _toInt(result['current_page']),
+        totalPages: _toInt(result['total_pages']),
+        totalCount: _toInt(result['total_count']),
+        cachedPages: updatedCache,
       ));
     } catch (e) {
       debugPrint('🔴 [Campus Drive] Error refreshing live drives: $e');
@@ -101,7 +247,6 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
       emit(state.copyWith(
         status: CampusDriveStatus.failure,
         errorMessage: errorMessage,
-        // isLiveDrivesLoading: false,
       ));
     }
   }

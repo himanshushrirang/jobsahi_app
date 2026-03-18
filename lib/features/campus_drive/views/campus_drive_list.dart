@@ -154,25 +154,62 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
           );
         }
 
+        // Calculate slide direction using state values
+        final isForward = state.currentPage > state.previousPage;
+        
+        debugPrint('🎬 Animation: prev=${state.previousPage}, curr=${state.currentPage}, forward=$isForward');
+
         return RefreshIndicator(
           onRefresh: () async {
             context.read<CampusDriveBloc>().add(const RefreshLiveDrivesEvent());
           },
           color: AppConstants.secondaryColor,
-          child: ListView.builder(
-            padding: const EdgeInsets.all(AppConstants.defaultPadding),
-            itemCount: state.liveDrives.length,
-            itemBuilder: (context, index) {
-              final drive = state.liveDrives[index];
-              return _CampusDriveCard(
-                drive: drive,
-                onTap: () {
-                  context.push(
-                    AppRoutes.campusDriveDetailsWithId(drive.id.toString()),
-                  );
-                },
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            transitionBuilder: (Widget child, Animation<double> animation) {
+              // Use the pre-calculated direction from state
+              final offsetBegin = isForward 
+                  ? const Offset(1.0, 0.0)  // Forward: slide from right
+                  : const Offset(-1.0, 0.0); // Backward: slide from left
+              
+              final offsetAnimation = Tween<Offset>(
+                begin: offsetBegin,
+                end: Offset.zero,
+              ).animate(CurvedAnimation(
+                parent: animation,
+                curve: Curves.easeInOut,
+              ));
+
+              return SlideTransition(
+                position: offsetAnimation,
+                child: child,
               );
             },
+            child: ListView.builder(
+              key: ValueKey<int>(state.currentPage),
+              padding: const EdgeInsets.all(AppConstants.defaultPadding),
+              itemCount: state.liveDrives.length + (state.totalPages > 1 ? 1 : 0),
+              itemBuilder: (context, index) {
+                // Show drive cards
+                if (index < state.liveDrives.length) {
+                  final drive = state.liveDrives[index];
+                  return _CampusDriveCard(
+                    drive: drive,
+                    onTap: () {
+                      context.push(
+                        AppRoutes.campusDriveDetailsWithId(drive.id.toString()),
+                      );
+                    },
+                  );
+                }
+                
+                // Show pagination at the end
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16.0, bottom: 16.0),
+                  child: _PaginationControls(state: state),
+                );
+              },
+            ),
           ),
         );
       },
@@ -419,6 +456,244 @@ class _CampusDriveCard extends StatelessWidget {
         child: Text(
           isClosed ? 'Closed' : 'Apply Now',
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+      ),
+    );
+  }
+}
+
+/// Pagination Controls Widget
+class _PaginationControls extends StatelessWidget {
+  final CampusDriveState state;
+  
+  const _PaginationControls({required this.state});
+  
+  @override
+  Widget build(BuildContext context) {
+    final currentPage = state.currentPage;
+    final totalPages = state.totalPages;
+
+    // Calculate which page numbers to show
+    List<int> pageNumbers = [];
+    const int maxPagesToShow = 5;
+    
+    if (totalPages <= maxPagesToShow) {
+      pageNumbers = List.generate(totalPages, (index) => index + 1);
+    } else {
+      if (currentPage <= 3) {
+        pageNumbers = List.generate(maxPagesToShow, (index) => index + 1);
+      } else if (currentPage >= totalPages - 2) {
+        pageNumbers = List.generate(maxPagesToShow, (index) => totalPages - maxPagesToShow + 1 + index);
+      } else {
+        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 2 + index);
+      }
+    }
+
+    return Container(
+      margin: const EdgeInsets.symmetric(vertical: 16, horizontal: 16),
+      child: Column(
+        children: [
+          // Page info text
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(
+              'Page $currentPage of $totalPages',
+              style: TextStyle(
+                fontSize: 14,
+                color: AppConstants.textSecondaryColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          
+          // Pagination buttons - centered
+          Center(
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  // Previous button
+                  _buildPaginationButton(
+                    context,
+                    icon: Icons.chevron_left,
+                    enabled: currentPage > 1,
+                    onTap: () {
+                      if (currentPage > 1) {
+                        context.read<CampusDriveBloc>().add(
+                          LoadDrivesPageEvent(page: currentPage - 1),
+                        );
+                      }
+                    },
+                  ),
+                  const SizedBox(width: 12),
+                  
+                  // First page if not visible
+                  if (pageNumbers.isNotEmpty && pageNumbers.first > 1) ...[
+                    _buildPageNumberButton(context, 1, currentPage),
+                    if (pageNumbers.first > 2) _buildEllipsis(),
+                  ],
+                  
+                  // Page numbers
+                  ...pageNumbers.map((page) => Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: _buildPageNumberButton(context, page, currentPage),
+                  )),
+                  
+                  // Last page if not visible
+                  if (pageNumbers.isNotEmpty && pageNumbers.last < totalPages) ...[
+                    if (pageNumbers.last < totalPages - 1) _buildEllipsis(),
+                    _buildPageNumberButton(context, totalPages, currentPage),
+                  ],
+                  
+                  const SizedBox(width: 12),
+                  // Next button
+                  _buildPaginationButton(
+                    context,
+                    icon: Icons.chevron_right,
+                    enabled: currentPage < totalPages,
+                    onTap: () {
+                      if (currentPage < totalPages) {
+                        context.read<CampusDriveBloc>().add(
+                          LoadDrivesPageEvent(page: currentPage + 1),
+                        );
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Builds a pagination button (prev/next)
+  Widget _buildPaginationButton(
+    BuildContext context, {
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: enabled ? onTap : null,
+        borderRadius: BorderRadius.circular(20),
+        child: Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: enabled ? Colors.white : Colors.grey[200],
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: enabled ? Colors.grey[300]! : Colors.grey[200]!,
+              width: 1,
+            ),
+            boxShadow: enabled
+                ? [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.08),
+                      blurRadius: 4,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Icon(
+            icon,
+            color: enabled ? Colors.black87 : Colors.grey[400],
+            size: 20,
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds a page number button
+  Widget _buildPageNumberButton(BuildContext context, int page, int currentPage) {
+    final isActive = page == currentPage;
+    final isLoading = state.loadingPage == page; // Check if THIS page is loading
+    
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: isLoading ? null : () {
+          if (!isActive) {
+            context.read<CampusDriveBloc>().add(LoadDrivesPageEvent(page: page));
+          }
+        },
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isLoading 
+                ? AppConstants.secondaryColor  // Green for loading page
+                : isActive 
+                    ? AppConstants.secondaryColor 
+                    : Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: (isActive || isLoading) 
+                  ? AppConstants.secondaryColor 
+                  : Colors.grey[300]!,
+              width: 1,
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: (isActive || isLoading)
+                    ? AppConstants.secondaryColor.withOpacity(0.3)
+                    : Colors.black.withOpacity(0.08),
+                blurRadius: (isActive || isLoading) ? 8 : 4,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Center(
+            child: isLoading
+                ? SizedBox(
+                    width: 20,
+                    height: 20,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        Colors.white,
+                      ),
+                    ),
+                  )
+                : Text(
+                    page.toString(),
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
+                      color: isActive ? Colors.white : Colors.black87,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// Builds ellipsis for pagination
+  Widget _buildEllipsis() {
+    return Container(
+      width: 40,
+      height: 40,
+      margin: const EdgeInsets.symmetric(horizontal: 4),
+      child: Center(
+        child: Text(
+          '...',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey[600],
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1,
+          ),
         ),
       ),
     );

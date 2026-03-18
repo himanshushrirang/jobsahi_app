@@ -52,6 +52,10 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
   // Search and Filter state
   final TextEditingController _searchController = TextEditingController();
   String _searchQuery = '';
+  
+  // Pagination state
+  int _currentPage = 1;
+  final int _companiesPerPage = 10;
 
   @override
   void initState() {
@@ -352,6 +356,8 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                 driveApplication?.preferences.length ?? 0;
 
             final filteredCompanies = _getFilteredCompanies(companies);
+            final totalPages = (filteredCompanies.length / _companiesPerPage).ceil();
+            final paginatedCompanies = _getPaginatedCompanies(filteredCompanies);
 
             return Scaffold(
               body: SingleChildScrollView(
@@ -476,6 +482,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                       onChanged: (value) {
                         setState(() {
                           _searchQuery = value;
+                          _currentPage = 1; // Reset to page 1 on search
                         });
                       },
                       decoration: InputDecoration(
@@ -539,6 +546,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                               _searchController.clear();
                               setState(() {
                                 _searchQuery = '';
+                                _currentPage = 1;
                               });
                             },
                             child: const Text('Clear'),
@@ -557,8 +565,8 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                             ? 'No companies have been added to this drive yet.'
                             : 'Try adjusting your search.',
                       )
-                    else
-                      ...filteredCompanies.map((company) {
+                    else ...[
+                      ...paginatedCompanies.map((company) {
                         final appliedPref = _getAppliedPreference(
                           company.id,
                           driveApplication,
@@ -626,6 +634,14 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                         },
                         );
                       }),
+                      
+                      // Pagination Controls
+                      if (totalPages > 1) ...[
+                        const SizedBox(height: 24),
+                        _buildPaginationControls(totalPages),
+                        const SizedBox(height: 16),
+                      ],
+                    ],
                   ],
                 ),
               ),
@@ -949,6 +965,178 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     }).toList();
 
     return filtered;
+  }
+  
+  List<CampusDriveCompany> _getPaginatedCompanies(
+    List<CampusDriveCompany> companies,
+  ) {
+    final startIndex = (_currentPage - 1) * _companiesPerPage;
+    final endIndex = startIndex + _companiesPerPage;
+    
+    if (startIndex >= companies.length) {
+      return [];
+    }
+    
+    return companies.sublist(
+      startIndex,
+      endIndex > companies.length ? companies.length : endIndex,
+    );
+  }
+  
+  Widget _buildPaginationControls(int totalPages) {
+    // Calculate which page numbers to show
+    List<int> pageNumbers = [];
+    
+    if (totalPages <= 5) {
+      pageNumbers = List.generate(totalPages, (index) => index + 1);
+    } else {
+      if (_currentPage <= 3) {
+        pageNumbers = [1, 2, 3, 4, -1, totalPages];
+      } else if (_currentPage >= totalPages - 2) {
+        pageNumbers = [1, -1, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+      } else {
+        pageNumbers = [1, -1, _currentPage - 1, _currentPage, _currentPage + 1, -1, totalPages];
+      }
+    }
+
+    return Column(
+      children: [
+        Text(
+          'Page $_currentPage of $totalPages',
+          style: const TextStyle(
+            fontSize: 14,
+            color: AppConstants.textSecondaryColor,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Center(
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Previous button
+              _buildPaginationButton(
+                onPressed: _currentPage > 1
+                    ? () {
+                        setState(() {
+                          _currentPage--;
+                        });
+                      }
+                    : null,
+                child: const Icon(Icons.chevron_left, size: 20),
+              ),
+              const SizedBox(width: 8),
+              
+              // Page numbers
+              ...pageNumbers.map((pageNum) {
+                if (pageNum == -1) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
+                    child: Text(
+                      '...',
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Colors.grey.shade600,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  );
+                }
+                
+                return Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: _buildPaginationButton(
+                    onPressed: () {
+                      setState(() {
+                        _currentPage = pageNum;
+                      });
+                    },
+                    isActive: pageNum == _currentPage,
+                    child: Text(
+                      '$pageNum',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: pageNum == _currentPage
+                            ? Colors.white
+                            : AppConstants.textPrimaryColor,
+                      ),
+                    ),
+                  ),
+                );
+              }),
+              
+              const SizedBox(width: 8),
+              // Next button
+              _buildPaginationButton(
+                onPressed: _currentPage < totalPages
+                    ? () {
+                        setState(() {
+                          _currentPage++;
+                        });
+                      }
+                    : null,
+                child: const Icon(Icons.chevron_right, size: 20),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+  
+  Widget _buildPaginationButton({
+    required VoidCallback? onPressed,
+    required Widget child,
+    bool isActive = false,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(20),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: isActive
+                ? AppConstants.secondaryColor
+                : onPressed == null
+                    ? Colors.grey.shade200
+                    : Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: isActive
+                  ? AppConstants.secondaryColor
+                  : Colors.grey.shade300,
+              width: 1,
+            ),
+            boxShadow: isActive
+                ? [
+                    BoxShadow(
+                      color: AppConstants.secondaryColor.withOpacity(0.3),
+                      blurRadius: 8,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+          child: Center(
+            child: IconTheme(
+              data: IconThemeData(
+                color: isActive
+                    ? Colors.white
+                    : onPressed == null
+                        ? Colors.grey.shade400
+                        : AppConstants.textPrimaryColor,
+              ),
+              child: child,
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildInfoRowWithGreenIcon(IconData icon, String label, String value) {

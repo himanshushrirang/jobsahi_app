@@ -99,8 +99,13 @@ class Job {
   final String adminAction;
   final String createdAt;
   final int views;
-  final String? companyName; // New field for company name
-  final String? companyLogo; // Company logo URL
+  final String? companyName;
+  final String? companyLogo;
+  final int? categoryId;
+  final String? categoryName;
+  final int? isSaved;
+  final int? isApplied;
+  final int? isFeatured;
 
   const Job({
     required this.id,
@@ -120,8 +125,13 @@ class Job {
     required this.adminAction,
     required this.createdAt,
     required this.views,
-    this.companyName, // Optional company name
-    this.companyLogo, // Optional company logo
+    this.companyName,
+    this.companyLogo,
+    this.categoryId,
+    this.categoryName,
+    this.isSaved,
+    this.isApplied,
+    this.isFeatured,
   });
 
   /// Create Job from JSON
@@ -151,8 +161,8 @@ class Job {
       description: json['description'] as String? ?? '',
       location: json['location'] as String? ?? '',
       skillsRequired: _parseSkills(json['skills_required']),
-      salaryMin: json['salary_min'] as String? ?? '0',
-      salaryMax: json['salary_max'] as String? ?? '0',
+      salaryMin: json['salary_min']?.toString() ?? '0',
+      salaryMax: json['salary_max']?.toString() ?? '0',
       jobType: json['job_type'] as String? ?? '',
       experienceRequired: json['experience_required'] as String? ?? '',
       applicationDeadline: json['application_deadline'] as String? ?? '',
@@ -162,10 +172,13 @@ class Job {
       adminAction: json['admin_action'] as String? ?? '',
       createdAt: json['created_at'] as String? ?? '',
       views: json['views'] as int? ?? 0,
-      companyName:
-          json['company_name'] as String?, // Parse company_name from API
-      companyLogo:
-          json['company_logo'] as String?, // Parse company_logo from API
+      companyName: json['company_name'] as String?,
+      companyLogo: json['company_logo'] as String?,
+      categoryId: json['category_id'] as int?,
+      categoryName: json['category_name'] as String?,
+      isSaved: json['is_saved'] as int?,
+      isApplied: json['is_applied'] as int?,
+      isFeatured: json['is_featured'] as int?,
     );
   }
 
@@ -189,8 +202,13 @@ class Job {
       'admin_action': adminAction,
       'created_at': createdAt,
       'views': views,
-      'company_name': companyName, // Include company_name in JSON output
-      'company_logo': companyLogo, // Include company_logo in JSON output
+      'company_name': companyName,
+      'company_logo': companyLogo,
+      'category_id': categoryId,
+      'category_name': categoryName,
+      'is_saved': isSaved,
+      'is_applied': isApplied,
+      'is_featured': isFeatured,
     };
   }
 
