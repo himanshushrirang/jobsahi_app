@@ -321,32 +321,62 @@ class RemoveProfileImageEvent extends ProfileEvent {
   List<Object?> get props => [];
 }
 
-/// Profile builder step events
-class UpdateJobTypeEvent extends ProfileEvent {
-  final String jobType;
-
-  const UpdateJobTypeEvent({required this.jobType});
+/// Profile builder (3-step onboarding) events
+class UpdateProfileBuilderNameEvent extends ProfileEvent {
+  final String name;
+  const UpdateProfileBuilderNameEvent({required this.name});
 
   @override
-  List<Object?> get props => [jobType];
+  List<Object?> get props => [name];
 }
 
-class UpdateExperienceLevelEvent extends ProfileEvent {
-  final String experienceLevel;
+class UpdateProfileBuilderEducationEvent extends ProfileEvent {
+  final String education;
+  const UpdateProfileBuilderEducationEvent({required this.education});
 
-  const UpdateExperienceLevelEvent({required this.experienceLevel});
+  @override
+  List<Object?> get props => [education];
+}
+
+class UpdateProfileBuilderExperienceLevelEvent extends ProfileEvent {
+  final String experienceLevel; // Fresher / Experienced
+  const UpdateProfileBuilderExperienceLevelEvent({required this.experienceLevel});
 
   @override
   List<Object?> get props => [experienceLevel];
 }
 
-class UpdatePreferredLocationEvent extends ProfileEvent {
-  final String preferredLocation;
-
-  const UpdatePreferredLocationEvent({required this.preferredLocation});
+class ToggleProfileBuilderRoleEvent extends ProfileEvent {
+  final String role;
+  final bool isSelected;
+  const ToggleProfileBuilderRoleEvent({required this.role, required this.isSelected});
 
   @override
-  List<Object?> get props => [preferredLocation];
+  List<Object?> get props => [role, isSelected];
+}
+
+class UpdateProfileBuilderCompanyTypeEvent extends ProfileEvent {
+  final String companyType; // Startup / MNC
+  const UpdateProfileBuilderCompanyTypeEvent({required this.companyType});
+
+  @override
+  List<Object?> get props => [companyType];
+}
+
+class UpdateProfileBuilderPreferredCityEvent extends ProfileEvent {
+  final String preferredCity;
+  const UpdateProfileBuilderPreferredCityEvent({required this.preferredCity});
+
+  @override
+  List<Object?> get props => [preferredCity];
+}
+
+class UpdateProfileBuilderPreferredLocalityEvent extends ProfileEvent {
+  final String preferredLocality;
+  const UpdateProfileBuilderPreferredLocalityEvent({required this.preferredLocality});
+
+  @override
+  List<Object?> get props => [preferredLocality];
 }
 
 /// Personalize jobfeed events

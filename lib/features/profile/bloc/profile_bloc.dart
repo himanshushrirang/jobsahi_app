@@ -47,9 +47,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<DeleteCertificateEvent>(_onDeleteCertificate);
     on<UploadProfileImageEvent>(_onUploadProfileImage);
     on<RemoveProfileImageEvent>(_onRemoveProfileImage);
-    on<UpdateJobTypeEvent>(_onUpdateJobType);
-    on<UpdateExperienceLevelEvent>(_onUpdateExperienceLevel);
-    on<UpdatePreferredLocationEvent>(_onUpdatePreferredLocation);
+    on<UpdateProfileBuilderNameEvent>(_onUpdateProfileBuilderName);
+    on<UpdateProfileBuilderEducationEvent>(_onUpdateProfileBuilderEducation);
+    on<UpdateProfileBuilderExperienceLevelEvent>(
+      _onUpdateProfileBuilderExperienceLevel,
+    );
+    on<ToggleProfileBuilderRoleEvent>(_onToggleProfileBuilderRole);
+    on<UpdateProfileBuilderCompanyTypeEvent>(_onUpdateProfileBuilderCompanyType);
+    on<UpdateProfileBuilderPreferredCityEvent>(_onUpdateProfileBuilderPreferredCity);
+    on<UpdateProfileBuilderPreferredLocalityEvent>(
+      _onUpdateProfileBuilderPreferredLocality,
+    );
     on<UpdateSelectedTradeEvent>(_onUpdateSelectedTrade);
     on<UpdateSelectedStateEvent>(_onUpdateSelectedState);
     on<UpdateSelectedCityEvent>(_onUpdateSelectedCity);
@@ -1690,48 +1698,83 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     }
   }
 
-  /// Handle update job type
-  void _onUpdateJobType(UpdateJobTypeEvent event, Emitter<ProfileState> emit) {
-    if (state is ProfileBuilderState) {
-      final currentState = state as ProfileBuilderState;
-      emit(currentState.copyWith(selectedJobType: event.jobType));
-    } else {
-      emit(ProfileBuilderState(selectedJobType: event.jobType));
-    }
-  }
-
-  /// Handle update experience level
-  void _onUpdateExperienceLevel(
-    UpdateExperienceLevelEvent event,
+  // ==================== PROFILE BUILDER (3-STEP) HANDLERS ====================
+  void _onUpdateProfileBuilderName(
+    UpdateProfileBuilderNameEvent event,
     Emitter<ProfileState> emit,
   ) {
-    if (state is ProfileBuilderState) {
-      final currentState = state as ProfileBuilderState;
-      emit(
-        currentState.copyWith(selectedExperienceLevel: event.experienceLevel),
-      );
-    } else {
-      emit(ProfileBuilderState(selectedExperienceLevel: event.experienceLevel));
-    }
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    emit(current.copyWith(name: event.name));
   }
 
-  /// Handle update preferred location
-  void _onUpdatePreferredLocation(
-    UpdatePreferredLocationEvent event,
+  void _onUpdateProfileBuilderEducation(
+    UpdateProfileBuilderEducationEvent event,
     Emitter<ProfileState> emit,
   ) {
-    if (state is ProfileBuilderState) {
-      final currentState = state as ProfileBuilderState;
-      emit(
-        currentState.copyWith(
-          selectedPreferredLocation: event.preferredLocation,
-        ),
-      );
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    emit(current.copyWith(education: event.education));
+  }
+
+  void _onUpdateProfileBuilderExperienceLevel(
+    UpdateProfileBuilderExperienceLevelEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+
+    // Changing experience resets step-2 specific fields to avoid mismatched data.
+    emit(
+      current.copyWith(
+        experienceLevel: event.experienceLevel,
+        selectedRoles: const [],
+        companyType: null,
+      ),
+    );
+  }
+
+  void _onToggleProfileBuilderRole(
+    ToggleProfileBuilderRoleEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final updated = List<String>.from(current.selectedRoles);
+    if (event.isSelected) {
+      if (!updated.contains(event.role)) updated.add(event.role);
     } else {
-      emit(
-        ProfileBuilderState(selectedPreferredLocation: event.preferredLocation),
-      );
+      updated.remove(event.role);
     }
+    emit(current.copyWith(selectedRoles: updated));
+  }
+
+  void _onUpdateProfileBuilderCompanyType(
+    UpdateProfileBuilderCompanyTypeEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    emit(current.copyWith(companyType: event.companyType));
+  }
+
+  void _onUpdateProfileBuilderPreferredCity(
+    UpdateProfileBuilderPreferredCityEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    // City change resets locality.
+    emit(current.copyWith(preferredCity: event.preferredCity, preferredLocality: null));
+  }
+
+  void _onUpdateProfileBuilderPreferredLocality(
+    UpdateProfileBuilderPreferredLocalityEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current =
+        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    emit(current.copyWith(preferredLocality: event.preferredLocality));
   }
 
   /// Handle update selected trade

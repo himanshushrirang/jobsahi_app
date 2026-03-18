@@ -16,6 +16,7 @@ class CampusDrive {
   final String startDate;
   final String endDate;
   final int capacityPerDay;
+  final int? preferenceLimit; // null or 0 = unlimited, positive number = max preferences
   final String status;
   final int? totalCompanies;
   final int? totalApplications;
@@ -33,6 +34,7 @@ class CampusDrive {
     required this.startDate,
     required this.endDate,
     required this.capacityPerDay,
+    this.preferenceLimit,
     required this.status,
     this.totalCompanies,
     this.totalApplications,
@@ -41,6 +43,22 @@ class CampusDrive {
     this.assignedDay,
     this.assignedDate,
   });
+
+  /// Returns true if this drive has a preference limit set
+  bool get hasPreferenceLimit => preferenceLimit != null && preferenceLimit! > 0;
+  
+  /// Returns the effective max preferences
+  /// 0 or null = unlimited (no cap), positive = that exact limit
+  /// Returns 0 if unlimited, otherwise the limit value
+  int get effectiveMaxPreferences {
+    if (hasPreferenceLimit) {
+      return preferenceLimit!;
+    }
+    return 0; // 0 = unlimited
+  }
+  
+  /// Returns true if there's no limit (unlimited preferences)
+  bool get isUnlimited => !hasPreferenceLimit || preferenceLimit == 0;
 
   factory CampusDrive.fromJson(Map<String, dynamic> json) {
     // Helper function to safely convert to int
@@ -60,6 +78,7 @@ class CampusDrive {
       startDate: json['start_date']?.toString() ?? '',
       endDate: json['end_date']?.toString() ?? '',
       capacityPerDay: _toInt(json['capacity_per_day']) ?? 0,
+      preferenceLimit: _toInt(json['preference_limit']),
       status: json['status']?.toString() ?? 'draft',
       totalCompanies: _toInt(json['total_companies']),
       totalApplications: _toInt(json['total_applications']),
@@ -83,6 +102,7 @@ class CampusDrive {
       'start_date': startDate,
       'end_date': endDate,
       'capacity_per_day': capacityPerDay,
+      if (preferenceLimit != null) 'preference_limit': preferenceLimit,
       'status': status,
       if (totalCompanies != null) 'total_companies': totalCompanies,
       if (totalApplications != null) 'total_applications': totalApplications,

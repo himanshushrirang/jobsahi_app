@@ -83,6 +83,25 @@ class ProfileBuilderHeader extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
             onPressed: () => context.pop(),
+            // onPressed: () {
+            //   final location = GoRouter.of(context).location;
+
+            //   // STEP 3 → STEP 2
+            //   if (location.contains('step3')) {
+            //     context.go(
+            //       // '${AppRoutes.profileBuilderStep2}?selectedJobType=${Uri.encodeComponent('')}',
+            //       '${AppRoutes.profileBuilderStep2}?selectedJobType=${Uri.encodeComponent(selectedJobType)}',
+            //     );
+            //   }
+            //   // STEP 2 → STEP 1
+            //   else if (location.contains('step2')) {
+            //     context.go(AppRoutes.profileBuilderStep1);
+            //   }
+            //   // STEP 1 → BACK
+            //   else {
+            //     context.pop();
+            //   }
+            // },
           ),
           const Spacer(),
 
@@ -264,34 +283,87 @@ class NextButton extends StatelessWidget {
   }
 }
 
-/// Step 1: Job Type Selection
+/// Step 1: Basic Info
 class ProfileBuilderStep1Screen extends StatelessWidget {
   const ProfileBuilderStep1Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ProfileBloc(),
-      child: const _ProfileBuilderStep1View(),
-    );
+    return const _ProfileBuilderStep1View();
   }
 }
 
-class _ProfileBuilderStep1View extends StatelessWidget {
+class _ProfileBuilderStep1View extends StatefulWidget {
   const _ProfileBuilderStep1View();
 
-  void onOptionSelected(BuildContext context, String value) {
-    context.read<ProfileBloc>().add(UpdateJobTypeEvent(jobType: value));
+  @override
+  State<_ProfileBuilderStep1View> createState() => _ProfileBuilderStep1ViewState();
+}
+
+class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
+  late final TextEditingController _nameController;
+
+  @override
+  void initState() {
+    super.initState();
+    final bloc = context.read<ProfileBloc>();
+    final current = bloc.state;
+    final initialName =
+        current is ProfileBuilderState ? current.name : '';
+    _nameController = TextEditingController(text: initialName);
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    super.dispose();
+  }
+
+  Widget _buildChoiceChips({
+    required List<String> options,
+    required String? selected,
+    required void Function(String) onSelected,
+  }) {
+    return Wrap(
+      spacing: 10,
+      runSpacing: 10,
+      children: options.map((opt) {
+        final isSelected = opt == selected;
+        return ChoiceChip(
+          label: Text(
+            opt,
+            style: TextStyle(
+              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.white : AppConstants.textPrimaryColor,
+            ),
+          ),
+          selected: isSelected,
+          selectedColor: AppConstants.secondaryColor,
+          backgroundColor: Colors.white,
+          shape: StadiumBorder(
+            side: BorderSide(
+              color: isSelected
+                  ? AppConstants.secondaryColor
+                  : AppConstants.borderColor.withValues(alpha: 0.35),
+            ),
+          ),
+          onSelected: (_) => onSelected(opt),
+        );
+      }).toList(),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
-        String? selectedOption;
-        if (state is ProfileBuilderState) {
-          selectedOption = state.selectedJobType;
-        }
+        final builderState =
+            state is ProfileBuilderState ? state : const ProfileBuilderState();
+        final education = builderState.education;
+        final experienceLevel = builderState.experienceLevel;
+        final name = builderState.name.trim();
+        final canContinue =
+            name.isNotEmpty && education != null && experienceLevel != null;
 
         return Scaffold(
           body: Container(
@@ -316,29 +388,72 @@ class _ProfileBuilderStep1View extends StatelessWidget {
                   Expanded(
                     child: BackgroundLayers(
                       child: MainCardContainer(
-                        title: "Which type of job are you\nlooking for?",
-                        subtitle: "नीचे से एक विकल्प चुनें",
+                        title: "Tell us about you",
+                        subtitle: "Basic details to personalize your journey",
                         content: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
-                            OptionBuilder(
-                              value: "Full Time",
-                              isSelected: selectedOption == "Full Time",
-                              onTap: () => onOptionSelected(context, "Full Time"),
+                            TextField(
+                              controller: _nameController,
+                              textCapitalization: TextCapitalization.words,
+                              decoration: InputDecoration(
+                                labelText: 'Full Name',
+                                hintText: 'Enter your full name',
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    AppConstants.smallBorderRadius,
+                                  ),
+                                ),
+                              ),
+                              onChanged: (value) {
+                                context.read<ProfileBloc>().add(
+                                      UpdateProfileBuilderNameEvent(name: value),
+                                    );
+                              },
                             ),
-                            OptionBuilder(
-                              value: "Apprenticeship",
-                              isSelected: selectedOption == "Apprenticeship",
-                              onTap: () => onOptionSelected(context, "Apprenticeship"),
+                            const SizedBox(height: 16),
+
+                            Text(
+                              'Education',
+                              style: AppConstants.headingStyle.copyWith(
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _buildChoiceChips(
+                              options: const ['10th', '12th', 'Graduate'],
+                              selected: education,
+                              onSelected: (v) => context.read<ProfileBloc>().add(
+                                    UpdateProfileBuilderEducationEvent(
+                                      education: v,
+                                    ),
+                                  ),
+                            ),
+
+                            const SizedBox(height: 18),
+                            Text(
+                              'Experience Level',
+                              style: AppConstants.headingStyle.copyWith(
+                                fontSize: 16,
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            _buildChoiceChips(
+                              options: const ['Fresher', 'Experienced'],
+                              selected: experienceLevel,
+                              onSelected: (v) => context.read<ProfileBloc>().add(
+                                    UpdateProfileBuilderExperienceLevelEvent(
+                                      experienceLevel: v,
+                                    ),
+                                  ),
                             ),
                             const Spacer(),
                           ],
                         ),
                         actions: NextButton(
-                          onPressed: selectedOption != null
+                          onPressed: canContinue
                               ? () {
-                                  context.go(
-                                    '${AppRoutes.profileBuilderStep2}?selectedJobType=${Uri.encodeComponent(selectedOption!)}',
-                                  );
+                                  context.push(AppRoutes.profileBuilderStep2);
                                 }
                               : null,
                         ),
@@ -355,97 +470,164 @@ class _ProfileBuilderStep1View extends StatelessWidget {
   }
 }
 
-/// Step 2: Experience Level Selection
+/// Step 2: Roles (dynamic based on Step 1)
 class ProfileBuilderStep2Screen extends StatelessWidget {
-  final String selectedJobType;
-
-  const ProfileBuilderStep2Screen({super.key, required this.selectedJobType});
+  const ProfileBuilderStep2Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ProfileBloc()..add(UpdateJobTypeEvent(jobType: selectedJobType)),
-      child: _ProfileBuilderStep2View(selectedJobType: selectedJobType),
-    );
+    return const _ProfileBuilderStep2View();
   }
 }
 
 class _ProfileBuilderStep2View extends StatelessWidget {
-  final String selectedJobType;
+  const _ProfileBuilderStep2View();
 
-  const _ProfileBuilderStep2View({required this.selectedJobType});
+  static const _roles = <String>[
+    'Customer Support',
+    'Data Entry',
+    'Field Sales',
+    'Retail Sales',
+    'Delivery',
+    'Telecalling',
+  ];
 
-  void onOptionSelected(BuildContext context, String value) {
-    context.read<ProfileBloc>().add(UpdateExperienceLevelEvent(experienceLevel: value));
+  Widget _roleChip(
+    BuildContext context, {
+    required String role,
+    required bool isSelected,
+  }) {
+    return FilterChip(
+      label: Text(role),
+      selected: isSelected,
+      selectedColor: AppConstants.secondaryColor.withValues(alpha: 0.15),
+      checkmarkColor: AppConstants.secondaryColor,
+      labelStyle: TextStyle(
+        fontWeight: FontWeight.w600,
+        color: AppConstants.textPrimaryColor,
+      ),
+      shape: StadiumBorder(
+        side: BorderSide(
+          color: isSelected
+              ? AppConstants.secondaryColor
+              : AppConstants.borderColor.withValues(alpha: 0.35),
+        ),
+      ),
+      onSelected: (v) {
+        context.read<ProfileBloc>().add(
+              ToggleProfileBuilderRoleEvent(role: role, isSelected: v),
+            );
+      },
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
-        String? selectedOption;
-        if (state is ProfileBuilderState) {
-          selectedOption = state.selectedExperienceLevel;
-        }
+        final builderState =
+            state is ProfileBuilderState ? state : const ProfileBuilderState();
+        final exp = builderState.experienceLevel;
+        final roles = builderState.selectedRoles;
+        final companyType = builderState.companyType;
 
-        return Scaffold(
-          body: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF0B537D), Colors.white, Colors.white],
+        final isExperienced = exp == 'Experienced';
+        final title = isExperienced ? 'Select role' : 'Select your interest';
+        final subtitle = isExperienced
+            ? 'Pick one or more roles and your company type'
+            : 'Pick one or more roles you are interested in';
+
+        final canContinue = roles.isNotEmpty && (!isExperienced || companyType != null);
+        return WillPopScope(
+          onWillPop: () async {
+            context.pop();
+            return false;
+          },
+          child: Scaffold(
+            body: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0B537D), Colors.white, Colors.white],
+                ),
               ),
-            ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: AppConstants.smallPadding + 4),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppConstants.smallPadding + 4),
 
-                  // Header
-                  const ProfileBuilderHeader(currentStep: 2, totalSteps: 3),
+                    // Header
+                    const ProfileBuilderHeader(currentStep: 2, totalSteps: 3),
 
-                  const SizedBox(height: AppConstants.defaultPadding + 4),
+                    const SizedBox(height: AppConstants.defaultPadding + 4),
 
-                  // Main content
-                  Expanded(
-                    child: BackgroundLayers(
-                      child: MainCardContainer(
-                        title: "What is your current\nexperience level?",
-                        subtitle: "नीचे से सही विकल्प चुनें",
-                        content: Column(
-                          children: [
-                            OptionBuilder(
-                              value: "Fresher",
-                              isSelected: selectedOption == "Fresher",
-                              onTap: () => onOptionSelected(context, "Fresher"),
+                    // Main content
+                    Expanded(
+                      child: BackgroundLayers(
+                        child: MainCardContainer(
+                          title: title,
+                          subtitle: subtitle,
+                          content: SingleChildScrollView(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Wrap(
+                                  spacing: 10,
+                                  runSpacing: 10,
+                                  children: _roles
+                                      .map(
+                                        (r) => _roleChip(
+                                          context,
+                                          role: r,
+                                          isSelected: roles.contains(r),
+                                        ),
+                                      )
+                                      .toList(),
+                                ),
+                                if (isExperienced) ...[
+                                  const SizedBox(height: 18),
+                                  Text(
+                                    'Company Type',
+                                    style: AppConstants.headingStyle.copyWith(
+                                      fontSize: 16,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  OptionBuilder(
+                                    value: 'Startup',
+                                    isSelected: companyType == 'Startup',
+                                    onTap: () => context.read<ProfileBloc>().add(
+                                          const UpdateProfileBuilderCompanyTypeEvent(
+                                            companyType: 'Startup',
+                                          ),
+                                        ),
+                                  ),
+                                  OptionBuilder(
+                                    value: 'MNC',
+                                    isSelected: companyType == 'MNC',
+                                    onTap: () => context.read<ProfileBloc>().add(
+                                          const UpdateProfileBuilderCompanyTypeEvent(
+                                            companyType: 'MNC',
+                                          ),
+                                        ),
+                                  ),
+                                ],
+                              ],
                             ),
-                            OptionBuilder(
-                              value: "Experienced",
-                              isSelected: selectedOption == "Experienced",
-                              onTap: () => onOptionSelected(context, "Experienced"),
-                            ),
-                            OptionBuilder(
-                              value: "Other",
-                              isSelected: selectedOption == "Other",
-                              onTap: () => onOptionSelected(context, "Other"),
-                            ),
-                            const Spacer(),
-                          ],
-                        ),
-                        actions: NextButton(
-                          onPressed: selectedOption != null
-                              ? () {
-                                  context.go(
-                                    '${AppRoutes.profileBuilderStep3}?selectedJobType=${Uri.encodeComponent(selectedJobType)}&selectedExperienceLevel=${Uri.encodeComponent(selectedOption!)}',
-                                  );
-                                }
-                              : null,
+                          ),
+                          actions: NextButton(
+                            onPressed: canContinue
+                                ? () {
+                                    context.push(AppRoutes.profileBuilderStep3);
+                                  }
+                                : null,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -455,145 +637,170 @@ class _ProfileBuilderStep2View extends StatelessWidget {
   }
 }
 
-/// Step 3: Trade Selection
+/// Step 3: Location (City + Locality)
 class ProfileBuilderStep3Screen extends StatelessWidget {
-  final String selectedJobType;
-  final String selectedExperienceLevel;
-
-  const ProfileBuilderStep3Screen({
-    super.key,
-    required this.selectedJobType,
-    required this.selectedExperienceLevel,
-  });
+  const ProfileBuilderStep3Screen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => ProfileBloc()
-        ..add(UpdateJobTypeEvent(jobType: selectedJobType))
-        ..add(UpdateExperienceLevelEvent(experienceLevel: selectedExperienceLevel)),
-      child: _ProfileBuilderStep3View(
-        selectedJobType: selectedJobType,
-        selectedExperienceLevel: selectedExperienceLevel,
-      ),
-    );
+    return const _ProfileBuilderStep3View();
   }
 }
 
 class _ProfileBuilderStep3View extends StatelessWidget {
-  final String selectedJobType;
-  final String selectedExperienceLevel;
+  const _ProfileBuilderStep3View();
 
-  const _ProfileBuilderStep3View({
-    required this.selectedJobType,
-    required this.selectedExperienceLevel,
-  });
+  static const _cities = <String>[
+    'Pune',
+    'Nagpur',
+    'Mumbai',
+    'Delhi',
+    'Noida',
+    'Gurgaon',
+    'Bengaluru',
+    'Hyderabad',
+    'Chennai',
+    'Kolkata',
+    'Ahmedabad',
+    'Surat',
+    'Indore',
+    'Jaipur',
+  ];
 
-  void onOptionSelected(BuildContext context, String value) {
-    context.read<ProfileBloc>().add(UpdatePreferredLocationEvent(preferredLocation: value));
-  }
+  static const Map<String, List<String>> _localitiesByCity = {
+    'Pune': ['Hinjewadi', 'Wakad', 'Hadapsar', 'Kharadi'],
+    'Nagpur': ['Dharampeth', 'Sitabuldi', 'Manish Nagar'],
+    'Mumbai': ['Andheri', 'Borivali', 'Dadar', 'Powai'],
+    'Delhi': ['Dwarka', 'Saket', 'Rohini', 'Karol Bagh'],
+    'Bengaluru': ['Whitefield', 'HSR Layout', 'Electronic City'],
+    'Hyderabad': ['Hitech City', 'Gachibowli', 'Kukatpally'],
+    'Chennai': ['OMR', 'T Nagar', 'Velachery'],
+    'Kolkata': ['Salt Lake', 'New Town', 'Park Street'],
+    'Ahmedabad': ['SG Highway', 'Navrangpura', 'Maninagar'],
+    'Surat': ['Adajan', 'Vesu', 'Varachha'],
+    'Indore': ['Vijay Nagar', 'Palasia', 'Rajwada'],
+    'Jaipur': ['Malviya Nagar', 'Vaishali Nagar', 'Mansarovar'],
+    'Noida': ['Sector 62', 'Sector 18', 'Sector 137'],
+    'Gurgaon': ['DLF Phase 3', 'Sector 14', 'Udyog Vihar'],
+  };
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
-        String? selectedOption;
-        if (state is ProfileBuilderState) {
-          selectedOption = state.selectedPreferredLocation;
-        }
+        final builderState =
+            state is ProfileBuilderState ? state : const ProfileBuilderState();
+        final city = builderState.preferredCity;
+        final locality = builderState.preferredLocality;
+        final localities = city != null ? (_localitiesByCity[city] ?? <String>[]) : <String>[];
 
-        return Scaffold(
-          body: Container(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [Color(0xFF0B537D), Colors.white, Colors.white],
+        final canContinue = city != null && locality != null;
+
+        return WillPopScope(
+          onWillPop: () async {
+            context.pop();
+            return false;
+          },
+          child: Scaffold(
+            body: Container(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFF0B537D), Colors.white, Colors.white],
+                ),
               ),
-            ),
-            child: SafeArea(
-              child: Column(
-                children: [
-                  const SizedBox(height: AppConstants.smallPadding + 4),
+              child: SafeArea(
+                child: Column(
+                  children: [
+                    const SizedBox(height: AppConstants.smallPadding + 4),
 
-                  // Header
-                  const ProfileBuilderHeader(currentStep: 3, totalSteps: 3),
+                    // Header
+                    const ProfileBuilderHeader(currentStep: 3, totalSteps: 3),
 
-                  const SizedBox(height: AppConstants.defaultPadding + 4),
+                    const SizedBox(height: AppConstants.defaultPadding + 4),
 
-                  // Main content
-                  Expanded(
-                    child: BackgroundLayers(
-                      child: MainCardContainer(
-                        title: "What trade are you\nlooking to obtain?",
-                        subtitle: "नीचे से सही विकल्प चुनें",
-                        content: SingleChildScrollView(
-                          child: Column(
+                    // Main content
+                    Expanded(
+                      child: BackgroundLayers(
+                        child: MainCardContainer(
+                          title: "Your preferred location",
+                          subtitle: "Choose city and locality",
+                          content: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              OptionBuilder(
-                                value: "Computer Science",
-                                isSelected: selectedOption == "Computer Science",
-                                onTap: () => onOptionSelected(context, "Computer Science"),
+                              DropdownButtonFormField<String>(
+                                value: city,
+                                decoration: InputDecoration(
+                                  labelText: 'Preferred City',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppConstants.smallBorderRadius,
+                                    ),
+                                  ),
+                                ),
+                                items: _cities
+                                    .map(
+                                      (c) => DropdownMenuItem(
+                                        value: c,
+                                        child: Text(c),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: (value) {
+                                  if (value == null) return;
+                                  context.read<ProfileBloc>().add(
+                                        UpdateProfileBuilderPreferredCityEvent(
+                                          preferredCity: value,
+                                        ),
+                                      );
+                                },
                               ),
-                              OptionBuilder(
-                                value: "COPA",
-                                isSelected: selectedOption == "COPA",
-                                onTap: () => onOptionSelected(context, "COPA"),
+                              const SizedBox(height: 16),
+                              DropdownButtonFormField<String>(
+                                value: locality,
+                                decoration: InputDecoration(
+                                  labelText: 'Preferred Locality',
+                                  border: OutlineInputBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      AppConstants.smallBorderRadius,
+                                    ),
+                                  ),
+                                ),
+                                items: localities
+                                    .map(
+                                      (l) => DropdownMenuItem(
+                                        value: l,
+                                        child: Text(l),
+                                      ),
+                                    )
+                                    .toList(),
+                                onChanged: city == null
+                                    ? null
+                                    : (value) {
+                                        if (value == null) return;
+                                        context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderPreferredLocalityEvent(
+                                                preferredLocality: value,
+                                              ),
+                                            );
+                                      },
                               ),
-                              OptionBuilder(
-                                value: "Diesel Mechanic",
-                                isSelected: selectedOption == "Diesel Mechanic",
-                                onTap: () => onOptionSelected(context, "Diesel Mechanic"),
-                              ),
-                              OptionBuilder(
-                                value: "Mining",
-                                isSelected: selectedOption == "Mining",
-                                onTap: () => onOptionSelected(context, "Mining"),
-                              ),
-                              OptionBuilder(
-                                value: "Mechanical",
-                                isSelected: selectedOption == "Mechanical",
-                                onTap: () => onOptionSelected(context, "Mechanical"),
-                              ),
-                              OptionBuilder(
-                                value: "Fitter",
-                                isSelected: selectedOption == "Fitter",
-                                onTap: () => onOptionSelected(context, "Fitter"),
-                              ),
-                              OptionBuilder(
-                                value: "Electrical",
-                                isSelected: selectedOption == "Electrical",
-                                onTap: () => onOptionSelected(context, "Electrical"),
-                              ),
-                              OptionBuilder(
-                                value: "Electrician",
-                                isSelected: selectedOption == "Electrician",
-                                onTap: () => onOptionSelected(context, "Electrician"),
-                              ),
-                              OptionBuilder(
-                                value: "Civil",
-                                isSelected: selectedOption == "Civil",
-                                onTap: () => onOptionSelected(context, "Civil"),
-                              ),
-                              OptionBuilder(
-                                value: "On Demand",
-                                isSelected: selectedOption == "On Demand",
-                                onTap: () => onOptionSelected(context, "On Demand"),
-                              ),
+                              const Spacer(),
                             ],
                           ),
-                        ),
-                        actions: NextButton(
-                          onPressed: selectedOption != null
-                              ? () {
-                                  context.go(AppRoutes.yourLocation);
-                                }
-                              : null,
+                          actions: NextButton(
+                            onPressed: canContinue
+                                ? () {
+                                    context.push(AppRoutes.profileBuilderComplete);
+                                  }
+                                : null,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
