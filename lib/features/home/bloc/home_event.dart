@@ -115,3 +115,13 @@ class ClearFilterEvent extends HomeEvent {
   @override
   List<Object?> get props => [filterType];
 }
+
+/// Load specific page event
+class LoadPageEvent extends HomeEvent {
+  final int page;
+
+  const LoadPageEvent({required this.page});
+
+  @override
+  List<Object?> get props => [page];
+}

@@ -7,7 +7,11 @@ import '../models/campus_application.dart';
 abstract class CampusDriveRepository {
   /// Lightweight list for home strip: id, title, start_date only
   Future<List<LiveDriveSummary>> getLiveDrivesSummary();
-  Future<List<CampusDrive>> getLiveDrives();
+  Future<Map<String, dynamic>> getLiveDrives({
+    int? page,
+    int? limit,
+    String? lastDateFilter,
+  });
   Future<CampusDriveDetails> getDriveDetails(int driveId);
   Future<CampusApplication> applyToDrive({
     required int driveId,
@@ -64,12 +68,25 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
   }
 
   @override
-  Future<List<CampusDrive>> getLiveDrives() async {
+  Future<Map<String, dynamic>> getLiveDrives({
+    int? page,
+    int? limit,
+    String? lastDateFilter,
+  }) async {
     try {
       debugPrint('🔵 [Campus Drive] Fetching live drives...');
 
+      // Build query parameters
+      final queryParams = <String, dynamic>{};
+      if (page != null) queryParams['page'] = page;
+      if (limit != null) queryParams['limit'] = limit;
+      if (lastDateFilter != null && lastDateFilter.isNotEmpty) {
+        queryParams['last_date'] = lastDateFilter;
+      }
+
       final response = await _apiService.get(
         '/campus_drive/candidate/get_live_drives.php',
+        queryParameters: queryParams.isNotEmpty ? queryParams : null,
       );
 
       final responseData = response.data as Map<String, dynamic>? ?? {};
@@ -79,8 +96,27 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
             .map((json) => CampusDrive.fromJson(json as Map<String, dynamic>))
             .toList();
 
-        debugPrint('✅ [Campus Drive] Fetched ${drives.length} live drives');
-        return drives;
+        // Safe int conversion helper
+        int _toInt(dynamic value, {int defaultValue = 1}) {
+          if (value is int) return value;
+          if (value is String) return int.tryParse(value) ?? defaultValue;
+          return defaultValue;
+        }
+
+        // Extract pagination info
+        final pagination = responseData['pagination'] as Map<String, dynamic>?;
+        final currentPage = _toInt(pagination?['current_page'], defaultValue: 1);
+        final totalPages = _toInt(pagination?['total_pages'], defaultValue: 1);
+        final totalCount = _toInt(pagination?['total_count'], defaultValue: drives.length);
+
+        debugPrint('✅ [Campus Drive] Fetched ${drives.length} live drives (Page $currentPage of $totalPages)');
+        
+        return {
+          'drives': drives,
+          'current_page': currentPage,
+          'total_pages': totalPages,
+          'total_count': totalCount,
+        };
       } else {
         throw Exception(responseData['message']?.toString() ?? 'Failed to fetch live drives');
       }

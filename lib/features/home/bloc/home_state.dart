@@ -28,12 +28,18 @@ class HomeLoaded extends HomeState {
   final String selectedCategory;
   final bool showFilters;
   final Map<String, String?>
-  activeFilters; // 'fields', 'salary', 'location' -> value
+  activeFilters; // 'salary', 'location', 'job_type', 'work_mode' -> value
   final List<Map<String, dynamic>> recommendedJobs;
   final List<Map<String, dynamic>> filteredJobs;
   final List<Map<String, dynamic>> featuredJobs;
   final Set<String> savedJobIds;
   final List<Map<String, dynamic>> allJobs;
+  final int currentPage;
+  final int totalPages;
+  final int totalCount;
+  final int previousPage; // For animation direction
+  final int? loadingPage; // For loader indicator
+  final Map<int, List<Map<String, dynamic>>> cachedPages; // Page cache
 
   const HomeLoaded({
     this.selectedTabIndex = 0,
@@ -46,6 +52,12 @@ class HomeLoaded extends HomeState {
     required this.featuredJobs,
     this.savedJobIds = const {},
     this.allJobs = const [],
+    this.currentPage = 1,
+    this.totalPages = 1,
+    this.totalCount = 0,
+    this.previousPage = 1,
+    this.loadingPage,
+    this.cachedPages = const {},
   });
 
   @override
@@ -60,6 +72,12 @@ class HomeLoaded extends HomeState {
     featuredJobs,
     savedJobIds,
     allJobs,
+    currentPage,
+    totalPages,
+    totalCount,
+    previousPage,
+    loadingPage,
+    cachedPages,
   ];
 
   /// Copy with method for immutable state updates
@@ -74,6 +92,12 @@ class HomeLoaded extends HomeState {
     List<Map<String, dynamic>>? featuredJobs,
     Set<String>? savedJobIds,
     List<Map<String, dynamic>>? allJobs,
+    int? currentPage,
+    int? totalPages,
+    int? totalCount,
+    int? previousPage,
+    int? loadingPage,
+    Map<int, List<Map<String, dynamic>>>? cachedPages,
   }) {
     return HomeLoaded(
       selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
@@ -86,6 +110,12 @@ class HomeLoaded extends HomeState {
       featuredJobs: featuredJobs ?? this.featuredJobs,
       savedJobIds: savedJobIds ?? this.savedJobIds,
       allJobs: allJobs ?? this.allJobs,
+      currentPage: currentPage ?? this.currentPage,
+      totalPages: totalPages ?? this.totalPages,
+      totalCount: totalCount ?? this.totalCount,
+      previousPage: previousPage ?? this.previousPage,
+      loadingPage: loadingPage,
+      cachedPages: cachedPages ?? this.cachedPages,
     );
   }
 }

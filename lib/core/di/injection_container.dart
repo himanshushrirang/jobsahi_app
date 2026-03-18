@@ -51,7 +51,10 @@ void _registerBlocs() {
   );
 
   // Home BLoCs (register after JobsBloc)
-  sl.registerLazySingleton<HomeBloc>(() => HomeBloc(jobsBloc: sl<JobsBloc>()));
+  sl.registerLazySingleton<HomeBloc>(() => HomeBloc(
+    jobsBloc: sl<JobsBloc>(),
+    jobsRepository: sl<JobsRepository>(),
+  ));
 
   // Profile BLoCs
   sl.registerLazySingleton<ProfileBloc>(() => ProfileBloc());

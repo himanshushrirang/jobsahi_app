@@ -13,6 +13,8 @@ class JobsResponse {
   final int count;
   final List<Job> data;
   final String timestamp;
+  final int? totalCount;
+  final Map<String, dynamic>? pagination;
 
   const JobsResponse({
     required this.message,
@@ -20,6 +22,8 @@ class JobsResponse {
     required this.count,
     required this.data,
     required this.timestamp,
+    this.totalCount,
+    this.pagination,
   });
 
   factory JobsResponse.fromJson(Map<String, dynamic> json) {
@@ -33,13 +37,23 @@ class JobsResponse {
               .toList() ??
           [],
       timestamp: json['timestamp'] as String? ?? '',
+      totalCount: json['total_count'] as int?,
+      pagination: json['pagination'] as Map<String, dynamic>?,
     );
   }
 }
 
 /// Abstract interface for jobs repository
 abstract class JobsRepository {
-  Future<JobsResponse> getJobs();
+  Future<JobsResponse> getJobs({
+    int? page,
+    int? limit,
+    String? keyword,
+    String? location,
+    String? jobType,
+    String? salary,
+    String? workMode,
+  });
   Future<Job?> getJobById(int id);
   Future<JobDetailResponse> getJobDetails(int id);
   Future<List<Job>> searchJobs({
@@ -65,7 +79,15 @@ class JobsRepositoryImpl implements JobsRepository {
     : _apiService = apiService;
 
   @override
-  Future<JobsResponse> getJobs() async {
+  Future<JobsResponse> getJobs({
+    int? page,
+    int? limit,
+    String? keyword,
+    String? location,
+    String? jobType,
+    String? salary,
+    String? workMode,
+  }) async {
     try {
       debugPrint('🔵 Fetching jobs from API...');
 
@@ -76,10 +98,26 @@ class JobsRepositoryImpl implements JobsRepository {
         throw Exception('User must be logged in to view jobs');
       }
 
-      final response = await _apiService.get('/jobs/jobs.php');
+      // Build query parameters
+      final queryParams = <String, String>{};
+      if (page != null) queryParams['page'] = page.toString();
+      if (limit != null) queryParams['limit'] = limit.toString();
+      if (keyword != null && keyword.isNotEmpty) queryParams['keyword'] = keyword;
+      if (location != null && location.isNotEmpty) queryParams['location'] = location;
+      if (jobType != null && jobType.isNotEmpty) queryParams['job_type'] = jobType;
+      if (salary != null && salary.isNotEmpty) queryParams['salary'] = salary;
+      if (workMode != null && workMode.isNotEmpty) queryParams['work_mode'] = workMode;
+
+      final queryString = queryParams.entries
+          .map((e) => '${e.key}=${Uri.encodeComponent(e.value)}')
+          .join('&');
+      final url = queryString.isEmpty ? '/jobs/jobs.php' : '/jobs/jobs.php?$queryString';
+
+      debugPrint('🔵 Jobs API URL: $url');
+
+      final response = await _apiService.get(url);
 
       debugPrint('🔵 Jobs API Response Status: ${response.statusCode}');
-      debugPrint('🔵 Jobs API Response Data: ${response.data}');
 
       if (response.statusCode == 200) {
         final responseData = response.data;
@@ -105,6 +143,8 @@ class JobsRepositoryImpl implements JobsRepository {
         final jobsResponse = JobsResponse.fromJson(jsonData);
 
         debugPrint('🔵 Parsed ${jobsResponse.data.length} jobs successfully');
+        debugPrint('🔵 Total count: ${jobsResponse.totalCount}');
+        debugPrint('🔵 Pagination: ${jobsResponse.pagination}');
         return jobsResponse;
       } else {
         debugPrint('🔴 Jobs API failed with status: ${response.statusCode}');

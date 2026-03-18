@@ -5,7 +5,7 @@ import 'home_state.dart';
 import '../../../core/utils/network_error_helper.dart';
 import '../../jobs/bloc/jobs_bloc.dart';
 import '../../jobs/bloc/jobs_event.dart' as jobs_events;
-import '../../jobs/bloc/jobs_state.dart' as jobs_states;
+import '../../jobs/repositories/jobs_repository.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/home_cache_service.dart';
 
@@ -14,11 +14,16 @@ import '../../../shared/services/home_cache_service.dart';
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final JobsBloc _jobsBloc;
   final ApiService _apiService;
+  final JobsRepository _jobsRepository;
 
-  HomeBloc({JobsBloc? jobsBloc, ApiService? apiService})
-    : _jobsBloc = jobsBloc ?? _createDefaultJobsBloc(),
-      _apiService = apiService ?? ApiService(),
-      super(const HomeInitial()) {
+  HomeBloc({
+    JobsBloc? jobsBloc,
+    ApiService? apiService,
+    JobsRepository? jobsRepository,
+  }) : _jobsBloc = jobsBloc ?? _createDefaultJobsBloc(),
+       _apiService = apiService ?? ApiService(),
+       _jobsRepository = jobsRepository ?? _createDefaultRepository(),
+       super(const HomeInitial()) {
     // Register event handlers
     on<LoadHomeDataEvent>(_onLoadHomeData);
     on<ChangeTabEvent>(_onChangeTab);
@@ -32,6 +37,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<ApplyFilterEvent>(_onApplyFilter);
     on<ClearFilterEvent>(_onClearFilter);
     on<ClearAllFiltersEvent>(_onClearAllFilters);
+    on<LoadPageEvent>(_onLoadPage);
   }
 
   /// Create default JobsBloc instance
@@ -39,6 +45,14 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     // This will be injected via dependency injection
     throw UnimplementedError(
       'JobsBloc must be provided via dependency injection',
+    );
+  }
+
+  /// Create default JobsRepository instance
+  static JobsRepository _createDefaultRepository() {
+    // This will be injected via dependency injection
+    throw UnimplementedError(
+      'JobsRepository must be provided via dependency injection',
     );
   }
 
@@ -58,6 +72,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       List<Map<String, dynamic>> allJobs = [];
       List<String> savedJobIds = [];
       bool loadedFromCache = false;
+      int currentPage = 1;
+      int totalPages = 1;
+      int totalCount = 0;
 
       // Load from cache if available
       final cachedData = await cacheService.getHomeData();
@@ -85,6 +102,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               featuredJobs: featuredJobs,
               savedJobIds: savedJobIds.toSet(),
               allJobs: sortedJobs,
+              currentPage: currentPage,
+              totalPages: totalPages,
+              totalCount: allJobs.length,
             ),
           );
         } catch (e) {
@@ -107,55 +127,75 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         }
       }
 
-      // Load jobs using JobsBloc
-      _jobsBloc.add(const jobs_events.LoadJobsEvent());
+      // Load jobs with pagination (default page 1)
+      final jobsResponse = await _jobsRepository.getJobs(
+        page: currentPage,
+        limit: 10,
+      );
 
-      // Listen to JobsBloc state changes
-      await for (final jobsState in _jobsBloc.stream) {
-        if (jobsState is jobs_states.JobsLoaded) {
-          allJobs = jobsState.allJobs;
-          savedJobIds = jobsState.savedJobIds.toList();
-
-          // Sort jobs: Featured jobs first (by recent), then non-featured jobs (by recent)
-          final sortedJobs = _sortJobsByFeaturedAndRecent(
-            allJobs,
-            featuredJobs,
-          );
-
-          final recommendedJobs = sortedJobs;
-          final filteredJobs = sortedJobs;
-
-          // Store in cache for offline use
-          try {
-            await cacheService.storeHomeData(
-              allJobs: allJobs,
-              featuredJobs: featuredJobs,
-              savedJobIds: savedJobIds,
-            );
-            debugPrint('🔵 [Home] Stored data in cache');
-          } catch (e) {
-            debugPrint('🔴 [Home] Failed to store in cache: $e');
-          }
-
-          emit(
-            HomeLoaded(
-              recommendedJobs: recommendedJobs,
-              filteredJobs: filteredJobs,
-              featuredJobs: featuredJobs,
-              savedJobIds: savedJobIds.toSet(),
-              allJobs: sortedJobs,
-            ),
-          );
-          break; // Exit the stream after getting the data
-        } else if (jobsState is jobs_states.JobsError) {
-          // If we have cached data, use it even if API fails
-          if (loadedFromCache) {
-            debugPrint('🔵 [Home] API failed but using cached data');
-            break;
-          }
-          emit(HomeError(message: jobsState.message));
-          break;
+      if (jobsResponse.status) {
+        allJobs = jobsResponse.data.map((job) => _jobToMap(job)).toList();
+        
+        // Extract pagination info
+        final paginationData = jobsResponse.pagination;
+        if (paginationData != null) {
+          currentPage = paginationData['current_page'] as int? ?? 1;
+          totalPages = paginationData['total_pages'] as int? ?? 1;
+          totalCount = paginationData['total_count'] as int? ?? allJobs.length;
+        } else {
+          totalCount = jobsResponse.totalCount ?? allJobs.length;
         }
+
+        // Load saved jobs
+        try {
+          final savedJobsResponse = await _jobsRepository.getSavedJobs();
+          if (savedJobsResponse.status) {
+            savedJobIds = savedJobsResponse.data
+                .map((item) => item.jobId.toString())
+                .toList();
+          }
+        } catch (e) {
+          debugPrint('🔴 [Home] Failed to load saved jobs: $e');
+        }
+
+        // Sort jobs: Featured jobs first (by recent), then non-featured jobs (by recent)
+        final sortedJobs = _sortJobsByFeaturedAndRecent(
+          allJobs,
+          featuredJobs,
+        );
+
+        final recommendedJobs = sortedJobs;
+        final filteredJobs = sortedJobs;
+        
+        // Initialize cache with page 1
+        final initialCache = <int, List<Map<String, dynamic>>>{1: sortedJobs};
+
+        // Store in cache for offline use
+        try {
+          await cacheService.storeHomeData(
+            allJobs: allJobs,
+            featuredJobs: featuredJobs,
+            savedJobIds: savedJobIds,
+          );
+          debugPrint('🔵 [Home] Stored data in cache');
+        } catch (e) {
+          debugPrint('🔴 [Home] Failed to store in cache: $e');
+        }
+
+        emit(
+          HomeLoaded(
+            recommendedJobs: recommendedJobs,
+            filteredJobs: filteredJobs,
+            featuredJobs: featuredJobs,
+            savedJobIds: savedJobIds.toSet(),
+            allJobs: sortedJobs,
+            currentPage: currentPage,
+            totalPages: totalPages,
+            totalCount: totalCount,
+            previousPage: 1,
+            cachedPages: initialCache,
+          ),
+        );
       }
     } catch (e) {
       // Try to load from cache as fallback
@@ -185,6 +225,9 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
               featuredJobs: featuredJobs,
               savedJobIds: savedJobIds.toSet(),
               allJobs: sortedJobs,
+              currentPage: 1,
+              totalPages: 1,
+              totalCount: allJobs.length,
             ),
           );
           return;
@@ -194,6 +237,94 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       }
 
       _handleHomeError(e, emit, defaultMessage: 'Failed to load home data');
+    }
+  }
+
+  // Helper method to convert Job to Map
+  Map<String, dynamic> _jobToMap(dynamic job) {
+    // If job is already a map, return it
+    if (job is Map<String, dynamic>) {
+      return job;
+    }
+    // If job has a toJson method, use it and enhance with additional fields
+    if (job is Object) {
+      try {
+        final jobJson = (job as dynamic).toJson() as Map<String, dynamic>;
+        
+        // Add formatted salary field for UI
+        final salaryMin = double.tryParse(jobJson['salary_min']?.toString() ?? '0') ?? 0;
+        final salaryMax = double.tryParse(jobJson['salary_max']?.toString() ?? '0') ?? 0;
+        
+        String formattedSalary;
+        if (salaryMin == 0 && salaryMax == 0) {
+          formattedSalary = 'Salary not specified';
+        } else if (salaryMin == 0) {
+          formattedSalary = 'Up to ₹${_formatSalaryValue(salaryMax)}';
+        } else if (salaryMax == 0) {
+          formattedSalary = '₹${_formatSalaryValue(salaryMin)}+';
+        } else if (salaryMin == salaryMax) {
+          formattedSalary = '₹${_formatSalaryValue(salaryMin)}';
+        } else {
+          formattedSalary = '₹${_formatSalaryValue(salaryMin)} - ₹${_formatSalaryValue(salaryMax)}';
+        }
+        
+        // Add salary field
+        jobJson['salary'] = formattedSalary;
+        
+        // Add company field (alias for company_name)
+        jobJson['company'] = jobJson['company_name'] ?? '';
+        
+        // Add job_type_display field
+        final jobType = jobJson['job_type']?.toString() ?? '';
+        jobJson['job_type_display'] = _getJobTypeDisplay(jobType);
+        
+        // Convert is_remote to bool (handle both int and bool)
+        final isRemoteValue = jobJson['is_remote'];
+        if (isRemoteValue is int) {
+          jobJson['is_remote'] = isRemoteValue == 1;
+        } else if (isRemoteValue is bool) {
+          jobJson['is_remote'] = isRemoteValue;
+        } else {
+          jobJson['is_remote'] = false;
+        }
+        
+        // Ensure is_saved and is_applied are present as int
+        jobJson['is_saved'] = (jobJson['is_saved'] as int?) ?? 0;
+        jobJson['is_applied'] = (jobJson['is_applied'] as int?) ?? 0;
+        
+        return jobJson;
+      } catch (e) {
+        debugPrint('🔴 [Home] Error converting job to map: $e');
+        return {};
+      }
+    }
+    return {};
+  }
+
+  // Helper to format salary values
+  String _formatSalaryValue(double amount) {
+    if (amount >= 100000) {
+      return '${(amount / 100000).toStringAsFixed(1)}L';
+    } else if (amount >= 1000) {
+      return '${(amount / 1000).toStringAsFixed(1)}K';
+    } else {
+      return amount.toStringAsFixed(0);
+    }
+  }
+
+  // Helper to get job type display text
+  String _getJobTypeDisplay(String jobType) {
+    switch (jobType.toLowerCase()) {
+      case 'full_time':
+        return 'Full-Time';
+      case 'part_time':
+        return 'Part-Time';
+      case 'contract':
+        return 'Contract';
+      case 'internship':
+        return 'Internship';
+      default:
+        return 'Full-Time';
     }
   }
 
@@ -213,48 +344,17 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     if (state is HomeLoaded) {
       final currentState = state as HomeLoaded;
 
-      // Use JobsBloc to search jobs
-      _jobsBloc.add(jobs_events.SearchJobsEvent(query: event.query));
-
-      // Listen to JobsBloc state changes
-      await for (final jobsState in _jobsBloc.stream) {
-        if (jobsState is jobs_states.JobsLoaded) {
-          final searchResults = jobsState.filteredJobs;
-
-          // Apply search query to jobs
-          var filteredJobs = searchResults.where((job) {
-            final queryLower = event.query.toLowerCase();
-            return queryLower.isEmpty ||
-                job['title'].toString().toLowerCase().contains(queryLower) ||
-                job['company'].toString().toLowerCase().contains(queryLower) ||
-                job['location'].toString().toLowerCase().contains(queryLower);
-          }).toList();
-
-          // Apply active filters on top of search results
-          if (currentState.activeFilters.isNotEmpty) {
-            filteredJobs = _applyMultipleFilters(
-              filteredJobs,
-              currentState.activeFilters,
-            );
-          }
-
-          // Ensure sorting is maintained (featured first, then by recent)
-          filteredJobs = _sortJobsByFeaturedAndRecent(
-            filteredJobs,
-            currentState.featuredJobs,
-          );
-
-          emit(
-            currentState.copyWith(
-              searchQuery: event.query,
-              filteredJobs: filteredJobs,
-            ),
-          );
-          break; // Exit the stream after getting the data
-        } else if (jobsState is jobs_states.JobsError) {
-          emit(HomeError(message: jobsState.message));
-          break;
-        }
+      // Reload data from server with search keyword
+      try {
+        await _loadJobsWithFilters(
+          emit: emit,
+          currentState: currentState.copyWith(searchQuery: event.query),
+          activeFilters: currentState.activeFilters,
+          page: 1, // Reset to page 1 when searching
+        );
+      } catch (e) {
+        debugPrint('🔴 [Home] Error searching jobs: $e');
+        emit(currentState.copyWith(searchQuery: event.query));
       }
     }
   }
@@ -382,125 +482,230 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   }
 
   /// Handle apply filter
-  void _onApplyFilter(ApplyFilterEvent event, Emitter<HomeState> emit) {
+  void _onApplyFilter(ApplyFilterEvent event, Emitter<HomeState> emit) async {
     if (state is! HomeLoaded) return;
 
     final currentState = state as HomeLoaded;
 
-    // Start with recommended jobs or search results
-    var baseJobs = currentState.searchQuery.isNotEmpty
-        ? currentState.recommendedJobs.where((job) {
-            final queryLower = currentState.searchQuery.toLowerCase();
-            return job['title'].toString().toLowerCase().contains(queryLower) ||
-                job['company'].toString().toLowerCase().contains(queryLower) ||
-                job['location'].toString().toLowerCase().contains(queryLower);
-          }).toList()
-        : currentState.recommendedJobs;
-
+    // Update active filters
+    final newFilters = Map<String, String?>.from(currentState.activeFilters);
+    
     // If clicking the same filter again with same value, clear it
     final currentValue = currentState.activeFilters[event.filterType];
     if (currentValue == event.filterValue) {
-      // Clear this specific filter
-      final newFilters = Map<String, String?>.from(currentState.activeFilters);
       newFilters.remove(event.filterType);
-
-      // Reapply remaining filters on base jobs
-      var filteredJobs = _applyMultipleFilters(baseJobs, newFilters);
-
-      // Ensure sorting is maintained (featured first, then by recent)
-      filteredJobs = _sortJobsByFeaturedAndRecent(
-        filteredJobs,
-        currentState.featuredJobs,
-      );
-
-      emit(
-        currentState.copyWith(
-          activeFilters: newFilters,
-          filteredJobs: filteredJobs,
-        ),
-      );
-      return;
+    } else {
+      newFilters[event.filterType] = event.filterValue;
     }
 
-    // Apply the filter
-    final newFilters = Map<String, String?>.from(currentState.activeFilters);
-    newFilters[event.filterType] = event.filterValue;
+    // Emit loading state briefly
+    emit(currentState.copyWith(activeFilters: newFilters));
 
-    // Apply filters on base jobs
-    var filteredJobs = _applyMultipleFilters(baseJobs, newFilters);
-
-    // Ensure sorting is maintained (featured first, then by recent)
-    filteredJobs = _sortJobsByFeaturedAndRecent(
-      filteredJobs,
-      currentState.featuredJobs,
-    );
-
-    emit(
-      currentState.copyWith(
+    // Reload data from server with filters
+    try {
+      await _loadJobsWithFilters(
+        emit: emit,
+        currentState: currentState,
         activeFilters: newFilters,
-        filteredJobs: filteredJobs,
-      ),
-    );
+        page: 1, // Reset to page 1 when applying new filter
+      );
+    } catch (e) {
+      debugPrint('🔴 [Home] Error applying filter: $e');
+      emit(currentState.copyWith(activeFilters: newFilters));
+    }
+  }
+
+  /// Handle load page
+  Future<void> _onLoadPage(LoadPageEvent event, Emitter<HomeState> emit) async {
+    if (state is! HomeLoaded) return;
+
+    final currentState = state as HomeLoaded;
+    final prevPage = currentState.currentPage;
+
+    try {
+      // Check if page is already cached
+      if (currentState.cachedPages.containsKey(event.page)) {
+        debugPrint('✅ [Home] Page ${event.page} loaded from cache');
+        final cachedJobs = currentState.cachedPages[event.page]!;
+        
+        emit(currentState.copyWith(
+          recommendedJobs: cachedJobs,
+          filteredJobs: cachedJobs,
+          previousPage: prevPage,
+          currentPage: event.page,
+          loadingPage: null,
+        ));
+        return;
+      }
+
+      // Not cached - set loading page and fetch
+      debugPrint('🔵 [Home] Fetching page ${event.page} from API');
+      emit(currentState.copyWith(loadingPage: event.page));
+
+      await _loadJobsWithFilters(
+        emit: emit,
+        currentState: currentState,
+        activeFilters: currentState.activeFilters,
+        page: event.page,
+        previousPage: prevPage,
+      );
+    } catch (e) {
+      debugPrint('🔴 [Home] Error loading page: $e');
+      emit(currentState.copyWith(loadingPage: null));
+    }
+  }
+
+  /// Load jobs with filters from server
+  Future<void> _loadJobsWithFilters({
+    required Emitter<HomeState> emit,
+    required HomeLoaded currentState,
+    required Map<String, String?> activeFilters,
+    required int page,
+    int? previousPage,
+  }) async {
+    try {
+      // Convert filter values to API format
+      String? salary;
+      String? location;
+      String? jobType;
+      String? workMode;
+
+      for (final entry in activeFilters.entries) {
+        switch (entry.key) {
+          case 'salary':
+            // Convert salary range to API format
+            switch (entry.value) {
+              case '₹0 - ₹10K':
+                salary = '0-10000';
+                break;
+              case '₹10K - ₹15K':
+                salary = '10000-15000';
+                break;
+              case '₹15K - ₹20K':
+                salary = '15000-20000';
+                break;
+              case '₹20K - ₹30K':
+                salary = '20000-30000';
+                break;
+              case 'Above ₹30K':
+                salary = '30000+';
+                break;
+            }
+            break;
+          case 'location':
+            location = entry.value;
+            break;
+          case 'job_type':
+            jobType = entry.value;
+            break;
+          case 'work_mode':
+            workMode = entry.value?.toLowerCase();
+            break;
+        }
+      }
+
+      // Fetch jobs with filters from API
+      final jobsResponse = await _jobsRepository.getJobs(
+        page: page,
+        limit: 10,
+        keyword: currentState.searchQuery.isNotEmpty ? currentState.searchQuery : null,
+        location: location,
+        jobType: jobType,
+        salary: salary,
+        workMode: workMode,
+      );
+
+      if (jobsResponse.status) {
+        final allJobs = jobsResponse.data.map((job) => _jobToMap(job)).toList();
+        
+        // Extract pagination info
+        int currentPage = page;
+        int totalPages = 1;
+        int totalCount = allJobs.length;
+        
+        final paginationData = jobsResponse.pagination;
+        if (paginationData != null) {
+          currentPage = paginationData['current_page'] as int? ?? page;
+          totalPages = paginationData['total_pages'] as int? ?? 1;
+          totalCount = paginationData['total_count'] as int? ?? allJobs.length;
+        } else {
+          totalCount = jobsResponse.totalCount ?? allJobs.length;
+        }
+
+        // Sort jobs
+        final sortedJobs = _sortJobsByFeaturedAndRecent(
+          allJobs,
+          currentState.featuredJobs,
+        );
+        
+        // Update cache with new page
+        final updatedCache = Map<int, List<Map<String, dynamic>>>.from(currentState.cachedPages);
+        updatedCache[page] = sortedJobs;
+
+        emit(
+          currentState.copyWith(
+            recommendedJobs: sortedJobs,
+            filteredJobs: sortedJobs,
+            allJobs: sortedJobs,
+            activeFilters: activeFilters,
+            currentPage: currentPage,
+            totalPages: totalPages,
+            totalCount: totalCount,
+            previousPage: previousPage ?? currentState.previousPage,
+            cachedPages: updatedCache,
+            loadingPage: null,
+          ),
+        );
+      } else {
+        emit(currentState.copyWith(loadingPage: null));
+      }
+    } catch (e) {
+      debugPrint('🔴 [Home] Error loading jobs with filters: $e');
+      emit(currentState.copyWith(loadingPage: null));
+      rethrow;
+    }
   }
 
   /// Handle clear specific filter
-  void _onClearFilter(ClearFilterEvent event, Emitter<HomeState> emit) {
+  void _onClearFilter(ClearFilterEvent event, Emitter<HomeState> emit) async {
     if (state is! HomeLoaded) return;
 
     final currentState = state as HomeLoaded;
     final newFilters = Map<String, String?>.from(currentState.activeFilters);
     newFilters.remove(event.filterType);
 
-    // Start with recommended jobs or search results
-    var baseJobs = currentState.searchQuery.isNotEmpty
-        ? currentState.recommendedJobs.where((job) {
-            final queryLower = currentState.searchQuery.toLowerCase();
-            return job['title'].toString().toLowerCase().contains(queryLower) ||
-                job['company'].toString().toLowerCase().contains(queryLower) ||
-                job['location'].toString().toLowerCase().contains(queryLower);
-          }).toList()
-        : currentState.recommendedJobs;
-
-    // Apply remaining filters on base jobs
-    var filteredJobs = _applyMultipleFilters(baseJobs, newFilters);
-
-    // Ensure sorting is maintained (featured first, then by recent)
-    filteredJobs = _sortJobsByFeaturedAndRecent(
-      filteredJobs,
-      currentState.featuredJobs,
-    );
-
-    emit(
-      currentState.copyWith(
+    // Reload data from server with updated filters
+    try {
+      await _loadJobsWithFilters(
+        emit: emit,
+        currentState: currentState,
         activeFilters: newFilters,
-        filteredJobs: filteredJobs,
-      ),
-    );
+        page: 1, // Reset to page 1 when clearing filter
+      );
+    } catch (e) {
+      debugPrint('🔴 [Home] Error clearing filter: $e');
+      emit(currentState.copyWith(activeFilters: newFilters));
+    }
   }
 
   /// Handle clear all filters
-  void _onClearAllFilters(ClearAllFiltersEvent event, Emitter<HomeState> emit) {
+  void _onClearAllFilters(ClearAllFiltersEvent event, Emitter<HomeState> emit) async {
     if (state is! HomeLoaded) return;
 
     final currentState = state as HomeLoaded;
 
-    // If search query exists, show search results; otherwise show all jobs
-    var filteredJobs = currentState.searchQuery.isNotEmpty
-        ? currentState.recommendedJobs.where((job) {
-            final queryLower = currentState.searchQuery.toLowerCase();
-            return job['title'].toString().toLowerCase().contains(queryLower) ||
-                job['company'].toString().toLowerCase().contains(queryLower) ||
-                job['location'].toString().toLowerCase().contains(queryLower);
-          }).toList()
-        : currentState.recommendedJobs;
-
-    // Ensure sorting is maintained (featured first, then by recent)
-    filteredJobs = _sortJobsByFeaturedAndRecent(
-      filteredJobs,
-      currentState.featuredJobs,
-    );
-
-    emit(currentState.copyWith(activeFilters: {}, filteredJobs: filteredJobs));
+    // Reload data from server without filters
+    try {
+      await _loadJobsWithFilters(
+        emit: emit,
+        currentState: currentState,
+        activeFilters: {},
+        page: 1, // Reset to page 1 when clearing all filters
+      );
+    } catch (e) {
+      debugPrint('🔴 [Home] Error clearing all filters: $e');
+      emit(currentState.copyWith(activeFilters: {}));
+    }
   }
 
   /// Apply multiple filters to jobs list in combination
