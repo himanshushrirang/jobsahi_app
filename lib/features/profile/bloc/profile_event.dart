@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
+import 'dart:typed_data';
 
 /// Profile events
 abstract class ProfileEvent extends Equatable {
@@ -330,6 +331,58 @@ class UpdateProfileBuilderNameEvent extends ProfileEvent {
   List<Object?> get props => [name];
 }
 
+class UpdateProfileBuilderMobileEvent extends ProfileEvent {
+  final String mobile;
+  const UpdateProfileBuilderMobileEvent({required this.mobile});
+
+  @override
+  List<Object?> get props => [mobile];
+}
+
+class UpdateProfileBuilderGenderEvent extends ProfileEvent {
+  final String gender;
+  const UpdateProfileBuilderGenderEvent({required this.gender});
+
+  @override
+  List<Object?> get props => [gender];
+}
+
+class UpdateProfileBuilderDobEvent extends ProfileEvent {
+  final DateTime dateOfBirth;
+  const UpdateProfileBuilderDobEvent({required this.dateOfBirth});
+
+  @override
+  List<Object?> get props => [dateOfBirth];
+}
+
+class ToggleProfileBuilderLanguageEvent extends ProfileEvent {
+  final String language;
+  final bool isSelected;
+  const ToggleProfileBuilderLanguageEvent({
+    required this.language,
+    required this.isSelected,
+  });
+
+  @override
+  List<Object?> get props => [language, isSelected];
+}
+
+class AddProfileBuilderSkillEvent extends ProfileEvent {
+  final String skill;
+  const AddProfileBuilderSkillEvent({required this.skill});
+
+  @override
+  List<Object?> get props => [skill];
+}
+
+class RemoveProfileBuilderSkillEvent extends ProfileEvent {
+  final String skill;
+  const RemoveProfileBuilderSkillEvent({required this.skill});
+
+  @override
+  List<Object?> get props => [skill];
+}
+
 class UpdateProfileBuilderEducationEvent extends ProfileEvent {
   final String education;
   const UpdateProfileBuilderEducationEvent({required this.education});
@@ -340,7 +393,9 @@ class UpdateProfileBuilderEducationEvent extends ProfileEvent {
 
 class UpdateProfileBuilderExperienceLevelEvent extends ProfileEvent {
   final String experienceLevel; // Fresher / Experienced
-  const UpdateProfileBuilderExperienceLevelEvent({required this.experienceLevel});
+  const UpdateProfileBuilderExperienceLevelEvent({
+    required this.experienceLevel,
+  });
 
   @override
   List<Object?> get props => [experienceLevel];
@@ -349,7 +404,10 @@ class UpdateProfileBuilderExperienceLevelEvent extends ProfileEvent {
 class ToggleProfileBuilderRoleEvent extends ProfileEvent {
   final String role;
   final bool isSelected;
-  const ToggleProfileBuilderRoleEvent({required this.role, required this.isSelected});
+  const ToggleProfileBuilderRoleEvent({
+    required this.role,
+    required this.isSelected,
+  });
 
   @override
   List<Object?> get props => [role, isSelected];
@@ -373,10 +431,52 @@ class UpdateProfileBuilderPreferredCityEvent extends ProfileEvent {
 
 class UpdateProfileBuilderPreferredLocalityEvent extends ProfileEvent {
   final String preferredLocality;
-  const UpdateProfileBuilderPreferredLocalityEvent({required this.preferredLocality});
+  const UpdateProfileBuilderPreferredLocalityEvent({
+    required this.preferredLocality,
+  });
 
   @override
   List<Object?> get props => [preferredLocality];
+}
+
+class UpdateProfileBuilderWorkExperienceEvent extends ProfileEvent {
+  final String companyName;
+  final String jobTitle;
+  final String yearsOfExperience;
+  const UpdateProfileBuilderWorkExperienceEvent({
+    required this.companyName,
+    required this.jobTitle,
+    required this.yearsOfExperience,
+  });
+
+  @override
+  List<Object?> get props => [companyName, jobTitle, yearsOfExperience];
+}
+
+// class UpdateProfileBuilderResumeEvent extends ProfileEvent {
+//   final String fileName;
+//   final String filePath;
+
+//   const UpdateProfileBuilderResumeEvent({
+//     required this.fileName,
+//     required this.filePath,
+//   });
+
+//   @override
+//   List<Object?> get props => [fileName, filePath];
+// }
+
+class UpdateProfileBuilderResumeEvent extends ProfileEvent {
+  final String fileName;
+  final Uint8List? fileBytes; // ✅ NEW
+
+  const UpdateProfileBuilderResumeEvent({
+    required this.fileName,
+    required this.fileBytes,
+  });
+
+  @override
+  List<Object?> get props => [fileName, fileBytes];
 }
 
 /// Personalize jobfeed events

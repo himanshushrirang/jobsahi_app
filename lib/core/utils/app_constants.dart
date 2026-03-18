@@ -237,6 +237,11 @@ class AppConstants {
   static const String updateLocationEndpoint =
       '/student/set_current_location.php';
 
+  // City/Locality lookup (Profile builder step 3)
+  // Backend should return list of cities/localities for dropdowns.
+  static const String citiesEndpoint = '/student/get_cities.php';
+  static const String localitiesEndpoint = '/student/get_localities.php';
+
   // Student Profile
   static const String studentProfileEndpoint = '/student/profile.php';
   static const String updateStudentProfileEndpoint =

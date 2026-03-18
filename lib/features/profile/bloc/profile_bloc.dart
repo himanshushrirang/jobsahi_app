@@ -48,13 +48,27 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<UploadProfileImageEvent>(_onUploadProfileImage);
     on<RemoveProfileImageEvent>(_onRemoveProfileImage);
     on<UpdateProfileBuilderNameEvent>(_onUpdateProfileBuilderName);
+    on<UpdateProfileBuilderMobileEvent>(_onUpdateProfileBuilderMobile);
+    on<UpdateProfileBuilderGenderEvent>(_onUpdateProfileBuilderGender);
+    on<UpdateProfileBuilderDobEvent>(_onUpdateProfileBuilderDob);
+    on<ToggleProfileBuilderLanguageEvent>(_onToggleProfileBuilderLanguage);
+    on<AddProfileBuilderSkillEvent>(_onAddProfileBuilderSkill);
+    on<RemoveProfileBuilderSkillEvent>(_onRemoveProfileBuilderSkill);
     on<UpdateProfileBuilderEducationEvent>(_onUpdateProfileBuilderEducation);
     on<UpdateProfileBuilderExperienceLevelEvent>(
       _onUpdateProfileBuilderExperienceLevel,
     );
+    on<UpdateProfileBuilderWorkExperienceEvent>(
+      _onUpdateProfileBuilderWorkExperience,
+    );
+    on<UpdateProfileBuilderResumeEvent>(_onUpdateProfileBuilderResume);
     on<ToggleProfileBuilderRoleEvent>(_onToggleProfileBuilderRole);
-    on<UpdateProfileBuilderCompanyTypeEvent>(_onUpdateProfileBuilderCompanyType);
-    on<UpdateProfileBuilderPreferredCityEvent>(_onUpdateProfileBuilderPreferredCity);
+    on<UpdateProfileBuilderCompanyTypeEvent>(
+      _onUpdateProfileBuilderCompanyType,
+    );
+    on<UpdateProfileBuilderPreferredCityEvent>(
+      _onUpdateProfileBuilderPreferredCity,
+    );
     on<UpdateProfileBuilderPreferredLocalityEvent>(
       _onUpdateProfileBuilderPreferredLocality,
     );
@@ -1703,17 +1717,90 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderNameEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(name: event.name));
+  }
+
+  void _onUpdateProfileBuilderMobile(
+    UpdateProfileBuilderMobileEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(mobile: event.mobile));
+  }
+
+  void _onUpdateProfileBuilderGender(
+    UpdateProfileBuilderGenderEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(gender: event.gender));
+  }
+
+  void _onUpdateProfileBuilderDob(
+    UpdateProfileBuilderDobEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(dateOfBirth: event.dateOfBirth));
+  }
+
+  void _onToggleProfileBuilderLanguage(
+    ToggleProfileBuilderLanguageEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final updated = List<String>.from(current.languages);
+    if (event.isSelected) {
+      if (!updated.contains(event.language)) updated.add(event.language);
+    } else {
+      updated.remove(event.language);
+    }
+    emit(current.copyWith(languages: updated));
+  }
+
+  void _onAddProfileBuilderSkill(
+    AddProfileBuilderSkillEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final skill = event.skill.trim();
+    if (skill.isEmpty) return;
+    final updated = List<String>.from(current.skills);
+    if (!updated.contains(skill)) updated.add(skill);
+    emit(current.copyWith(skills: updated));
+  }
+
+  void _onRemoveProfileBuilderSkill(
+    RemoveProfileBuilderSkillEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final updated = List<String>.from(current.skills)..remove(event.skill);
+    emit(current.copyWith(skills: updated));
   }
 
   void _onUpdateProfileBuilderEducation(
     UpdateProfileBuilderEducationEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(education: event.education));
   }
 
@@ -1721,8 +1808,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderExperienceLevelEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
 
     // Changing experience resets step-2 specific fields to avoid mismatched data.
     emit(
@@ -1730,6 +1818,40 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         experienceLevel: event.experienceLevel,
         selectedRoles: const [],
         companyType: null,
+        companyName: null,
+        jobTitle: null,
+        yearsOfExperience: null,
+      ),
+    );
+  }
+
+  void _onUpdateProfileBuilderWorkExperience(
+    UpdateProfileBuilderWorkExperienceEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(
+      current.copyWith(
+        companyName: event.companyName,
+        jobTitle: event.jobTitle,
+        yearsOfExperience: event.yearsOfExperience,
+      ),
+    );
+  }
+
+  void _onUpdateProfileBuilderResume(
+    UpdateProfileBuilderResumeEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(
+      current.copyWith(
+        resumeFileName: event.fileName,
+        // resumeFilePath: event.filePath,
       ),
     );
   }
@@ -1738,8 +1860,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     ToggleProfileBuilderRoleEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     final updated = List<String>.from(current.selectedRoles);
     if (event.isSelected) {
       if (!updated.contains(event.role)) updated.add(event.role);
@@ -1753,8 +1876,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderCompanyTypeEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(companyType: event.companyType));
   }
 
@@ -1762,18 +1886,25 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderPreferredCityEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     // City change resets locality.
-    emit(current.copyWith(preferredCity: event.preferredCity, preferredLocality: null));
+    emit(
+      current.copyWith(
+        preferredCity: event.preferredCity,
+        preferredLocality: null,
+      ),
+    );
   }
 
   void _onUpdateProfileBuilderPreferredLocality(
     UpdateProfileBuilderPreferredLocalityEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(preferredLocality: event.preferredLocality));
   }
 
