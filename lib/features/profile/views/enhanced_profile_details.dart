@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -15,8 +16,11 @@ import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
 import '../services/profile_completion_service.dart';
+import '../services/cv_generator_service.dart';
 import '../widgets/profile_completion_widget.dart';
 import '../widgets/download_cv_bottom_sheet.dart';
+import '../../../shared/services/file_upload_service.dart';
+import 'package:file_picker/file_picker.dart';
 
 /// Enhanced Profile Details Screen with Modern UI/UX
 class EnhancedProfileDetailsScreen extends StatelessWidget {
@@ -52,6 +56,67 @@ class _EnhancedProfileDetailsViewState
     extends State<_EnhancedProfileDetailsView> {
   ProfileDetailsLoaded? _cachedState;
   bool _phoneDialogShowing = false;
+  bool _isSyncingResumeView = false;
+
+  Future<void> _syncResumeWithProfile(BuildContext context, ProfileDetailsLoaded state) async {
+    setState(() => _isSyncingResumeView = true);
+    try {
+      final resumeGenerator = ResumeGeneratorService();
+      final fileUploadService = FileUploadService();
+
+      // Extract social links from userProfile
+      List<Map<String, dynamic>> socialLinks = [];
+      if (state.userProfile['socialLinks'] is List) {
+        socialLinks = List<Map<String, dynamic>>.from(
+          (state.userProfile['socialLinks'] as List).whereType<Map<String, dynamic>>(),
+        );
+      }
+
+      // Generate the full resume PDF (all info)
+      final generatedFile = await resumeGenerator.generatePDF(
+        userProfile: state.userProfile,
+        skills: state.skills,
+        education: state.education,
+        experience: state.experience,
+        socialLinks: socialLinks,
+        profileImagePath: state.profileImagePath,
+        config: null, // null means generate with all info
+      );
+
+      if (generatedFile == null) {
+        throw Exception('Failed to generate Resume PDF');
+      }
+
+      final fileName = generatedFile.path.split('/').last;
+      
+      final platformFile = PlatformFile(
+        name: fileName,
+        path: generatedFile.path,
+        size: await generatedFile.length(),
+        bytes: await generatedFile.readAsBytes(),
+      );
+
+      final result = await fileUploadService.uploadResume(platformFile);
+      
+      if (result['success'] == true) {
+        if (mounted) {
+          // Refresh profile data - using RefreshProfileDataEvent to clear cache
+          context.read<ProfileBloc>().add(RefreshProfileDataEvent());
+          // Wait a bit to ensure backend is updated
+          await Future.delayed(const Duration(seconds: 1));
+          TopSnackBar.showSuccess(context, message: 'Resume synced successfully to your profile!');
+        }
+      } else {
+        throw Exception(result['message'] ?? 'Sync failed');
+      }
+    } catch (e) {
+      if (mounted) {
+        TopSnackBar.showError(context, message: 'Sync failed: $e');
+      }
+    } finally {
+      if (mounted) setState(() => _isSyncingResumeView = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -257,10 +322,34 @@ class _EnhancedProfileDetailsViewState
                         children: [
                           // Profile Sections
                           _buildProfileSections(context, state),
+                          const SizedBox(height: 80), // Space for absolute button
                         ],
                       ),
                     ),
                   ],
+                ),
+              ),
+            ),
+            
+            // Absolute Positioned Resume Builder Button
+            Positioned(
+              bottom: MediaQuery.of(context).padding.bottom + 16,
+              left: 0,
+              right: 0,
+              child: Center(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: AppConstants.secondaryColor,
+                    borderRadius: BorderRadius.circular(30),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppConstants.secondaryColor.withValues(alpha: 0.4),
+                        blurRadius: 12,
+                        offset: const Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: _buildDownloadResumeButton(context, state),
                 ),
               ),
             ),
@@ -308,9 +397,9 @@ class _EnhancedProfileDetailsViewState
         child: Padding(
           padding: const EdgeInsets.fromLTRB(
             AppConstants.defaultPadding,
-            AppConstants.smallPadding,
+            5.0,
             AppConstants.defaultPadding,
-            AppConstants.defaultPadding,
+            0,
           ),
           child: Column(
             children: [
@@ -321,6 +410,8 @@ class _EnhancedProfileDetailsViewState
                   // Back Button
                   if (!widget.isFromBottomNavigation)
                     IconButton(
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(),
                       icon: const Icon(Icons.arrow_back, color: Colors.white),
                       onPressed: () => Navigator.of(context).pop(),
                     )
@@ -329,11 +420,10 @@ class _EnhancedProfileDetailsViewState
                   // Action Buttons
                   Row(
                     children: [
-                      // Download CV Button
-                      _buildDownloadCVButton(context, state),
-                      const SizedBox(width: 4),
                       // Edit Profile Button
                       IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
                         icon: const Icon(Icons.edit, color: Colors.white),
                         onPressed: () => _showProfileInfoEditSheet(
                           context: context,
@@ -344,8 +434,6 @@ class _EnhancedProfileDetailsViewState
                   ),
                 ],
               ),
-
-              const SizedBox(height: AppConstants.smallPadding),
 
               // Profile Image (Centered)
               Stack(
@@ -521,6 +609,7 @@ class _EnhancedProfileDetailsViewState
                       ),
                     ],
                   ),
+                  const SizedBox(height: 16),
                 ],
               ),
 
@@ -560,7 +649,6 @@ class _EnhancedProfileDetailsViewState
                 ),
               ],
 
-              const SizedBox(height: AppConstants.defaultPadding),
             ],
           ),
         ),
@@ -568,8 +656,8 @@ class _EnhancedProfileDetailsViewState
     );
   }
 
-  /// Download CV Button - Enabled only when profile completion >= 80%
-  Widget _buildDownloadCVButton(BuildContext context, ProfileDetailsLoaded state) {
+  /// Download Resume Button - Enabled only when profile completion >= 80%
+  Widget _buildDownloadResumeButton(BuildContext context, ProfileDetailsLoaded state) {
     final completionPercentage =
         ProfileCompletionService.calculateCompletionPercentage(
       userProfile: state.userProfile,
@@ -585,39 +673,35 @@ class _EnhancedProfileDetailsViewState
 
     return Tooltip(
       message: isEnabled
-          ? 'Download your CV'
-          : 'Complete 80% of your profile to download CV (${completionPercentage.round()}% complete)',
+          ? 'Download your Resume'
+          : 'Complete 80% of your profile to use Resume Builder (${completionPercentage.round()}% complete)',
       child: Material(
         color: Colors.transparent,
         child: InkWell(
           onTap: isEnabled
-              ? () => _showDownloadCVSheet(context, state)
+              ? () => _showDownloadResumeSheet(context, state)
               : () {
                   TopSnackBar.showInfo(
                     context,
                     message:
-                        'Complete at least 80% of your profile to download CV. Currently ${completionPercentage.round()}% complete.',
+                        'Complete at least 80% of your profile to use Resume Builder. Currently ${completionPercentage.round()}% complete.',
                   );
                 },
           borderRadius: BorderRadius.circular(8),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: isEnabled
-                  ? Colors.white.withValues(alpha: 0.2)
-                  : Colors.white.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(8),
+              color: Colors.transparent,
+              borderRadius: BorderRadius.circular(30),
               border: Border.all(
-                color: isEnabled
-                    ? Colors.white.withValues(alpha: 0.5)
-                    : Colors.white.withValues(alpha: 0.2),
+                color: Colors.white.withValues(alpha: 0.3),
               ),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
-                  Icons.download_rounded,
+                  Icons.auto_awesome_rounded,
                   color: isEnabled
                       ? Colors.white
                       : Colors.white.withValues(alpha: 0.5),
@@ -625,7 +709,7 @@ class _EnhancedProfileDetailsViewState
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'CV',
+                  'Resume Builder',
                   style: TextStyle(
                     color: isEnabled
                         ? Colors.white
@@ -650,8 +734,8 @@ class _EnhancedProfileDetailsViewState
     );
   }
 
-  /// Show Download CV Bottom Sheet
-  void _showDownloadCVSheet(BuildContext context, ProfileDetailsLoaded state) {
+  /// Show Download Resume Bottom Sheet
+  void _showDownloadResumeSheet(BuildContext context, ProfileDetailsLoaded state) {
     List<Map<String, dynamic>> socialLinks = [];
     if (state.userProfile['socialLinks'] is List) {
       socialLinks = List<Map<String, dynamic>>.from(
@@ -659,7 +743,7 @@ class _EnhancedProfileDetailsViewState
       );
     }
     
-    showDownloadCVBottomSheet(
+    showDownloadResumeBottomSheet(
       context: context,
       userProfile: state.userProfile,
       skills: state.skills,
@@ -1939,6 +2023,7 @@ class _EnhancedProfileDetailsViewState
             return _buildResumeEditSheet(
               parentContext: context,
               bloc: bloc,
+              state: state,
               resumeFileName: state.resumeFileName,
               lastUpdated: state.lastResumeUpdatedDate,
               downloadUrl: state.resumeDownloadUrl,
@@ -3788,86 +3873,171 @@ class _EnhancedProfileDetailsViewState
   Widget _buildResumeEditSheet({
     required BuildContext parentContext,
     required ProfileBloc bloc,
+    required ProfileDetailsLoaded state,
     String? resumeFileName,
     String? lastUpdated,
     String? downloadUrl,
   }) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.defaultPadding),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Title
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  'Resume',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: AppConstants.textPrimaryColor,
-                  ),
-                ),
-                IconButton(
-                  icon: Icon(Icons.close),
-                  onPressed: () => Navigator.of(parentContext).pop(),
-                ),
-              ],
+    final completionPercentage = ProfileCompletionService.calculateCompletionPercentage(
+      userProfile: state.userProfile,
+      skills: state.skills,
+      education: state.education,
+      experience: state.experience,
+      certificates: state.certificates,
+    );
+    final isEnabled = completionPercentage >= 80;
+    bool isSyncingInModal = false;
+    return StatefulBuilder(
+      builder: (context, setModalState) {
+        return Container(
+          decoration: const BoxDecoration(
+            color: AppConstants.backgroundColor,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(20),
+              topRight: Radius.circular(20),
             ),
-            const SizedBox(height: AppConstants.defaultPadding),
-
-            // Upload Section
-            ElevatedButton.icon(
-              onPressed: () async {
-                final file = await FilePickerHelper.pickResume();
-                if (file != null) {
-                  // Check file size (max 10MB)
-                  if (file.size > 10 * 1024 * 1024) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(parentContext).showSnackBar(
-                        SnackBar(
-                          content: Text('File size should be less than 10MB'),
-                          backgroundColor: Colors.red,
+          ),
+          child: SafeArea(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(AppConstants.defaultPadding),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Title
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        'Resume Management',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.bold,
+                          color: AppConstants.textPrimaryColor,
                         ),
-                      );
-                    }
-                    return;
-                  }
+                      ),
+                      IconButton(
+                        padding: EdgeInsets.zero,
+                        constraints: const BoxConstraints(),
+                        icon: const Icon(Icons.close),
+                        onPressed: () => Navigator.of(parentContext).pop(),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 24),
 
-                  bloc.add(UploadResumeEvent(file));
-                  Navigator.of(parentContext).pop();
-                } else {
-                  if (mounted) {
-                    ScaffoldMessenger.of(
-                      parentContext,
-                    ).showSnackBar(SnackBar(content: Text('No file selected')));
-                  }
-                }
-              },
-              icon: Icon(Icons.upload_file),
-              label: Text(
-                resumeFileName?.isEmpty ?? true
-                    ? 'Upload Resume'
-                    : 'Update Resume',
-              ),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppConstants.primaryColor,
-                foregroundColor: Colors.white,
-                padding: EdgeInsets.symmetric(
-                  horizontal: AppConstants.defaultPadding,
-                  vertical: AppConstants.defaultPadding,
-                ),
-                minimumSize: Size(double.infinity, 50),
+                  // Upload Section
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      final file = await FilePickerHelper.pickResume();
+                      if (file != null) {
+                        if (file.size > 10 * 1024 * 1024) {
+                          if (mounted) {
+                            ScaffoldMessenger.of(parentContext).showSnackBar(
+                              const SnackBar(
+                                content: Text('File size should be less than 10MB'),
+                                backgroundColor: Colors.red,
+                              ),
+                            );
+                          }
+                          return;
+                        }
+                        bloc.add(UploadResumeEvent(file));
+                        Navigator.of(parentContext).pop();
+                      }
+                    },
+                    icon: const Icon(Icons.upload_file),
+                    label: Text(
+                      resumeFileName?.isEmpty ?? true
+                          ? 'Upload Resume'
+                          : 'Update Resume',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppConstants.primaryColor,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 56),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+
+                  // Sync Section
+                  ElevatedButton.icon(
+                    onPressed: isSyncingInModal || !isEnabled
+                        ? null
+                        : () async {
+                            setModalState(() => isSyncingInModal = true);
+                            try {
+                              await _syncResumeWithProfile(parentContext, state);
+                              if (context.mounted) Navigator.of(context).pop();
+                            } finally {
+                              if (context.mounted) {
+                                setModalState(() => isSyncingInModal = false);
+                              }
+                            }
+                          },
+                    icon: isSyncingInModal
+                        ? const SizedBox(
+                            width: 20,
+                            height: 20,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.sync_rounded),
+                    label: Text(
+                      isSyncingInModal
+                          ? 'Syncing...'
+                          : 'Sync Resume with Profile Info',
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: isEnabled
+                          ? AppConstants.secondaryColor
+                          : Colors.grey.shade400,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 56),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    ),
+                  ),
+
+                  if (!isEnabled)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.red.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(Icons.lock_outline, size: 16, color: Colors.red.shade700),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                'Complete 80% profile to sync (Current: ${completionPercentage.round()}% )',
+                                style: TextStyle(
+                                  color: Colors.red.shade700,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  const SizedBox(height: 20),
+                ],
               ),
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
+
 
   Widget _buildCertificatesEditSheet({
     required BuildContext parentContext,
@@ -5631,6 +5801,14 @@ class _EnhancedProfileDetailsViewState
       );
     }
 
+    final completionPercentage = ProfileCompletionService.calculateCompletionPercentage(
+      userProfile: state.userProfile,
+      skills: state.skills,
+      education: state.education,
+      experience: state.experience,
+      certificates: state.certificates,
+    );
+
     return _buildDocumentCard(
       icon: Icons.description,
       title: 'Resume',
@@ -6132,6 +6310,8 @@ class _EnhancedProfileDetailsViewState
     required String lastUpdated,
     required VoidCallback onDownload,
     VoidCallback? onDelete,
+    VoidCallback? onSync,
+    bool isSyncing = false,
     String? fileUrl,
   }) {
     // Check if file is an image
@@ -6340,6 +6520,27 @@ class _EnhancedProfileDetailsViewState
                 // Action Buttons
                 Row(
                   children: [
+                    // Sync Button (Visible only if onSync is provided)
+                    if (onSync != null)
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: OutlinedButton.icon(
+                            onPressed: isSyncing ? null : onSync,
+                            icon: isSyncing 
+                              ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(strokeWidth: 2, color: AppConstants.secondaryColor))
+                              : const Icon(Icons.sync_rounded),
+                            label: Text(isSyncing ? 'Syncing...' : 'Sync'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: AppConstants.secondaryColor,
+                              side: const BorderSide(color: AppConstants.secondaryColor, width: 1.5),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                            ),
+                          ),
+                        ),
+                      ),
+                    
                     // Preview Button
                     if (canPreview && fileUrl != null)
                       Expanded(
