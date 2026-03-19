@@ -81,7 +81,7 @@ class AppConstants {
   static const String yourLocationTitle = 'Your Location';
   static const String enterLocationTitle = 'What is your Location?';
   static const String searchAreaHint = 'क्षेत्र खोजें';
-  static const String useCurrentLocation = 'Use current location';
+  static const String useCurrentLocation = 'वर्तमान लोकेशन का उपयोग करें';
   static const String selectButton = 'Select';
   static const String searchResultLabel = 'Search Result';
   static const String nextButton = 'NEXT';
@@ -222,8 +222,7 @@ class AppConstants {
   // static const String baseUrl = 'http://localhost/jobsahi-API/api/';
 
   /// Production server base URL
-  static const String baseUrl =
-      'https://jobsahi.com/api';
+  static const String baseUrl = 'https://jobsahi.com/api';
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';
@@ -246,8 +245,7 @@ class AppConstants {
   static const String studentProfileEndpoint = '/student/profile.php';
   static const String updateStudentProfileEndpoint =
       '/student/profile_updated.php';
-  static const String updatePhoneNumberEndpoint =
-      '/student/update_phone.php';
+  static const String updatePhoneNumberEndpoint = '/student/update_phone.php';
 
   // Student Documents (Resume & Certificates) - Cloudflare R2
   static const String resumeUploadEndpoint = '/student/resume-upload.php';

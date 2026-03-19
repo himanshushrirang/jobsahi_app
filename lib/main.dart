@@ -18,6 +18,7 @@ import 'features/campus_drive/bloc/campus_drive_bloc.dart';
 import 'shared/services/api_service.dart';
 import 'shared/services/inactivity_service.dart';
 import 'shared/services/fcm_service.dart';
+import '../../../core/utils/app_constants.dart';
 
 /// The main function - this is where the Flutter app starts
 /// It calls runApp() which inflates the given widget and attaches it to the screen
@@ -27,16 +28,16 @@ void main() async {
   // Initialize Firebase (MUST complete before FCM)
   // Note: Web platform requires FirebaseOptions, Android/iOS use google-services.json
   FirebaseApp? firebaseApp;
-  
+
   // Only initialize Firebase for mobile platforms (Android/iOS)
   // Web requires firebase_options.dart which we don't have yet
   if (!kIsWeb) {
-  try {
+    try {
       firebaseApp = await Firebase.initializeApp();
-    debugPrint('✅ Firebase initialized successfully');
+      debugPrint('✅ Firebase initialized successfully');
       debugPrint('✅ Firebase App Name: ${firebaseApp.name}');
-  } catch (e) {
-    debugPrint('🔴 Error initializing Firebase: $e');
+    } catch (e) {
+      debugPrint('🔴 Error initializing Firebase: $e');
       debugPrint('🔴 Firebase initialization failed, FCM will not work');
       // Continue app startup even if Firebase fails
     }
@@ -47,7 +48,7 @@ void main() async {
 
   // Set up background message handler (only if Firebase initialized and not web)
   if (firebaseApp != null && !kIsWeb) {
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
   // Initialize dependency injection
@@ -59,12 +60,12 @@ void main() async {
 
   // Initialize FCM service (only if Firebase initialized successfully and not web)
   if (firebaseApp != null && !kIsWeb) {
-  try {
-    final fcmService = sl<FcmService>();
-    await fcmService.initialize();
-    debugPrint('✅ FCM Service initialized successfully');
-  } catch (e) {
-    debugPrint('🔴 Error initializing FCM Service: $e');
+    try {
+      final fcmService = sl<FcmService>();
+      await fcmService.initialize();
+      debugPrint('✅ FCM Service initialized successfully');
+    } catch (e) {
+      debugPrint('🔴 Error initializing FCM Service: $e');
       debugPrint('🔴 FCM Service will not be available');
     }
   } else {
@@ -158,7 +159,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // Skill Test BLoC
         BlocProvider<SkillTestBloc>(create: (context) => sl<SkillTestBloc>()),
         // Campus Drive BLoC
-        BlocProvider<CampusDriveBloc>(create: (context) => sl<CampusDriveBloc>()),
+        BlocProvider<CampusDriveBloc>(
+          create: (context) => sl<CampusDriveBloc>(),
+        ),
       ],
       child: MaterialApp.router(
         // Remove the debug banner in the top-right corner (for production apps)
@@ -167,6 +170,31 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // The title of the app (shown in task switcher on mobile)
         title: 'Jobsahi',
 
+        theme: ThemeData(
+          colorScheme: ColorScheme.fromSeed(
+            seedColor: AppConstants.secondaryColor,
+          ),
+
+          inputDecorationTheme: InputDecorationTheme(
+            focusedBorder: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: AppConstants.secondaryColor,
+                width: 2,
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderSide: BorderSide(
+                color: AppConstants.borderColor.withValues(alpha: 0.4),
+              ),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            floatingLabelStyle: TextStyle(
+              color: AppConstants.secondaryColor,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
         // Use GoRouter for modern navigation with deep linking support
         // This provides better URL handling, deep linking, and navigation state management
         routerConfig: AppRouter.router,
