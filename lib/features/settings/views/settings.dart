@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/localization_extension.dart';
+import '../bloc/settings_bloc.dart';
+import '../bloc/settings_event.dart';
+import '../bloc/settings_state.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 
@@ -56,11 +62,10 @@ class SettingsPage extends StatelessWidget {
                       },
                     ),
 
-                    // Title
                     Expanded(
                       child: Text(
-                        'Settings',
-                        style: TextStyle(
+                        context.l10n.settings,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: AppConstants.textPrimaryColor,
@@ -81,8 +86,14 @@ class SettingsPage extends StatelessWidget {
                   children: [
                     _buildSettingItem(
                       context,
+                      icon: Icons.language,
+                      title: context.l10n.language,
+                      onTap: () => _showLanguageSelector(context),
+                    ),
+                    _buildSettingItem(
+                      context,
                       icon: Icons.lock_outline,
-                      title: 'Password Change / पासवर्ड बदलें',
+                      title: context.l10n.passwordChange,
                       onTap: () {
                         context.push(AppRoutes.changePassword);
                       },
@@ -90,7 +101,7 @@ class SettingsPage extends StatelessWidget {
                     _buildSettingItem(
                       context,
                       icon: Icons.notifications_outlined,
-                      title: 'Notification Settings / नोटिफिकेशन सेटिंग्स',
+                      title: context.l10n.notificationSettings,
                       onTap: () {
                         context.push(AppRoutes.notificationSettings);
                       },
@@ -98,7 +109,7 @@ class SettingsPage extends StatelessWidget {
                     _buildSettingItem(
                       context,
                       icon: Icons.privacy_tip_outlined,
-                      title: 'Privacy Policy / गोपनीयता नीति',
+                      title: context.l10n.privacyPolicy,
                       onTap: () {
                         context.push(AppRoutes.privacyPolicy);
                       },
@@ -106,7 +117,7 @@ class SettingsPage extends StatelessWidget {
                     _buildSettingItem(
                       context,
                       icon: Icons.article_outlined,
-                      title: 'Terms & Conditions / नियम और शर्तें',
+                      title: context.l10n.termsAndConditions,
                       onTap: () {
                         context.push(AppRoutes.termsConditions);
                       },
@@ -159,6 +170,97 @@ class SettingsPage extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+
+  void _showLanguageSelector(BuildContext context) {
+    final bloc = context.read<SettingsBloc>();
+
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return BlocBuilder<SettingsBloc, SettingsState>(
+          bloc: bloc,
+          builder: (context, state) {
+            Locale? currentLocale;
+            if (state is SettingsLoaded) {
+              currentLocale = state.locale;
+            }
+
+            return Container(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.l10n.language,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: AppConstants.textPrimaryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  _buildLanguageOption(
+                    context,
+                    title: context.l10n.systemDefault,
+                    isSelected: currentLocale == null,
+                    onTap: () {
+                      bloc.add(const UpdateLanguageEvent(locale: null));
+                      Navigator.pop(context);
+                    },
+                  ),
+                  _buildLanguageOption(
+                    context,
+                    title: context.l10n.english,
+                    isSelected: currentLocale?.languageCode == 'en',
+                    onTap: () {
+                      bloc.add(const UpdateLanguageEvent(locale: Locale('en', 'US')));
+                      Navigator.pop(context);
+                    },
+                  ),
+                  _buildLanguageOption(
+                    context,
+                    title: 'हिन्दी (${context.l10n.hindi})',
+                    isSelected: currentLocale?.languageCode == 'hi',
+                    onTap: () {
+                      bloc.add(const UpdateLanguageEvent(locale: Locale('hi', 'IN')));
+                      Navigator.pop(context);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildLanguageOption(
+    BuildContext context, {
+    required String title,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      title: Text(
+        title,
+        style: TextStyle(
+          color: isSelected ? AppConstants.primaryColor : AppConstants.textPrimaryColor,
+          fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+        ),
+      ),
+      trailing: isSelected
+          ? const Icon(Icons.check_circle, color: AppConstants.primaryColor)
+          : null,
+      onTap: onTap,
     );
   }
 }

@@ -16,7 +16,7 @@ import '../../features/feedback/repository/feedback_repository.dart';
 import '../../features/campus_drive/bloc/campus_drive_bloc.dart';
 import '../../features/campus_drive/repository/campus_drive_repository.dart';
 import '../../shared/services/api_service.dart';
-import '../../shared/services/token_storage.dart';
+import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
 import '../../shared/services/fcm_service.dart';
 
@@ -94,7 +94,7 @@ void _registerRepositories() {
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(
       apiService: sl<ApiService>(),
-      tokenStorage: sl<TokenStorage>(),
+      appPreferences: sl<AppPreferences>(),
     ),
   );
 
@@ -145,11 +145,11 @@ void _registerServices() {
     return apiService;
   });
 
-  // Token Storage
-  sl.registerLazySingleton<TokenStorage>(() {
-    final tokenStorage = TokenStorage.instance;
-    tokenStorage.initialize();
-    return tokenStorage;
+  // App Preferences
+  sl.registerLazySingleton<AppPreferences>(() {
+    final appPreferences = AppPreferences.instance;
+    // Note: initialize() is called in main.dart after dependencies are registered
+    return appPreferences;
   });
 
   // Inactivity Service

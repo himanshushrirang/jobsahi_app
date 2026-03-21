@@ -2,13 +2,13 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import '../../core/utils/app_constants.dart';
-import 'token_storage.dart';
+import 'app_preferences.dart';
 
 class FileUploadService {
   final Dio _dio;
-  final TokenStorage _tokenStorage;
+  final AppPreferences _appPreferences;
 
-  FileUploadService({Dio? dio, TokenStorage? tokenStorage})
+  FileUploadService({Dio? dio, AppPreferences? appPreferences})
     : _dio =
           dio ??
           Dio(
@@ -23,11 +23,11 @@ class FileUploadService {
               },
             ),
           ),
-      _tokenStorage = tokenStorage ?? TokenStorage.instance;
+      _appPreferences = appPreferences ?? AppPreferences.instance;
 
   /// Get Auth Headers
   Future<Map<String, String>> _getAuthHeaders() async {
-    final token = await _tokenStorage.getToken();
+    final token = await _appPreferences.getToken();
     if (token == null) {
       throw Exception('Authentication token not found. Please login again.');
     }

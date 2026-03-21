@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import '../../../core/extensions/localization_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
 import '../../../core/utils/app_constants.dart';
@@ -627,9 +629,9 @@ class _EnhancedProfileDetailsViewState
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'About me',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.aboutMe,
+                        style: const TextStyle(
                           color: Colors.white,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -5736,7 +5738,7 @@ class _EnhancedProfileDetailsViewState
     if (skills.isEmpty) {
       return _buildEmptyState(
         icon: Icons.star_outline,
-        title: 'No Skills Added',
+        title: context.l10n.noSkillsAdded,
         subtitle: 'Add your skills to showcase your expertise',
       );
     }
@@ -5811,7 +5813,7 @@ class _EnhancedProfileDetailsViewState
 
     return _buildDocumentCard(
       icon: Icons.description,
-      title: 'Resume',
+      title: context.l10n.resume,
       fileName: resumeName,
       lastUpdated: updatedDate.isNotEmpty ? updatedDate : 'Unknown',
       fileUrl: state.resumeDownloadUrl,

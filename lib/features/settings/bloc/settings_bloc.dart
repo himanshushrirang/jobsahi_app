@@ -1,9 +1,11 @@
 import 'package:bloc/bloc.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
 import '../../../shared/data/user_data.dart';
 import '../../../shared/services/api_service.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../core/utils/app_constants.dart';
 
 /// Settings BLoC
@@ -46,7 +48,11 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
 
       // Load settings from mock data
       final notificationPreferences = UserData.notificationPreferences;
-      final language = 'English'; // Default language
+      
+      // Load language from storage
+      final languageCode = await AppPreferences.instance.getLanguage();
+      final locale = languageCode != null ? Locale(languageCode) : null;
+      
       final theme = 'system'; // Default theme
       final privacySettings = {
         'profileVisibility': true,
@@ -60,7 +66,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(
         SettingsLoaded(
           notificationPreferences: notificationPreferences,
-          language: language,
+          locale: locale,
           theme: theme,
           privacySettings: privacySettings,
           cacheSize: cacheSize,
@@ -154,13 +160,21 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     try {
       emit(const SettingsLoading());
 
-      // Simulate API call delay
-      await Future.delayed(const Duration(milliseconds: 500));
-
       // Update language
       // In a real app, this would be saved to local storage
+      await AppPreferences.instance.storeLanguage(event.locale?.languageCode);
+      
+      debugPrint('Language changed to: ${event.locale?.languageCode ?? 'System Default'}');
 
-      emit(LanguageUpdatedState(language: event.language));
+      emit(LanguageUpdatedState(locale: event.locale));
+      
+      // Also update the main SettingsLoaded state if it exists
+      if (state is SettingsLoaded) {
+        emit((state as SettingsLoaded).copyWith(
+          locale: event.locale,
+          clearLocale: event.locale == null,
+        ));
+      }
     } catch (e) {
       emit(
         SettingsError(message: 'Failed to update language: ${e.toString()}'),

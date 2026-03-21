@@ -1,0 +1,61 @@
+{
+  "@@locale": "hi",
+  "settings": "सेटिंग्स",
+  "profile": "प्रोफ़ाइल",
+  "language": "भाषा",
+  "systemDefault": "सिस्टम डिफ़ॉल्ट",
+  "english": "अंग्रेज़ी",
+  "hindi": "हिंदी",
+  "resume": "रेज़्यूमे",
+  "skills": "कौशल",
+  "experience": "अनुभव",
+  "education": "शिक्षा",
+  "aboutMe": "मेरे बारे में",
+  "noSkillsAdded": "कोई कौशल नहीं जोड़ा गया",
+  "passwordChange": "पासवर्ड बदलें",
+  "notificationSettings": "नोटिफिकेशन सेटिंग्स",
+  "privacyPolicy": "गोपनीयता नीति",
+  "termsAndConditions": "नियम और शर्तें",
+  "signInWith": "इसमें लॉग इन करें",
+  "signInWelcome": "अपने सपनों की नौकरी तक पहुंचने के लिए लॉग इन करें",
+  "emailAddress": "ईमेल पता",
+  "password": "पासवर्ड",
+  "forgotPassword": "पासवर्ड भूल गए?",
+  "signIn": "लॉग इन करें",
+  "orLoginWith": "या इसके साथ लॉग इन करें",
+  "dontHaveAccount": "क्या आपके पास अकाउंट नहीं है?",
+  "createAccount": "अकाउंट बनाएं",
+  "allJobs": "सभी नौकरियां",
+  "savedJobs": "सेव की गई नौकरियां",
+  "noJobsFound": "कोई नौकरी नहीं मिली",
+  "adjustSearchFilters": "अपनी खोज या फिल्टर बदलने की कोशिश करें",
+  "clearAll": "सभी साफ करें",
+  "pageInfo": "पेज {current} का {total}",
+  "@pageInfo": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salary": "सैलरी",
+  "location": "लोकेशन",
+  "jobType": "जॉब टाइप",
+  "workMode": "वर्क मोड",
+  "retry": "पुनः प्रयास करें",
+  "exitApp": "ऐप से बाहर निकलें",
+  "exitConfirm": "क्या आप वाकई Jobsahi से बाहर निकलना चाहते हैं?",
+  "cancel": "कैंसिल",
+  "exit": "बाहर निकलें",
+  "searchJobs": "नौकरियां खोजें",
+  "searchCourses": "कोर्स खोजें",
+  "campusDrive": "कैंपस ड्राइव",
+  "jobStatus": "जॉब स्टेटस",
+  "profileDetails": "प्रोफ़ाइल विवरण",
+  "home": "होम",
+  "courses": "कोर्स",
+  "tracker": "ट्रैकर"
+}

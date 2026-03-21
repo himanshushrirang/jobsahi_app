@@ -1,0 +1,61 @@
+{
+  "@@locale": "en",
+  "settings": "Settings",
+  "profile": "Profile",
+  "language": "Language",
+  "systemDefault": "System Default",
+  "english": "English",
+  "hindi": "Hindi",
+  "resume": "Resume",
+  "skills": "Skills",
+  "experience": "Experience",
+  "education": "Education",
+  "aboutMe": "About me",
+  "noSkillsAdded": "No Skills Added",
+  "passwordChange": "Password Change",
+  "notificationSettings": "Notification Settings",
+  "privacyPolicy": "Privacy Policy",
+  "termsAndConditions": "Terms & Conditions",
+  "signInWith": "Sign in with",
+  "signInWelcome": "Log in to reach your dream job",
+  "emailAddress": "Email Address",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "signIn": "Sign In",
+  "orLoginWith": "Or Login with",
+  "dontHaveAccount": "Don't have an account?",
+  "createAccount": "Create Account",
+  "allJobs": "All Jobs",
+  "savedJobs": "Saved Jobs",
+  "noJobsFound": "No jobs found",
+  "adjustSearchFilters": "Try adjusting your search or filters",
+  "clearAll": "Clear All",
+  "pageInfo": "Page {current} of {total}",
+  "@pageInfo": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salary": "Salary",
+  "location": "Location",
+  "jobType": "Job Type",
+  "workMode": "Work Mode",
+  "retry": "Retry",
+  "exitApp": "Exit App",
+  "exitConfirm": "Are you sure you want to exit Jobsahi?",
+  "cancel": "Cancel",
+  "exit": "Exit",
+  "searchJobs": "Search Jobs",
+  "searchCourses": "Search Courses",
+  "campusDrive": "Campus Drive",
+  "jobStatus": "Job Status",
+  "profileDetails": "Profile Details",
+  "home": "Home",
+  "courses": "Courses",
+  "tracker": "Tracker"
+}

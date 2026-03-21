@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/app_routes.dart';
 
 // Import services for authentication check
-import '../../shared/services/token_storage.dart';
+import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
 import '../di/injection_container.dart';
 
@@ -122,9 +122,9 @@ class AppRouter {
       final isPublicRoute = publicPaths.contains(path);
 
       // Get authentication status
-      final tokenStorage = sl<TokenStorage>();
-      final isLoggedIn = await tokenStorage.isLoggedIn();
-      final hasToken = await tokenStorage.hasToken();
+      final appPrefs = sl<AppPreferences>();
+      final isLoggedIn = await appPrefs.isLoggedIn();
+      final hasToken = await appPrefs.hasToken();
 
       // If user is logged in, check for inactivity
       if (isLoggedIn && hasToken) {
@@ -145,7 +145,7 @@ class AppRouter {
       if (!isLoggedIn || !hasToken) {
         // Clear invalid session data
         if (!hasToken && isLoggedIn) {
-          await tokenStorage.clearAll();
+          await appPrefs.clearAll();
         }
 
         // If trying to access a protected route, redirect to login with return path

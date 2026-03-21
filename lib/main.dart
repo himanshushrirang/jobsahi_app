@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_gen/gen_l10n/app_localizations.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -154,22 +156,70 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // Interviews BLoC
         BlocProvider<InterviewsBloc>(create: (context) => sl<InterviewsBloc>()),
         // Settings BLoC
-        BlocProvider<SettingsBloc>(create: (context) => sl<SettingsBloc>()),
+        BlocProvider<SettingsBloc>(
+          create: (context) => sl<SettingsBloc>()..add(const LoadSettingsEvent()),
+        ),
         // Skill Test BLoC
         BlocProvider<SkillTestBloc>(create: (context) => sl<SkillTestBloc>()),
         // Campus Drive BLoC
         BlocProvider<CampusDriveBloc>(create: (context) => sl<CampusDriveBloc>()),
       ],
-      child: MaterialApp.router(
-        // Remove the debug banner in the top-right corner (for production apps)
-        debugShowCheckedModeBanner: false,
+      child: BlocSelector<SettingsBloc, SettingsState, Locale?>(
+        selector: (state) {
+          if (state is SettingsLoaded) return state.locale;
+          if (state is LanguageUpdatedState) return state.locale;
+          return null;
+        },
+        builder: (context, locale) {
+          return MaterialApp.router(
+            // Localization settings
+            locale: locale,
+            supportedLocales: const [
+              Locale('en', 'US'),
+              Locale('hi', 'IN'),
+            ],
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            localeResolutionCallback: (deviceLocale, supportedLocales) {
+              // If user has manually selected a locale in state, use it
+              if (locale != null) return locale;
 
-        // The title of the app (shown in task switcher on mobile)
-        title: 'Jobsahi',
+              if (deviceLocale == null) return supportedLocales.first;
 
-        // Use GoRouter for modern navigation with deep linking support
-        // This provides better URL handling, deep linking, and navigation state management
-        routerConfig: AppRouter.router,
+              // 1. Exact match (language + country)
+              for (var supportedLocale in supportedLocales) {
+                if (supportedLocale.languageCode == deviceLocale.languageCode &&
+                    supportedLocale.countryCode == deviceLocale.countryCode) {
+                  return supportedLocale;
+                }
+              }
+
+              // 2. Language-only match
+              for (var supportedLocale in supportedLocales) {
+                if (supportedLocale.languageCode == deviceLocale.languageCode) {
+                  return supportedLocale;
+                }
+              }
+
+              // 3. Fallback to first supported locale (English)
+              return supportedLocales.first;
+            },
+
+            // Remove the debug banner in the top-right corner (for production apps)
+            debugShowCheckedModeBanner: false,
+
+            // The title of the app (shown in task switcher on mobile)
+            title: 'Jobsahi',
+
+            // Use GoRouter for modern navigation with deep linking support
+            // This provides better URL handling, deep linking, and navigation state management
+            routerConfig: AppRouter.router,
+          );
+        },
       ),
     );
   }

@@ -52,7 +52,7 @@ class LocationService {
   LocationService._internal();
 
   final ApiService _apiService = ApiService();
-  final TokenStorage _tokenStorage = TokenStorage.instance;
+  final AppPreferences _appPreferences = AppPreferences.instance;
   SharedPreferences? _prefs;
 
   // Keys for local storage

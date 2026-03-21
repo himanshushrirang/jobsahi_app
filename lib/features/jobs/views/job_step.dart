@@ -4,7 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/api_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 
@@ -21,7 +21,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
   final _formKey = GlobalKey<FormState>();
   final _coverLetterController = TextEditingController();
   final ApiService _apiService = ApiService();
-  final TokenStorage _tokenStorage = TokenStorage.instance;
+  final AppPreferences _appPreferences = AppPreferences.instance;
   bool _isSubmitting = false;
   bool _hasCoverLetterText = false;
 
@@ -317,7 +317,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
       return;
     }
 
-    final studentIdString = await _tokenStorage.getUserId();
+    final studentIdString = await _appPreferences.getUserId();
     int? studentId = _parseId(studentIdString);
 
     if (studentId == null) {

@@ -2,7 +2,7 @@ import 'dart:convert'; // ✅ for jsonEncode
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../../../shared/services/api_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/fcm_service.dart';
 import '../../../shared/services/profile_cache_service.dart';
 import '../../../core/utils/app_constants.dart';
@@ -69,15 +69,15 @@ abstract class AuthRepository {
 /// Implementation of AuthRepository
 class AuthRepositoryImpl implements AuthRepository {
   final ApiService _apiService;
-  final TokenStorage _tokenStorage;
+  final AppPreferences _appPreferences;
   final AuthApiService _authApiService;
 
   AuthRepositoryImpl({
     required ApiService apiService,
-    required TokenStorage tokenStorage,
+    required AppPreferences appPreferences,
     AuthApiService? authApiService,
   }) : _apiService = apiService,
-       _tokenStorage = tokenStorage,
+       _appPreferences = appPreferences,
        _authApiService =
            authApiService ?? AuthApiService(apiService: apiService);
 
@@ -178,7 +178,7 @@ class AuthRepositoryImpl implements AuthRepository {
             );
           }
 
-          await _tokenStorage.storeLoginSession(
+          await _appPreferences.storeLoginSession(
             token: loginResponse.token!,
             userId: user.id,
             email: user.email,
@@ -285,7 +285,7 @@ class AuthRepositoryImpl implements AuthRepository {
           );
         }
 
-        await _tokenStorage.storeLoginSession(
+        await _appPreferences.storeLoginSession(
           token: loginResponse.token!,
           userId: user.id,
           email: user.email,
@@ -392,7 +392,7 @@ class AuthRepositoryImpl implements AuthRepository {
           );
         }
 
-        await _tokenStorage.storeLoginSession(
+        await _appPreferences.storeLoginSession(
           token: loginResponse.token!,
           userId: user.id,
           email: user.email,
@@ -608,7 +608,7 @@ class AuthRepositoryImpl implements AuthRepository {
   Future<bool> logout() async {
     try {
       // Get user ID for logout API call
-      final userIdString = await _tokenStorage.getUserId();
+      final userIdString = await _appPreferences.getUserId();
       if (userIdString != null && userIdString.isNotEmpty) {
         final userId = int.tryParse(userIdString);
         if (userId != null) {
@@ -631,7 +631,7 @@ class AuthRepositoryImpl implements AuthRepository {
       }
 
       // Clear auth data
-      await _tokenStorage.clearAuthData();
+      await _appPreferences.clearAuthData();
       _apiService.clearAuthToken();
 
       // Clear profile cache on logout (to prevent old user data showing)
@@ -653,7 +653,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
       // Clear auth data even if there's an error
       try {
-        await _tokenStorage.clearAuthData();
+        await _appPreferences.clearAuthData();
         _apiService.clearAuthToken();
 
         // Clear profile cache on logout (to prevent old user data showing)
@@ -680,11 +680,11 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> isLoggedIn() async {
     try {
-      final isLoggedIn = await _tokenStorage.isLoggedIn();
-      final hasToken = await _tokenStorage.hasToken();
+      final isLoggedIn = await _appPreferences.isLoggedIn();
+      final hasToken = await _appPreferences.hasToken();
 
       if (isLoggedIn && !hasToken) {
-        await _tokenStorage.clearAll();
+        await _appPreferences.clearAll();
         return false;
       }
 
@@ -698,7 +698,7 @@ class AuthRepositoryImpl implements AuthRepository {
   @override
   Future<bool> hasToken() async {
     try {
-      return await _tokenStorage.hasToken();
+      return await _appPreferences.hasToken();
     } catch (e) {
       debugPrint('Error checking token: $e');
       return false;
@@ -711,10 +711,10 @@ class AuthRepositoryImpl implements AuthRepository {
       final isLoggedIn = await this.isLoggedIn();
       if (!isLoggedIn) return null;
 
-      final userId = await _tokenStorage.getUserId();
-      final email = await _tokenStorage.getUserEmail();
-      final name = await _tokenStorage.getUserName();
-      final phone = await _tokenStorage.getUserPhone();
+      final userId = await _appPreferences.getUserId();
+      final email = await _appPreferences.getUserEmail();
+      final name = await _appPreferences.getUserName();
+      final phone = await _appPreferences.getUserPhone();
 
       if (userId == null || email == null || name == null || phone == null) {
         return null;
@@ -755,7 +755,7 @@ class AuthRepositoryImpl implements AuthRepository {
             );
           }
 
-          await _tokenStorage.storeLoginSession(
+          await _appPreferences.storeLoginSession(
             token: loginResponse.token!,
             userId: user.id,
             email: user.email,
@@ -827,7 +827,7 @@ class AuthRepositoryImpl implements AuthRepository {
             );
           }
 
-          await _tokenStorage.storeLoginSession(
+          await _appPreferences.storeLoginSession(
             token: loginResponse.token!,
             userId: user.id,
             email: user.email,

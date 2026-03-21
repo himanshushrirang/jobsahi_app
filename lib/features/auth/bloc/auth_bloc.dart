@@ -6,7 +6,7 @@ import 'auth_state.dart';
 import '../repository/auth_repository.dart';
 import '../services/oauth_service.dart';
 import '../../../shared/services/api_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/inactivity_service.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/network_error_helper.dart';
@@ -47,10 +47,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   /// Create default repository instance
   static AuthRepository _createDefaultRepository() {
     final apiService = ApiService();
-    final tokenStorage = TokenStorage.instance;
+    final appPreferences = AppPreferences.instance;
     return AuthRepositoryImpl(
       apiService: apiService,
-      tokenStorage: tokenStorage,
+      tokenStorage: appPreferences,
     );
   }
 
@@ -583,12 +583,12 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       if (isLoggedIn && hasToken) {
         // Get user data from storage
-        final tokenStorage = TokenStorage.instance;
-        final userName = await tokenStorage.getUserName();
-        final userEmail = await tokenStorage.getUserEmail();
+        final appPrefs = AppPreferences.instance;
+        final userName = await appPrefs.getUserName();
+        final userEmail = await appPrefs.getUserEmail();
 
         // Restore auth token in API service
-        final token = await tokenStorage.getToken();
+        final token = await appPrefs.getToken();
         if (token != null) {
           final apiService = ApiService();
           apiService.setAuthToken(token);

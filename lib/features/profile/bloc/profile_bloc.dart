@@ -18,7 +18,7 @@ import '../models/student_profile.dart';
 /// Handles all profile-related business logic with proper caching
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ApiService _apiService = ApiService();
-  final TokenStorage _tokenStorage = TokenStorage.instance;
+  final AppPreferences _appPreferences = AppPreferences.instance;
   final LocationService _locationService = LocationService.instance;
   final ProfileCacheService _cacheService = ProfileCacheService.instance;
   int _statusMessageCounter = 0;
@@ -381,22 +381,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
               ? profileImagePath.split('/').last
               : null;
 
-          // ✅ Get name and email from API, fallback to TokenStorage if empty
+          // ✅ Get name and email from API, fallback to AppPreferences if empty
           // This ensures Google/LinkedIn login data is always displayed
           String? apiName = profile.personalInfo.userName.trim();
           String? apiEmail = profile.personalInfo.email.trim();
 
-          // Fallback to TokenStorage if API doesn't provide name/email
+          // Fallback to AppPreferences if API doesn't provide name/email
           if (apiName.isEmpty) {
-            apiName = await _tokenStorage.getUserName();
+            apiName = await _appPreferences.getUserName();
             debugPrint(
-              '⚠️ [ProfileBloc] Name empty in API, using TokenStorage: $apiName',
+              '⚠️ [ProfileBloc] Name empty in API, using AppPreferences: $apiName',
             );
           }
           if (apiEmail.isEmpty) {
-            apiEmail = await _tokenStorage.getUserEmail();
+            apiEmail = await _appPreferences.getUserEmail();
             debugPrint(
-              '⚠️ [ProfileBloc] Email empty in API, using TokenStorage: $apiEmail',
+              '⚠️ [ProfileBloc] Email empty in API, using AppPreferences: $apiEmail',
             );
           }
 
@@ -504,17 +504,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       userProfile.putIfAbsent('longitude', () => 0.0);
       userProfile.putIfAbsent('projects', () => <Map<String, dynamic>>[]);
 
-      // ✅ Final fallback to TokenStorage for name and email if they're missing or empty
+      // ✅ Final fallback to AppPreferences for name and email if they're missing or empty
       // This ensures Google/LinkedIn login data is always displayed even if API fails
-      final storedName = await _tokenStorage.getUserName();
-      final storedEmail = await _tokenStorage.getUserEmail();
+      final storedName = await _appPreferences.getUserName();
+      final storedEmail = await _appPreferences.getUserEmail();
 
       if ((userProfile['name'] == null ||
               (userProfile['name'] as String).isEmpty) &&
           storedName != null &&
           storedName.isNotEmpty) {
         userProfile['name'] = storedName;
-        debugPrint('✅ [ProfileBloc] Using name from TokenStorage: $storedName');
+        debugPrint('✅ [ProfileBloc] Using name from AppPreferences: $storedName');
       }
 
       if ((userProfile['email'] == null ||
@@ -523,7 +523,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           storedEmail.isNotEmpty) {
         userProfile['email'] = storedEmail;
         debugPrint(
-          '✅ [ProfileBloc] Using email from TokenStorage: $storedEmail',
+          '✅ [ProfileBloc] Using email from AppPreferences: $storedEmail',
         );
       }
 

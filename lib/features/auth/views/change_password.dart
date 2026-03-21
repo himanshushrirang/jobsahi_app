@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/services/api_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 
@@ -412,7 +412,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
     try {
       // Ensure token is set in ApiService
-      final token = await TokenStorage.instance.getToken();
+      final token = await AppPreferences.instance.getToken();
       if (token != null && token.isNotEmpty) {
         ApiService().setAuthToken(token);
       }

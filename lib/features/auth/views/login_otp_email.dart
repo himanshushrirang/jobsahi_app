@@ -6,6 +6,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -197,8 +198,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 6),
-                                      const Text(
-                                        "Sign in with",
+                                      Text(
+                                        context.l10n.signInWith,
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.bold,
@@ -277,8 +278,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                     ),
-                                    child: const Text(
-                                      "Or Login with",
+                                    child: Text(
+                                      context.l10n.orLoginWith,
                                       style: TextStyle(
                                         color: Color(0xFF58B248),
                                         fontSize: 14,
@@ -355,8 +356,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Exit App',
+                      Text(
+                        context.l10n.exitApp,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -366,8 +367,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Are you sure you want to exit Jobsahi?',
+                      Text(
+                        context.l10n.exitConfirm,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppConstants.textSecondaryColor,
@@ -394,8 +395,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                             ),
                           ),
                         ),
-                        child: const Text(
-                          'Cancel',
+                        child: Text(
+                          context.l10n.cancel,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -432,8 +433,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             alignment: Alignment.center,
-                            child: const Text(
-                              'Exit',
+                            child: Text(
+                              context.l10n.exit,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -646,7 +647,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             alignment: Alignment.centerLeft,
             child: RichText(
               text: const TextSpan(
-                text: 'Email Address',
+                text: context.l10n.emailAddress,
                 style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
                 children: [
                   TextSpan(
@@ -661,7 +662,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _emailController,
             decoration: InputDecoration(
-              hintText: "ईमेल पता",
+              hintText: context.l10n.emailAddress,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -705,7 +706,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             alignment: Alignment.centerLeft,
             child: RichText(
               text: const TextSpan(
-                text: 'Password',
+                text: context.l10n.password,
                 style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
                 children: [
                   TextSpan(
@@ -721,7 +722,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             controller: _passwordController,
             obscureText: !_isPasswordVisible,
             decoration: InputDecoration(
-              hintText: "पासवर्ड",
+              hintText: context.l10n.password,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -777,7 +778,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
                 child: const Text(
-                  "Forgot Password?",
+                  context.l10n.forgotPassword,
                   style: TextStyle(color: Color(0xFF144B75)),
                 ),
               ),
