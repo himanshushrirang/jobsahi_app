@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'settings_event.dart';
 import 'settings_state.dart';
+export 'settings_event.dart';
+export 'settings_state.dart';
 import '../../../shared/data/user_data.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/app_preferences.dart';

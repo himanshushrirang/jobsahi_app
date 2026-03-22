@@ -5,6 +5,7 @@ library;
 
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class CourseCard extends StatelessWidget {
   static const Color backgroundColor = Color(0xFFF5F9FC);
@@ -33,20 +34,20 @@ class CourseCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildHeader(),
+            _buildHeader(context),
             const SizedBox(height: AppConstants.smallPadding),
             _buildCourseInfo(),
             const SizedBox(height: AppConstants.smallPadding),
-            _buildRatingAndDuration(),
+            _buildRatingAndDuration(context),
             const SizedBox(height: AppConstants.smallPadding),
-            _buildActionButton(),
+            _buildActionButton(context),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildHeader() {
+  Widget _buildHeader(BuildContext context) {
     return Row(
       children: [
         // Course logo/icon
@@ -77,7 +78,7 @@ class CourseCard extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'Category: ${course['category'] ?? ''}',
+                '${context.l10n.categoryLabel}: ${course['category'] ?? ''}',
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppConstants.textSecondaryColor,
@@ -105,12 +106,12 @@ class CourseCard extends StatelessWidget {
     );
   }
 
-  Widget _buildRatingAndDuration() {
+  Widget _buildRatingAndDuration(BuildContext context) {
     return Row(
       children: [
         // Duration
         Text(
-          'Duration: ${course['duration'] ?? ''}',
+          '${context.l10n.durationLabel}: ${course['duration'] ?? ''}',
           style: const TextStyle(
             fontSize: 14,
             color: AppConstants.textPrimaryColor,
@@ -121,7 +122,7 @@ class CourseCard extends StatelessWidget {
     );
   }
 
-  Widget _buildActionButton() {
+  Widget _buildActionButton(BuildContext context) {
     return Row(
       children: [
         // Course View button
@@ -138,9 +139,9 @@ class CourseCard extends StatelessWidget {
               ),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
-            child: const Text(
-              'Course View',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            child: Text(
+              context.l10n.courseView,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -174,7 +175,9 @@ class CourseCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      AppConstants.saveText,
+                      course['isSaved'] == true
+                          ? context.l10n.saved
+                          : context.l10n.save,
                       style: TextStyle(
                         fontSize: 10,
                         color: course['isSaved'] == true
@@ -255,7 +258,7 @@ class CompactCourseCard extends StatelessWidget {
             ),
             const SizedBox(height: AppConstants.smallPadding),
             Text(
-              'Category: ${course['category'] ?? ''}',
+              '${context.l10n.categoryLabel}: ${course['category'] ?? ''}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppConstants.textSecondaryColor,
@@ -265,7 +268,7 @@ class CompactCourseCard extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              'Duration: ${course['duration'] ?? ''}',
+              '${context.l10n.durationLabel}: ${course['duration'] ?? ''}',
               style: const TextStyle(
                 fontSize: 12,
                 color: AppConstants.textPrimaryColor,
@@ -291,9 +294,9 @@ class CompactCourseCard extends StatelessWidget {
                         vertical: 8,
                       ),
                     ),
-                    child: const Text(
-                      'Course View',
-                      style: TextStyle(
+                    child: Text(
+                      context.l10n.courseView,
+                      style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -330,7 +333,9 @@ class CompactCourseCard extends StatelessWidget {
                             ),
                             const SizedBox(height: 2),
                             Text(
-                              AppConstants.saveText,
+                              course['isSaved'] == true
+                                  ? context.l10n.saved
+                                  : context.l10n.save,
                               style: TextStyle(
                                 fontSize: 10,
                                 color: course['isSaved'] == true

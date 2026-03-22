@@ -8,6 +8,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class ForgotPasswordScreen extends StatelessWidget {
   const ForgotPasswordScreen({super.key});
@@ -140,18 +141,18 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
-                                "Forgot Password",
-                                style: TextStyle(
+                              Text(
+                                context.l10n.forgotPassword,
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                   color: AppConstants.textPrimaryColor,
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
-                                "आपका पासवर्ड रीसेट करने के लिए अपना ईमेल दर्ज करें",
-                                style: TextStyle(
+                              Text(
+                                context.l10n.forgotPasswordDesc,
+                                style: const TextStyle(
                                   fontSize: 14,
                                   color: Color(0xFF4F789B),
                                 ),
@@ -190,10 +191,10 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
     return Column(
       children: [
         // Email
-        _buildFormField(
+        _buildFormField(context,
           controller: _emailController,
-          label: "Email Address*",
-          hint: "ईमेल पता",
+          label: context.l10n.emailLabel,
+          hint: context.l10n.emailHint,
           prefixIcon: Icons.email,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
@@ -211,7 +212,7 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
   }
 
   /// Helper method for form fields with modern styling
-  Widget _buildFormField({
+  Widget _buildFormField(BuildContext context, {
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -284,9 +285,9 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                "Send Reset Code",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.sendResetCode,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -297,7 +298,7 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("Remember your password? "),
+        Text(context.l10n.rememberPassword),
         InkWell(
           onTap: () {
             context.go(AppRoutes.loginOtpEmail);
@@ -305,9 +306,9 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
           borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: const Text(
-              "Sign In",
-              style: TextStyle(
+            child: Text(
+              context.l10n.signInLink,
+              style: const TextStyle(
                 color: Color(0xFF58B248),
                 fontWeight: FontWeight.bold,
               ),

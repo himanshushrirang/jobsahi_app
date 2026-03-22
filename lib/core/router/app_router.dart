@@ -294,7 +294,7 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.loginVerifiedPopup,
         name: 'loginVerifiedPopup',
-        builder: (context, state) => SuccessPopupScreen.fromRoute(state),
+        builder: (context, state) => SuccessPopupScreen.fromRoute(context, state),
       ),
 
       GoRoute(

@@ -10,6 +10,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../../../core/utils/application_utils.dart';
 import '../bloc/campus_drive_bloc.dart';
 import '../bloc/campus_drive_event.dart';
@@ -136,14 +137,14 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     
     // If already applied to this company from server
     if (appliedPref != null) {
-      return 'Applied at ${_getOrdinal(appliedPref)} Preference';
+      return context.l10n.appliedAtPref(_getOrdinal(appliedPref));
     }
 
     // Check if selected in current session (not yet submitted)
     final existingPref = _getCompanyPreference(companyId);
     if (existingPref != null) {
       final totalPref = alreadyAppliedCount + existingPref;
-      return 'Selected as ${_getOrdinal(totalPref)} Preference';
+      return context.l10n.selectedAsPref(_getOrdinal(totalPref));
     }
 
     // Check if limit reached (only if drive has a preference limit)
@@ -151,33 +152,33 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     final totalCount = alreadyAppliedCount + currentSelectedCount;
     
     if (_hasPreferenceLimit && totalCount >= _effectiveMaxPreferences) {
-      return 'Application Limit Reached';
+      return context.l10n.appLimitReached(_effectiveMaxPreferences);
     }
 
     // Show next available preference number
     final nextPrefInBatch = _getNextPreferenceNumber();
     if (nextPrefInBatch != null) {
       final nextTotalPref = alreadyAppliedCount + nextPrefInBatch;
-      return 'Add as ${_getOrdinal(nextTotalPref)} Preference';
+      return context.l10n.addAsPref(_getOrdinal(nextTotalPref));
     }
 
-    return 'Add Preference';
+    return context.l10n.addPreference;
   }
 
   // Helper method to convert number to ordinal (1st, 2nd, 3rd, etc.)
   String _getOrdinal(int number) {
     if (number >= 11 && number <= 13) {
-      return '${number}th';
+      return context.l10n.ordinalOther(number);
     }
     switch (number % 10) {
       case 1:
-        return '${number}st';
+        return context.l10n.ordinalFirst(number);
       case 2:
-        return '${number}nd';
+        return context.l10n.ordinalSecond(number);
       case 3:
-        return '${number}rd';
+        return context.l10n.ordinalThird(number);
       default:
-        return '${number}th';
+        return context.l10n.ordinalOther(number);
     }
   }
 
@@ -229,8 +230,8 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
           icon: const Icon(Icons.arrow_back),
           onPressed: () => context.pop(),
         ),
-        title: const Text(
-          'Drive Details',
+        title: Text(
+          context.l10n.driveDetails,
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w600,
@@ -263,9 +264,8 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
             
             ApplicationUtils.showSuccessDialog(
               context,
-              title: 'Successfully Applied!',
-              message:
-                  'Your application for this campus drive has been submitted successfully. Good luck!',
+              title: context.l10n.appliedSuccessTitle,
+              message: context.l10n.appliedSuccessMsg,
               onConfirm: () {
                 final driveId = int.tryParse(widget.driveId);
                 if (driveId != null) {
@@ -285,15 +285,15 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                 children: [
                   const Icon(Icons.error_outline, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
-                  const Text(
-                    'Invalid campus drive link',
-                    style: TextStyle(fontSize: 16),
+                  Text(
+                    context.l10n.invalidDriveLink,
+                    style: const TextStyle(fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 16),
                   ElevatedButton(
                     onPressed: () => context.pop(),
-                    child: const Text('Go Back'),
+                    child: Text(context.l10n.cancel),
                   ),
                 ],
               ),
@@ -319,7 +319,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                   const Icon(Icons.error_outline, size: 64, color: Colors.red),
                   const SizedBox(height: 16),
                   Text(
-                    state.errorMessage ?? 'An error occurred',
+                    state.errorMessage ?? context.l10n.failedLoadCampus,
                     style: const TextStyle(fontSize: 16),
                     textAlign: TextAlign.center,
                   ),
@@ -333,7 +333,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                         );
                       }
                     },
-                    child: const Text('Retry'),
+                    child: Text(context.l10n.retry),
                   ),
                 ],
               ),
@@ -434,9 +434,9 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                           color: Colors.red.withOpacity(0.1),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
-                                        child: const Text(
-                                          'This drive is closed',
-                                          style: TextStyle(
+                                        child: Text(
+                                          context.l10n.driveClosed,
+                                          style: const TextStyle(
                                             fontSize: 12,
                                             fontWeight: FontWeight.w600,
                                             color: Colors.red,
@@ -453,21 +453,21 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
 
                           _buildInfoRowWithGreenIcon(
                             Icons.business,
-                            'Organizer',
+                            context.l10n.organizer,
                             drive.organizer,
                           ),
                           const SizedBox(height: 12),
 
                           _buildInfoRowWithGreenIcon(
                             Icons.location_on,
-                            'Venue',
+                            context.l10n.venue,
                             '${drive.venue}, ${drive.city}',
                           ),
                           const SizedBox(height: 12),
 
                           _buildInfoRowWithGreenIcon(
                             Icons.calendar_today,
-                            'Last Date',
+                            context.l10n.lastDateLabel,
                             '${_formatDate(drive.endDate)}',
                           ),
                         ],
@@ -486,7 +486,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                         });
                       },
                       decoration: InputDecoration(
-                        hintText: 'Search companies, roles, location...',
+                        hintText: context.l10n.searchHintCampus,
                         prefixIcon: const Icon(
                           Icons.search,
                           color: AppConstants.secondaryColor,
@@ -533,7 +533,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          'Companies (${filteredCompanies.length})',
+                          context.l10n.companiesCountHeader(filteredCompanies.length),
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -549,7 +549,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                 _currentPage = 1;
                               });
                             },
-                            child: const Text('Clear'),
+                            child: Text(context.l10n.clearAll),
                           ),
                       ],
                     ),
@@ -559,11 +559,11 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                       EmptyStateWidget(
                         icon: Icons.business_center,
                         title: _searchQuery.isEmpty
-                            ? 'No Companies'
-                            : 'No Results Found',
+                            ? context.l10n.noCompanies
+                            : context.l10n.noResultsFound,
                         subtitle: _searchQuery.isEmpty
-                            ? 'No companies have been added to this drive yet.'
-                            : 'Try adjusting your search.',
+                            ? context.l10n.noCompaniesSub
+                            : context.l10n.adjustSearch,
                       )
                     else ...[
                       ...paginatedCompanies.map((company) {
@@ -715,8 +715,8 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                           const SizedBox(width: 8),
                                           Text(
                                             _hasPreferenceLimit 
-                                                ? 'Apply Now ($totalCount/$_effectiveMaxPreferences)'
-                                                : 'Apply Now ($totalCount selected)',
+                                                ? context.l10n.applyNowCount(totalCount, _effectiveMaxPreferences)
+                                                : context.l10n.applyNowSelected(totalCount),
                                             style: const TextStyle(
                                               fontSize: 16,
                                               fontWeight: FontWeight.bold,
@@ -771,7 +771,7 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              'Application Limit Reached ($_effectiveMaxPreferences Max)',
+                                              context.l10n.appLimitReached(_effectiveMaxPreferences),
                                               style: const TextStyle(
                                                 fontSize: 14,
                                                 fontWeight: FontWeight.w600,

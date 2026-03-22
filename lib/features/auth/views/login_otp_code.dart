@@ -10,6 +10,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class LoginOtpCodeScreen extends StatefulWidget {
   const LoginOtpCodeScreen({super.key});
@@ -88,7 +89,7 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
         } else if (state is OtpVerificationSuccess) {
           TopSnackBar.showSuccess(
             context,
-            message: 'OTP verified successfully',
+            message: context.l10n.otpVerified,
             duration: const Duration(seconds: 2),
           );
           // Use go instead of push to replace the route and prevent back navigation
@@ -132,18 +133,18 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          "Enter Verification Code",
-                          style: TextStyle(
+                        Text(
+                          context.l10n.enterVerificationCode,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: AppConstants.textPrimaryColor,
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          "हमने आपके मोबाइल पर 4 अंकों का OTP भेजा है",
-                          style: TextStyle(
+                        Text(
+                          context.l10n.otpSentToMobile,
+                          style: const TextStyle(
                             fontSize: 14,
                             color: Color(0xFF4F789B),
                           ),
@@ -289,18 +290,18 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          "Didn’t get the verification code? ",
-          style: TextStyle(
+        Text(
+          context.l10n.didntGetCode,
+          style: const TextStyle(
             color: AppConstants.textSecondaryColor,
             fontSize: 14,
           ),
         ),
         GestureDetector(
           onTap: _resendOTP,
-          child: const Text(
-            "Resend",
-            style: TextStyle(
+          child: Text(
+            context.l10n.resendBtn,
+            style: const TextStyle(
               color: Color(0xFF58B248),
               fontWeight: FontWeight.w600,
             ),
@@ -334,9 +335,9 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                "Verify Code",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.verifyCode,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -370,8 +371,7 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
     if (_storedPhoneNumber == null || _storedPhoneNumber!.isEmpty) {
       TopSnackBar.showError(
         context,
-        message:
-            'Phone number not found. Please go back and request a new OTP.',
+        message: context.l10n.phoneNotFoundErr,
         duration: const Duration(seconds: 3),
       );
       return;
@@ -404,7 +404,7 @@ class _LoginOtpCodeScreenState extends State<LoginOtpCodeScreen> {
     if (phoneNumber.isEmpty) {
       TopSnackBar.showError(
         context,
-        message: 'Phone number not found. Please go back and try again.',
+        message: context.l10n.phoneNotFoundErr,
         duration: const Duration(seconds: 3),
       );
       return;

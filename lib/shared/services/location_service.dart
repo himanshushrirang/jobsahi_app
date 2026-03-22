@@ -8,7 +8,7 @@ import 'package:dio/dio.dart';
 import '../../core/utils/app_constants.dart';
 import '../widgets/location_permission_dialog.dart';
 import 'api_service.dart';
-import 'token_storage.dart';
+import 'app_preferences.dart';
 
 /// Location data model
 class LocationData {
@@ -345,7 +345,7 @@ class LocationService {
         '🔵 Location data: lat=${locationData.latitude}, lng=${locationData.longitude}',
       );
 
-      final token = await _tokenStorage.getToken();
+      final token = await _appPreferences.getToken();
       if (token == null) {
         debugPrint('❌ No authentication token found');
         return false;

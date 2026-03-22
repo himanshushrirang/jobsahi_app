@@ -9,6 +9,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class SetPasswordCodeScreen extends StatefulWidget {
   final String? purpose; // 'forgot_password' or 'phone_login'
@@ -159,7 +160,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
             setState(() {
               _isVerifying = false;
             });
-            _showSuccessSnackBar('OTP verified successfully');
+            _showSuccessSnackBar(context.l10n.otpVerified);
             context.go(AppRoutes.loginVerifiedPopup);
           }
         } else if (state is OtpSentState) {
@@ -170,7 +171,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
               _userId = state.userId ?? _userId;
               _isVerifying = false;
             });
-            _showSuccessSnackBar('OTP sent successfully');
+            _showSuccessSnackBar(context.l10n.otpSent);
           }
         } else if (state is ResendOtpSuccess) {
           setState(() {
@@ -221,9 +222,9 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
                           ),
                         ),
                         const SizedBox(height: 6),
-                        const Text(
-                          "Enter Verification Code",
-                          style: TextStyle(
+                        Text(
+                          context.l10n.enterVerificationCode,
+                          style: const TextStyle(
                             fontSize: 22,
                             fontWeight: FontWeight.bold,
                             color: AppConstants.textPrimaryColor,
@@ -232,8 +233,8 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
                         const SizedBox(height: 6),
                         Text(
                           _purpose == 'phone_login'
-                              ? "हमने आपके मोबाइल पर 4 अंकों का OTP भेजा है"
-                              : "हमने आपके ईमेल पर 4 अंकों का सत्यापन कोड भेजा है",
+                              ? context.l10n.otpSentToMobile
+                              : context.l10n.otpSentToEmail,
                           style: const TextStyle(
                             fontSize: 14,
                             color: Color(0xFF4F789B),
@@ -502,9 +503,9 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                "Verify Code",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.verifyCode,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -515,18 +516,18 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
-          "Didn’t get the verification code? ",
-          style: TextStyle(
+        Text(
+          context.l10n.didntGetCode,
+          style: const TextStyle(
             color: AppConstants.textSecondaryColor,
             fontSize: 14,
           ),
         ),
         GestureDetector(
           onTap: _resendCode,
-          child: const Text(
-            "Resend",
-            style: TextStyle(
+          child: Text(
+            context.l10n.resendBtn,
+            style: const TextStyle(
               color: Color(0xFF58B248),
               fontWeight: FontWeight.w600,
             ),
@@ -542,7 +543,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
     FocusScope.of(context).unfocus();
 
     if (_currentOtp.length != 4) {
-      _showErrorSnackBar('Please enter a valid 4-digit code');
+      _showErrorSnackBar(context.l10n.enterValid4DigitCode);
       return;
     }
 

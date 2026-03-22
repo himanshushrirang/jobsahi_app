@@ -8,6 +8,7 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// SplashScreen - The initial splash screen that users see when opening the app
 /// Shows the Jobsahi logo with a loading indicator
@@ -228,12 +229,12 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                                 letterSpacing: 0.3,
                               ),
                               children: [
-                                const TextSpan(
-                                  text: 'Powered by\n',
-                                  style: TextStyle(fontWeight: FontWeight.w500),
+                                TextSpan(
+                                  text: '${context.l10n.poweredBy}\n',
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
                                 ),
                                 TextSpan(
-                                  text: 'Satpuda Group of Education',
+                                  text: context.l10n.satpudaGroup,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.grey.shade700,

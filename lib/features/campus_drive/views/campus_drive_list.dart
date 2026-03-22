@@ -11,6 +11,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/no_internet_widget.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../bloc/campus_drive_bloc.dart';
 import '../bloc/campus_drive_event.dart';
 import '../bloc/campus_drive_state.dart';
@@ -95,9 +96,9 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
             labelColor: AppConstants.secondaryColor,
             unselectedLabelColor: AppConstants.textSecondaryColor,
             indicatorColor: AppConstants.secondaryColor,
-            tabs: const [
-              Tab(text: 'All Drives'),
-              Tab(text: 'My Applications'),
+            tabs: [
+              Tab(text: context.l10n.allDrives),
+              Tab(text: context.l10n.myApplications),
             ],
           ),
         ),
@@ -138,8 +139,7 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
             state.liveDrives.isEmpty) {
           return NoInternetWidget(
             message:
-                state.errorMessage ??
-                'Failed to load campus drives. Please check your connection.',
+                state.errorMessage ?? context.l10n.failedLoadCampus,
             onRefresh: () {
               context.read<CampusDriveBloc>().add(const LoadLiveDrivesEvent());
             },
@@ -149,8 +149,8 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
         if (state.liveDrives.isEmpty) {
           return EmptyStateWidget(
             icon: Icons.calendar_today_outlined,
-            title: 'No Campus Drives Available',
-            subtitle: 'There are no campus drives available at the moment.',
+            title: context.l10n.noCampusAvailable,
+            subtitle: context.l10n.noCampusSub,
           );
         }
 
@@ -335,11 +335,11 @@ class _CampusDriveCard extends StatelessWidget {
               const SizedBox(height: AppConstants.smallPadding),
 
               // Drive info
-              _buildDriveInfo(),
+              _buildDriveInfo(context),
               const SizedBox(height: AppConstants.smallPadding),
 
               // Companies and Applications count
-              _buildStatsRow(),
+              _buildStatsRow(context),
               const SizedBox(height: AppConstants.smallPadding),
 
               // Green button
@@ -351,7 +351,7 @@ class _CampusDriveCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDriveInfo() {
+  Widget _buildDriveInfo(BuildContext context) {
     return Column(
       children: [
         // Venue and City
@@ -387,7 +387,7 @@ class _CampusDriveCard extends StatelessWidget {
             ),
             const SizedBox(width: 8),
             Text(
-              'Last Date: ${_formatDate(drive.endDate)}',
+              context.l10n.lastDate(_formatDate(drive.endDate)),
               style: const TextStyle(
                 fontSize: 14,
                 color: AppConstants.textSecondaryColor,
@@ -399,19 +399,19 @@ class _CampusDriveCard extends StatelessWidget {
     );
   }
 
-  Widget _buildStatsRow() {
+  Widget _buildStatsRow(BuildContext context) {
     return Row(
       children: [
         // Companies count
         _buildStatItem(
           Icons.business,
-          '${drive.totalCompanies ?? 0} Companies',
+          context.l10n.companiesCount(drive.totalCompanies ?? 0),
         ),
         const SizedBox(width: 16),
         // Applications count (if available)
         _buildStatItem(
           Icons.people_outline,
-          '${drive.totalApplications ?? 0} Applicants',
+          context.l10n.applicantsCount(drive.totalApplications ?? 0),
         ),
       ],
     );
@@ -454,7 +454,7 @@ class _CampusDriveCard extends StatelessWidget {
           disabledForegroundColor: Colors.white,
         ),
         child: Text(
-          isClosed ? 'Closed' : 'Apply Now',
+          isClosed ? context.l10n.closed : context.l10n.applyNow,
           style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
         ),
       ),
@@ -497,7 +497,7 @@ class _PaginationControls extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Page $currentPage of $totalPages',
+              context.l10n.pageInfo(currentPage, totalPages),
               style: TextStyle(
                 fontSize: 14,
                 color: AppConstants.textSecondaryColor,

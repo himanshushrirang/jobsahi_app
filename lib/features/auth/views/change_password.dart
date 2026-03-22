@@ -5,6 +5,7 @@ import '../../../shared/services/api_service.dart';
 import '../../../shared/services/app_preferences.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class ChangePasswordPage extends StatefulWidget {
   const ChangePasswordPage({super.key});
@@ -75,18 +76,18 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              "Change your password",
-                              style: TextStyle(
+                            Text(
+                              context.l10n.changeYourPassword,
+                              style: const TextStyle(
                                 fontSize: 22,
                                 fontWeight: FontWeight.bold,
                                 color: AppConstants.textPrimaryColor,
                               ),
                             ),
                             const SizedBox(height: 6),
-                            const Text(
-                              "अपना पासवर्ड सुरक्षित रखें और नियमित रूप से बदलें",
-                              style: TextStyle(
+                            Text(
+                              context.l10n.changePasswordDesc,
+                              style: const TextStyle(
                                 fontSize: 14,
                                 color: Color(0xFF4F789B),
                               ),
@@ -130,10 +131,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     return Column(
       children: [
         // Current Password
-        _buildFormField(
+        _buildFormField(context,
           controller: _oldPasswordController,
-          label: "Current Password*",
-          hint: "वर्तमान पासवर्ड",
+          label: context.l10n.currentPasswordLabel,
+          hint: context.l10n.currentPasswordHint,
           prefixIcon: Icons.lock,
           isPassword: true,
           passwordVisible: _isOldPasswordVisible,
@@ -144,7 +145,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Current password is required';
+              return context.l10n.currentPasswordRequired;
             }
             return null;
           },
@@ -152,10 +153,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         const SizedBox(height: 20),
 
         // New Password
-        _buildFormField(
+        _buildFormField(context,
           controller: _newPasswordController,
-          label: "New Password*",
-          hint: "नया पासवर्ड",
+          label: context.l10n.newPasswordLabel,
+          hint: context.l10n.newPasswordHint,
           prefixIcon: Icons.lock_outline,
           isPassword: true,
           passwordVisible: _isNewPasswordVisible,
@@ -166,10 +167,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'New password is required';
+              return context.l10n.newPasswordRequired;
             }
             if (value.length < 6) {
-              return 'Password must be at least 6 characters';
+              return context.l10n.passwordTooShort;
             }
             return null;
           },
@@ -177,10 +178,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         const SizedBox(height: 20),
 
         // Confirm Password
-        _buildFormField(
+        _buildFormField(context,
           controller: _confirmPasswordController,
-          label: "Confirm Password*",
-          hint: "पासवर्ड की पुष्टि करें",
+          label: context.l10n.confirmPasswordLabel,
+          hint: context.l10n.confirmPasswordHint,
           prefixIcon: Icons.lock_outline,
           isPassword: true,
           passwordVisible: _isConfirmPasswordVisible,
@@ -191,10 +192,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Please confirm your password';
+              return context.l10n.pleaseConfirmPassword;
             }
             if (value != _newPasswordController.text) {
-              return 'Passwords do not match';
+              return context.l10n.passwordsDoNotMatch;
             }
             return null;
           },
@@ -204,7 +205,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
   }
 
   /// Helper method for form fields with modern styling
-  Widget _buildFormField({
+  Widget _buildFormField(BuildContext context, {
     required TextEditingController controller,
     required String label,
     required String hint,
@@ -289,9 +290,9 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                "Change Password",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.changePasswordBtn,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -319,8 +320,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               ),
               const SizedBox(width: 8),
               Text(
-                'Password Requirements',
-                style: TextStyle(
+                context.l10n.passwordRequirementsTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: AppConstants.textPrimaryColor,
@@ -331,28 +332,28 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
           const SizedBox(height: 16),
 
           _buildRequirementItem(
-            'At least 6 characters long',
+            context.l10n.pwdReq1,
             Icons.check_circle_outline,
             Colors.green,
           ),
           const SizedBox(height: 8),
 
           _buildRequirementItem(
-            'Include uppercase and lowercase letters',
+            context.l10n.pwdReq2,
             Icons.check_circle_outline,
             Colors.green,
           ),
           const SizedBox(height: 8),
 
           _buildRequirementItem(
-            'Include numbers and special characters',
+            context.l10n.pwdReq3,
             Icons.check_circle_outline,
             Colors.green,
           ),
           const SizedBox(height: 8),
 
           _buildRequirementItem(
-            'Avoid common passwords',
+            context.l10n.pwdReq4,
             Icons.check_circle_outline,
             Colors.green,
           ),
@@ -394,15 +395,15 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     final confirmPassword = _confirmPasswordController.text.trim();
 
     if (newPassword != confirmPassword) {
-      _showErrorDialog('Passwords do not match');
+      _showErrorDialog(context.l10n.passwordsDoNotMatch);
       return;
     }
     if (newPassword.length < 6) {
-      _showErrorDialog('Password must be at least 6 characters');
+      _showErrorDialog(context.l10n.passwordTooShort);
       return;
     }
     if (newPassword == currentPassword) {
-      _showErrorDialog('New password must be different from current password');
+      _showErrorDialog(context.l10n.newPasswordMustBeDifferent);
       return;
     }
 
@@ -432,7 +433,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       } else {
         _showErrorDialog(message.isNotEmpty
             ? message
-            : 'Failed to change password');
+            : context.l10n.failedToChangePassword);
       }
     } catch (e) {
       // Show error message
@@ -461,10 +462,10 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               size: 24,
             ),
             const SizedBox(width: AppConstants.smallPadding),
-            const Text('Success'),
+            Text(context.l10n.successTitle),
           ],
         ),
-        content: const Text('Your password has been changed successfully!'),
+        content: Text(context.l10n.passwordChangedSuccess),
         actions: [
           TextButton(
             onPressed: () {
@@ -479,8 +480,8 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
               }
             },
             child: Text(
-              'OK',
-              style: TextStyle(color: AppConstants.primaryColor),
+              context.l10n.okBtn,
+              style: const TextStyle(color: AppConstants.primaryColor),
             ),
           ),
         ],
@@ -494,18 +495,18 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       builder: (context) => AlertDialog(
         title: Row(
           children: [
-            Icon(Icons.error_outline, color: AppConstants.errorColor, size: 24),
+            const Icon(Icons.error_outline, color: AppConstants.errorColor, size: 24),
             const SizedBox(width: AppConstants.smallPadding),
-            const Text('Error'),
+            Text(context.l10n.errorTitle),
           ],
         ),
-        content: Text('Failed to change password: $error'),
+        content: Text(context.l10n.failedToChangePasswordErr(error)),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: Text(
-              'OK',
-              style: TextStyle(color: AppConstants.primaryColor),
+              context.l10n.okBtn,
+              style: const TextStyle(color: AppConstants.primaryColor),
             ),
           ),
         ],

@@ -25,6 +25,7 @@ import '../bloc/banner_event.dart';
 import '../bloc/banner_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/widgets/loaders/jobsahi_loader.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -95,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed: () {
                         context.read<HomeBloc>().add(const LoadHomeDataEvent());
                       },
-                      child: const Text('Retry'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                 ),
@@ -362,10 +363,8 @@ class _HomePageState extends State<HomePage>
                   return const Scaffold(
                     backgroundColor: Colors.white,
                     body: Center(
-                      child: JobsahiLoader(
-                        size: 50,
-                        strokeWidth: 4,
-                        showMessage: false,
+                      child: CircularProgressIndicator(
+                        color: AppConstants.secondaryColor,
                       ),
                     ),
                   );
@@ -393,9 +392,9 @@ class _HomePageState extends State<HomePage>
                         return Stack(
                           children: <Widget>[
                             CustomTabStructure(
-                              tabs: const <TabConfig>[
-                                TabConfig(title: 'All Jobs'),
-                                TabConfig(title: 'Saved Jobs'),
+                              tabs: <TabConfig>[
+                                TabConfig(title: context.l10n.allJobs),
+                                TabConfig(title: context.l10n.savedJobs),
                               ],
                               tabContents: <Widget>[
                                 _buildAllJobsTab(),
@@ -871,8 +870,8 @@ class _HomePageState extends State<HomePage>
                   height: MediaQuery.of(context).size.height * 0.6,
                   child: EmptyStateWidget(
                     icon: Icons.search_off,
-                    title: 'No jobs found',
-                    subtitle: 'Try adjusting your search or filters',
+                    title: context.l10n.noJobsFound,
+                    subtitle: context.l10n.adjustSearchFilters,
                     actionButton: hasActiveFilters
                         ? ElevatedButton(
                             onPressed: () {
@@ -893,7 +892,7 @@ class _HomePageState extends State<HomePage>
                                 ),
                               ),
                             ),
-                            child: const Text('Clear All'),
+                            child: Text(context.l10n.clearAll),
                           )
                         : null,
                   ),
@@ -1048,7 +1047,7 @@ class _HomePageState extends State<HomePage>
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Page $currentPage of $totalPages',
+              context.l10n.pageInfo(currentPage, totalPages),
               style: TextStyle(
                 fontSize: 14,
                 color: AppConstants.textSecondaryColor,
@@ -1278,7 +1277,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'salary',
-                        'Salary',
+                        context.l10n.salary,
                         Icons.attach_money_outlined,
                       ),
                       const SizedBox(width: 12),
@@ -1286,7 +1285,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'location',
-                        'Location',
+                        context.l10n.location,
                         Icons.location_on_outlined,
                       ),
                       const SizedBox(width: 12),
@@ -1294,7 +1293,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'job_type',
-                        'Job Type',
+                        context.l10n.jobType,
                         Icons.work_outline,
                       ),
                       const SizedBox(width: 12),
@@ -1302,7 +1301,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'work_mode',
-                        'Work Mode',
+                        context.l10n.workMode,
                         Icons.business,
                       ),
                       SizedBox(width: AppConstants.defaultPadding),

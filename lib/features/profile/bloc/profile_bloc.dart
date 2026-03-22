@@ -6,7 +6,7 @@ import 'profile_state.dart';
 import '../../../shared/data/user_data.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/location_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/profile_cache_service.dart';
 import '../../../shared/services/file_upload_service.dart';
 import '../../../shared/utils/file_picker_helper.dart';
@@ -1409,13 +1409,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   }
 
   Future<int?> _resolveUserId(Map<String, dynamic> userProfile) async {
-    final storedId = await _tokenStorage.getUserId();
+    final storedId = await _appPreferences.getUserId();
     final parsedStoredId = _parseInt(storedId);
     if (parsedStoredId != null) {
       return parsedStoredId;
     }
 
-    final token = await _tokenStorage.getToken();
+    final token = await _appPreferences.getToken();
     if (token != null && token.isNotEmpty) {
       final decodedToken = _decodeJwt(token);
       final tokenUserId = decodedToken?['user_id'] ?? decodedToken?['id'];

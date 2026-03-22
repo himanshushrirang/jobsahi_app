@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_gen/gen_l10n/app_localizations.dart';
+import '../../../l10n/app_localizations.dart';
 import '../../../core/extensions/localization_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:http/http.dart' as http;
@@ -106,14 +106,14 @@ class _EnhancedProfileDetailsViewState
           context.read<ProfileBloc>().add(RefreshProfileDataEvent());
           // Wait a bit to ensure backend is updated
           await Future.delayed(const Duration(seconds: 1));
-          TopSnackBar.showSuccess(context, message: 'Resume synced successfully to your profile!');
+          TopSnackBar.showSuccess(context, message: context.l10n.resumeSyncSuccess);
         }
       } else {
         throw Exception(result['message'] ?? 'Sync failed');
       }
     } catch (e) {
       if (mounted) {
-        TopSnackBar.showError(context, message: 'Sync failed: $e');
+        TopSnackBar.showError(context, message: context.l10n.syncFailed(e.toString()));
       }
     } finally {
       if (mounted) setState(() => _isSyncingResumeView = false);
@@ -160,12 +160,12 @@ class _EnhancedProfileDetailsViewState
         } else if (state is ProfileImageRemovedSuccess) {
           TopSnackBar.showSuccess(
             context,
-            message: 'Profile image removed successfully!',
+            message: context.l10n.profileImageRemoved,
           );
         } else if (state is ProfileImageUpdateSuccess) {
           TopSnackBar.showSuccess(
             context,
-            message: 'Profile image updated successfully!',
+            message: context.l10n.profileImageUpdated,
           );
         } else if (state is ResumeUploadSuccess) {
           TopSnackBar.showSuccess(context, message: state.message);
@@ -186,7 +186,7 @@ class _EnhancedProfileDetailsViewState
                     ),
                   ),
                   SizedBox(width: 16),
-                  Expanded(child: Text('Uploading ${state.fileName}...')),
+                  Expanded(child: Text(context.l10n.uploading(state.fileName))),
                 ],
               ),
               duration: Duration(seconds: 2),
@@ -598,11 +598,11 @@ class _EnhancedProfileDetailsViewState
                             final locationText = raw.trim();
                             // Check if it's coordinates (format: "Lat: X.XXXX, Lng: Y.YYYY" or "X.XXXX, Y.YYYY")
                             if (_isCoordinates(locationText)) {
-                              return 'Location not provided';
+                              return context.l10n.locationNotProvided;
                             }
                             return locationText;
                           }
-                          return 'Location not provided';
+                          return context.l10n.locationNotProvided;
                         })(),
                         style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.8),
@@ -675,8 +675,8 @@ class _EnhancedProfileDetailsViewState
 
     return Tooltip(
       message: isEnabled
-          ? 'Download your Resume'
-          : 'Complete 80% of your profile to use Resume Builder (${completionPercentage.round()}% complete)',
+          ? context.l10n.downloadResume
+          : context.l10n.resumeBuilderLockMsg(completionPercentage.round()),
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -685,8 +685,7 @@ class _EnhancedProfileDetailsViewState
               : () {
                   TopSnackBar.showInfo(
                     context,
-                    message:
-                        'Complete at least 80% of your profile to use Resume Builder. Currently ${completionPercentage.round()}% complete.',
+                    message: context.l10n.resumeBuilderLockMsg(completionPercentage.round()),
                   );
                 },
           borderRadius: BorderRadius.circular(8),
@@ -711,7 +710,7 @@ class _EnhancedProfileDetailsViewState
                 ),
                 const SizedBox(width: 6),
                 Text(
-                  'Resume Builder',
+                  context.l10n.resumeBuilder,
                   style: TextStyle(
                     color: isEnabled
                         ? Colors.white
@@ -826,11 +825,11 @@ class _EnhancedProfileDetailsViewState
     if (gender.isEmpty) return gender;
     final lowerGender = gender.toLowerCase().trim();
     if (lowerGender == 'male') {
-      return 'Male';
+      return context.l10n.male;
     } else if (lowerGender == 'female') {
-      return 'Female';
+      return context.l10n.female;
     } else if (lowerGender == 'other') {
-      return 'Other';
+      return context.l10n.other;
     }
     // If it's already in proper format or unknown, capitalize first letter
     return '${gender[0].toUpperCase()}${gender.length > 1 ? gender.substring(1).toLowerCase() : ''}';
@@ -1003,9 +1002,9 @@ class _EnhancedProfileDetailsViewState
                                   // Profile Image Section
                                   _buildMainCard(
                                     children: [
-                                      const Text(
-                                        'Profile Image',
-                                        style: TextStyle(
+                                      Text(
+                                        context.l10n.profileImage,
+                                        style: const TextStyle(
                                           fontSize: 16,
                                           fontWeight: FontWeight.w600,
                                           color: AppConstants.textPrimaryColor,
@@ -1028,9 +1027,9 @@ class _EnhancedProfileDetailsViewState
                                                   ScaffoldMessenger.of(
                                                     context,
                                                   ).showSnackBar(
-                                                    const SnackBar(
+                                                    SnackBar(
                                                       content: Text(
-                                                        'File size should be less than 5MB',
+                                                        context.l10n.fileSizeError,
                                                       ),
                                                       backgroundColor:
                                                           Colors.red,
@@ -1155,9 +1154,9 @@ class _EnhancedProfileDetailsViewState
                                                     ScaffoldMessenger.of(
                                                       context,
                                                     ).showSnackBar(
-                                                      const SnackBar(
+                                                      SnackBar(
                                                         content: Text(
-                                                          'File size should be less than 5MB',
+                                                          context.l10n.fileSizeError,
                                                         ),
                                                         backgroundColor:
                                                             Colors.red,
@@ -1179,8 +1178,8 @@ class _EnhancedProfileDetailsViewState
                                               currentProfileImagePath != null &&
                                                       currentProfileImagePath!
                                                           .isNotEmpty
-                                                  ? 'Change Profile Image'
-                                                  : 'Add Profile Image',
+                                                  ? context.l10n.changeProfileImage
+                                                  : context.l10n.addProfileImage,
                                               style: const TextStyle(
                                                 fontSize: 14,
                                               ),
@@ -1202,9 +1201,9 @@ class _EnhancedProfileDetailsViewState
                                                 size: 18,
                                                 color: AppConstants.errorColor,
                                               ),
-                                              label: const Text(
-                                                'Delete',
-                                                style: TextStyle(
+                                              label: Text(
+                                                context.l10n.delete,
+                                                style: const TextStyle(
                                                   fontSize: 14,
                                                   color:
                                                       AppConstants.errorColor,
@@ -1223,16 +1222,16 @@ class _EnhancedProfileDetailsViewState
                                     children: [
                                       TextFormField(
                                         controller: nameController,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Full Name *',
-                                          border: OutlineInputBorder(),
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.fullName,
+                                          border: const OutlineInputBorder(),
                                         ),
                                         textCapitalization:
                                             TextCapitalization.words,
                                         validator: (value) {
                                           final name = value?.trim() ?? '';
                                           if (name.isEmpty) {
-                                            return 'Name is required';
+                                            return context.l10n.nameRequired;
                                           }
                                           final lettersOnly = name.replaceAll(
                                             RegExp(r'[^a-zA-Z]'),
@@ -1256,22 +1255,22 @@ class _EnhancedProfileDetailsViewState
                                       ),
                                       TextFormField(
                                         controller: emailController,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Email *',
-                                          border: OutlineInputBorder(),
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.emailLabelShort,
+                                          border: const OutlineInputBorder(),
                                         ),
                                         keyboardType:
                                             TextInputType.emailAddress,
                                         validator: (value) {
                                           final email = value?.trim() ?? '';
                                           if (email.isEmpty) {
-                                            return 'Email is required';
+                                            return context.l10n.emailRequired;
                                           }
                                           final emailRegex = RegExp(
                                             r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
                                           );
                                           if (!emailRegex.hasMatch(email)) {
-                                            return 'Enter a valid email address';
+                                            return context.l10n.invalidEmail;
                                           }
                                           return null;
                                         },
@@ -1281,16 +1280,16 @@ class _EnhancedProfileDetailsViewState
                                       ),
                                       TextFormField(
                                         controller: phoneController,
-                                        decoration: const InputDecoration(
-                                          labelText: 'Phone *',
-                                          border: OutlineInputBorder(),
+                                        decoration: InputDecoration(
+                                          labelText: context.l10n.phoneLabelShort,
+                                          border: const OutlineInputBorder(),
                                         ),
                                         keyboardType: TextInputType.phone,
                                         maxLength: 10,
                                         validator: (value) {
                                           final phone = value?.trim() ?? '';
                                           if (phone.isEmpty) {
-                                            return 'Phone is required';
+                                            return context.l10n.phoneRequired;
                                           }
                                           if (!RegExp(
                                             r'^\d+$',
@@ -1442,7 +1441,7 @@ class _EnhancedProfileDetailsViewState
                                                     TopSnackBar.showInfo(
                                                       context,
                                                       message:
-                                                          'Getting location...',
+                                                          context.l10n.gettingLocation,
                                                       duration: const Duration(
                                                         seconds: 12,
                                                       ),
@@ -1472,7 +1471,7 @@ class _EnhancedProfileDetailsViewState
                                                                 .isLocationServiceEnabled();
                                                         if (!gpsEnabled) {
                                                           errorMessage =
-                                                              'GPS is disabled. Please enable it.';
+                                                              context.l10n.gpsDisabled;
                                                           locationData = null;
                                                         } else {
                                                           // Fetch location
@@ -2110,7 +2109,7 @@ class _EnhancedProfileDetailsViewState
               width: double.infinity,
               child: ElevatedButton(
                 onPressed: () => Navigator.of(context).pop(),
-                child: const Text('Close'),
+                child: Text(context.l10n.close),
               ),
             ),
           ],
@@ -2162,14 +2161,17 @@ class _EnhancedProfileDetailsViewState
           }
         },
         child: AlertDialog(
-          title: const Text('Unsaved Changes'),
-          content: const Text(
-            'You have unsaved changes. What would you like to do?',
+          title: Text(context.l10n.unsavedChanges),
+          content: Text(
+            context.l10n.unsavedChangesMsg,
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Discard', style: TextStyle(color: Colors.red)),
+              child: Text(
+                context.l10n.discard,
+                style: const TextStyle(color: Colors.red),
+              ),
             ),
             ElevatedButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
@@ -2177,7 +2179,7 @@ class _EnhancedProfileDetailsViewState
                 backgroundColor: Colors.green,
                 foregroundColor: Colors.white,
               ),
-              child: const Text('Save Changes'),
+              child: Text(context.l10n.saveChanges),
             ),
           ],
         ),
@@ -2660,7 +2662,7 @@ class _EnhancedProfileDetailsViewState
                                             setModalState,
                                           ),
                                           icon: const Icon(Icons.add, size: 18),
-                                          label: const Text('Add'),
+                                          label: Text(context.l10n.add),
                                           style: ElevatedButton.styleFrom(
                                             backgroundColor: Colors.green,
                                             foregroundColor: Colors.white,
@@ -2966,9 +2968,9 @@ class _EnhancedProfileDetailsViewState
                                       initialValue:
                                           (experience['company'] ?? '')
                                               as String,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Company *',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: '${context.l10n.company} *',
+                                        border: const OutlineInputBorder(),
                                       ),
                                       onChanged: (value) {
                                         setModalState(() {
@@ -2986,9 +2988,9 @@ class _EnhancedProfileDetailsViewState
                                       initialValue:
                                           (experience['position'] ?? '')
                                               as String,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Position *',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: '${context.l10n.jobTitle} *',
+                                        border: const OutlineInputBorder(),
                                       ),
                                       onChanged: (value) {
                                         setModalState(() {
@@ -3150,7 +3152,7 @@ class _EnhancedProfileDetailsViewState
                               child: OutlinedButton.icon(
                                 onPressed: addEmptyExperience,
                                 icon: const Icon(Icons.add),
-                                label: const Text('Add Experience'),
+                                label: Text(context.l10n.addExperience),
                               ),
                             ),
                           ],
@@ -3209,9 +3211,9 @@ class _EnhancedProfileDetailsViewState
                                 ScaffoldMessenger.of(
                                   parentContext,
                                 ).showSnackBar(
-                                  const SnackBar(
+                                  SnackBar(
                                     content: Text(
-                                      'Please fill company, position, and start date for each experience.',
+                                      context.l10n.fillExperienceError,
                                     ),
                                     behavior: SnackBarBehavior.floating,
                                   ),
@@ -3499,9 +3501,9 @@ class _EnhancedProfileDetailsViewState
                                           ? education['qualification']
                                                 .toString()
                                           : '',
-                                      decoration: const InputDecoration(
-                                        labelText: 'Qualification *',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: '${context.l10n.qualification} *',
+                                        border: const OutlineInputBorder(),
                                       ),
                                       onChanged: (value) {
                                         setModalState(() {
@@ -3520,9 +3522,9 @@ class _EnhancedProfileDetailsViewState
                                           education['institute'] != null
                                           ? education['institute'].toString()
                                           : '',
-                                      decoration: const InputDecoration(
-                                        labelText: 'Institute *',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: '${context.l10n.institute} *',
+                                        border: const OutlineInputBorder(),
                                       ),
                                       onChanged: (value) {
                                         setModalState(() {
@@ -3631,7 +3633,7 @@ class _EnhancedProfileDetailsViewState
                                       height: AppConstants.smallPadding,
                                     ),
                                     CheckboxListTile(
-                                      title: const Text('Currently Pursuing'),
+                                      title: Text(context.l10n.currentlyPursuing),
                                       value: education['isPursuing'] == true,
                                       onChanged: (value) {
                                         setModalState(() {
@@ -3681,22 +3683,22 @@ class _EnhancedProfileDetailsViewState
                                           labelText: 'Pursuing Year',
                                           border: OutlineInputBorder(),
                                         ),
-                                        items: const [
+                                        items: [
                                           DropdownMenuItem(
                                             value: 1,
-                                            child: Text('1st Year'),
+                                            child: Text(context.l10n.year1),
                                           ),
                                           DropdownMenuItem(
                                             value: 2,
-                                            child: Text('2nd Year'),
+                                            child: Text(context.l10n.year2),
                                           ),
                                           DropdownMenuItem(
                                             value: 3,
-                                            child: Text('3rd Year'),
+                                            child: Text(context.l10n.year3),
                                           ),
                                           DropdownMenuItem(
                                             value: 4,
-                                            child: Text('4th Year'),
+                                            child: Text(context.l10n.year4),
                                           ),
                                         ],
                                         onChanged: (value) {
@@ -3738,7 +3740,7 @@ class _EnhancedProfileDetailsViewState
                               child: OutlinedButton.icon(
                                 onPressed: addEducation,
                                 icon: const Icon(Icons.add),
-                                label: const Text('Add Education'),
+                                label: Text(context.l10n.addEducation),
                               ),
                             ),
                           ],
@@ -3822,9 +3824,9 @@ class _EnhancedProfileDetailsViewState
                                   ScaffoldMessenger.of(
                                     parentContext,
                                   ).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                       content: Text(
-                                        'Qualification and institute are required.',
+                                        context.l10n.fillEducationError,
                                       ),
                                       behavior: SnackBarBehavior.floating,
                                     ),
@@ -3936,8 +3938,8 @@ class _EnhancedProfileDetailsViewState
                         if (file.size > 10 * 1024 * 1024) {
                           if (mounted) {
                             ScaffoldMessenger.of(parentContext).showSnackBar(
-                              const SnackBar(
-                                content: Text('File size should be less than 10MB'),
+                            SnackBar(
+                                content: Text(context.l10n.fileSizeError10MB),
                                 backgroundColor: Colors.red,
                               ),
                             );
@@ -3951,8 +3953,8 @@ class _EnhancedProfileDetailsViewState
                     icon: const Icon(Icons.upload_file),
                     label: Text(
                       resumeFileName?.isEmpty ?? true
-                          ? 'Upload Resume'
-                          : 'Update Resume',
+                          ? context.l10n.uploadResume
+                          : context.l10n.updateResume
                     ),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppConstants.primaryColor,
@@ -4083,7 +4085,7 @@ class _EnhancedProfileDetailsViewState
                     if (mounted) {
                       ScaffoldMessenger.of(parentContext).showSnackBar(
                         SnackBar(
-                          content: Text('File size should be less than 10MB'),
+                          content: Text(context.l10n.fileSizeError10MB),
                           backgroundColor: Colors.red,
                         ),
                       );
@@ -4097,12 +4099,12 @@ class _EnhancedProfileDetailsViewState
                   if (mounted) {
                     ScaffoldMessenger.of(
                       parentContext,
-                    ).showSnackBar(SnackBar(content: Text('No file selected')));
+                    ).showSnackBar(SnackBar(content: Text(context.l10n.noFileSelected)));
                   }
                 }
               },
               icon: Icon(Icons.upload_file),
-              label: Text('Upload Certificate'),
+              label: Text(context.l10n.uploadCertificate),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppConstants.secondaryColor,
                 foregroundColor: Colors.white,
@@ -4543,22 +4545,22 @@ class _EnhancedProfileDetailsViewState
                                 children: [
                                   DropdownButtonFormField<String>(
                                     value: currentGender,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Gender',
-                                      border: OutlineInputBorder(),
+                                    decoration: InputDecoration(
+                                      labelText: context.l10n.gender,
+                                      border: const OutlineInputBorder(),
                                     ),
-                                    items: const [
+                                    items: [
                                       DropdownMenuItem(
                                         value: 'Male',
-                                        child: Text('Male'),
+                                        child: Text(context.l10n.male),
                                       ),
                                       DropdownMenuItem(
                                         value: 'Female',
-                                        child: Text('Female'),
+                                        child: Text(context.l10n.female),
                                       ),
                                       DropdownMenuItem(
                                         value: 'Other',
-                                        child: Text('Other'),
+                                        child: Text(context.l10n.other),
                                       ),
                                     ],
                                     onChanged: (value) {
@@ -4573,11 +4575,11 @@ class _EnhancedProfileDetailsViewState
                                   TextFormField(
                                     controller: dobController,
                                     readOnly: true,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Date of Birth',
-                                      hintText: 'Select date',
-                                      border: OutlineInputBorder(),
-                                      suffixIcon: Icon(Icons.calendar_today),
+                                    decoration: InputDecoration(
+                                      labelText: context.l10n.dateOfBirth,
+                                      hintText: context.l10n.selectDate,
+                                      border: const OutlineInputBorder(),
+                                      suffixIcon: const Icon(Icons.calendar_today),
                                     ),
                                     onTap: () async {
                                       final pickedDate = await showDatePicker(
@@ -4601,9 +4603,9 @@ class _EnhancedProfileDetailsViewState
                                   const SizedBox(
                                     height: AppConstants.smallPadding,
                                   ),
-                                  const Text(
-                                    'Languages',
-                                    style: TextStyle(
+                                  Text(
+                                    context.l10n.languages,
+                                    style: const TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.w500,
                                     ),
@@ -4616,10 +4618,10 @@ class _EnhancedProfileDetailsViewState
                                       Expanded(
                                         child: TextFormField(
                                           controller: languageInputController,
-                                          decoration: const InputDecoration(
-                                            labelText: 'Add Language',
+                                          decoration: InputDecoration(
+                                            labelText: context.l10n.addLanguage,
                                             hintText: 'e.g., Hindi, English',
-                                            border: OutlineInputBorder(),
+                                            border: const OutlineInputBorder(),
                                           ),
                                           textCapitalization:
                                               TextCapitalization.words,
@@ -4638,7 +4640,7 @@ class _EnhancedProfileDetailsViewState
                                           addLanguage(value);
                                         },
                                         icon: const Icon(Icons.add, size: 18),
-                                        label: const Text('Add'),
+                                        label: Text(context.l10n.add),
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor: Colors.green,
                                           foregroundColor: Colors.white,
@@ -4673,10 +4675,10 @@ class _EnhancedProfileDetailsViewState
                                   ),
                                   TextFormField(
                                     controller: aadharController,
-                                    decoration: const InputDecoration(
-                                      labelText: 'Aadhar Number',
+                                    decoration: InputDecoration(
+                                      labelText: context.l10n.aadharNumber,
                                       hintText: '12-digit Aadhar number',
-                                      border: OutlineInputBorder(),
+                                      border: const OutlineInputBorder(),
                                     ),
                                     keyboardType: TextInputType.number,
                                     maxLength: 12,
@@ -4684,12 +4686,12 @@ class _EnhancedProfileDetailsViewState
                                       if (value != null &&
                                           value.trim().isNotEmpty) {
                                         if (value.trim().length != 12) {
-                                          return 'Aadhar number must be 12 digits';
+                                          return context.l10n.aadharLengthError;
                                         }
                                         if (!RegExp(
                                           r'^\d+$',
                                         ).hasMatch(value.trim())) {
-                                          return 'Aadhar number must contain only digits';
+                                          return context.l10n.aadharDigitsOnly;
                                         }
                                       }
                                       return null;
@@ -4862,8 +4864,8 @@ class _EnhancedProfileDetailsViewState
                   if (file.size > 5 * 1024 * 1024) {
                     if (mounted) {
                       ScaffoldMessenger.of(parentContext).showSnackBar(
-                        const SnackBar(
-                          content: Text('File size should be less than 5MB'),
+                        SnackBar(
+                          content: Text(context.l10n.fileSizeError),
                           backgroundColor: Colors.red,
                         ),
                       );
@@ -4876,13 +4878,13 @@ class _EnhancedProfileDetailsViewState
                 } else {
                   if (mounted) {
                     ScaffoldMessenger.of(parentContext).showSnackBar(
-                      const SnackBar(content: Text('No image selected')),
+                      SnackBar(content: Text(context.l10n.noImageSelected)),
                     );
                   }
                 }
               },
               icon: const Icon(Icons.upload_file),
-              label: const Text('Upload Image'),
+              label: Text(context.l10n.uploadImage),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppConstants.secondaryColor,
                 foregroundColor: Colors.white,
@@ -5282,7 +5284,7 @@ class _EnhancedProfileDetailsViewState
                                         });
                                       },
                                       icon: const Icon(Icons.add),
-                                      label: const Text('Add Social Link'),
+                                      label: Text(context.l10n.addSocialLink),
                                     ),
                                   ),
                                 ],
@@ -5422,7 +5424,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'General Information',
+          title: context.l10n.generalInfo,
           icon: Icons.info_outline,
           section: 'general_info',
           child: _buildGeneralInformationContent(state.userProfile),
@@ -5434,7 +5436,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Skills & Expertise',
+          title: context.l10n.skillsExpertise,
           icon: Icons.star_outline,
           section: 'skills',
           child: _buildSkillsContent(state.skills),
@@ -5446,7 +5448,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Education',
+          title: context.l10n.education,
           icon: Icons.school_outlined,
           section: 'education',
           child: _buildEducationContent(state.education),
@@ -5458,7 +5460,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Work Experience',
+          title: context.l10n.workExperienceLabel,
           icon: Icons.work_outline,
           section: 'experience',
           child: _buildExperienceContent(state.experience),
@@ -5482,7 +5484,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Socials',
+          title: context.l10n.socials,
           icon: Icons.link_outlined,
           section: 'social',
           child: _buildSocialLinksContent(context, state.userProfile),
@@ -5494,7 +5496,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Resume',
+          title: context.l10n.resumeLabel,
           icon: Icons.description_outlined,
           section: 'resume',
           child: _buildResumeContent(context, state),
@@ -5739,7 +5741,7 @@ class _EnhancedProfileDetailsViewState
       return _buildEmptyState(
         icon: Icons.star_outline,
         title: context.l10n.noSkillsAdded,
-        subtitle: 'Add your skills to showcase your expertise',
+        subtitle: context.l10n.noSkillsSubtitle,
       );
     }
 
@@ -5755,8 +5757,8 @@ class _EnhancedProfileDetailsViewState
     if (experience.isEmpty) {
       return _buildEmptyState(
         icon: Icons.work_outline,
-        title: 'No Experience Added',
-        subtitle: 'Add your work experience to build your profile',
+        title: context.l10n.noExperienceAdded,
+        subtitle: context.l10n.addExperienceSubtitle,
       );
     }
 
@@ -5779,8 +5781,8 @@ class _EnhancedProfileDetailsViewState
     if (validEducation.isEmpty) {
       return _buildEmptyState(
         icon: Icons.school_outlined,
-        title: 'No Education Added',
-        subtitle: 'Add your educational background',
+        title: context.l10n.noEducationAdded,
+        subtitle: context.l10n.addEducationSubtitle,
       );
     }
 
@@ -5798,8 +5800,8 @@ class _EnhancedProfileDetailsViewState
     if (resumeName.isEmpty) {
       return _buildEmptyState(
         icon: Icons.description_outlined,
-        title: 'No Resume Uploaded',
-        subtitle: 'Upload your resume to attract employers',
+        title: context.l10n.noResumeUploaded,
+        subtitle: context.l10n.addResumeSubtitle,
       );
     }
 
@@ -5834,8 +5836,8 @@ class _EnhancedProfileDetailsViewState
     if (certificates.isEmpty) {
       return _buildEmptyState(
         icon: Icons.folder_outlined,
-        title: 'No Certificates Added',
-        subtitle: 'Upload your certificates to showcase achievements',
+        title: context.l10n.noCertificatesAdded,
+        subtitle: context.l10n.addCertificatesSubtitle,
       );
     }
 
@@ -5936,8 +5938,8 @@ class _EnhancedProfileDetailsViewState
     if (!hasGender && !hasDateOfBirth && !hasLanguages && !hasAadhar) {
       return _buildEmptyState(
         icon: Icons.info_outline,
-        title: 'No Information Added',
-        subtitle: 'Add your general information to complete your profile',
+        title: context.l10n.noInformationAdded,
+        subtitle: context.l10n.addGeneralInfoSubtitle,
       );
     }
 
@@ -5947,13 +5949,13 @@ class _EnhancedProfileDetailsViewState
         if (hasGender)
           _buildContactItem(
             icon: Icons.person_outline,
-            label: 'Gender',
+            label: context.l10n.gender,
             value: _formatGender(userProfile['gender']?.toString() ?? ''),
           ),
         if (hasDateOfBirth)
           _buildContactItem(
             icon: Icons.cake_outlined,
-            label: 'Date of Birth',
+            label: context.l10n.dateOfBirth,
             value: userProfile['dateOfBirth'],
           ),
         if (hasLanguages) ...[
@@ -5963,7 +5965,7 @@ class _EnhancedProfileDetailsViewState
         if (hasAadhar)
           _buildContactItem(
             icon: Icons.badge_outlined,
-            label: 'Aadhar Number',
+            label: context.l10n.aadharNumber,
             value: userProfile['aadharNumber'],
           ),
       ],
@@ -6553,7 +6555,7 @@ class _EnhancedProfileDetailsViewState
                             isImage ? Icons.preview : Icons.visibility,
                             size: 18,
                           ),
-                          label: const Text('Preview'),
+                          label: Text(context.l10n.preview),
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppConstants.secondaryColor,
                             foregroundColor: Colors.white,
@@ -6571,7 +6573,7 @@ class _EnhancedProfileDetailsViewState
                       child: ElevatedButton.icon(
                         onPressed: onDownload,
                         icon: const Icon(Icons.download, size: 18),
-                        label: const Text('Download'),
+                        label: Text(context.l10n.download),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: AppConstants.primaryColor,
                           foregroundColor: Colors.white,
@@ -7253,7 +7255,7 @@ class _EnhancedProfileDetailsViewState
                         width: 300,
                         height: 300,
                         color: Colors.grey[300],
-                        child: const Column(
+                        child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
@@ -7262,7 +7264,7 @@ class _EnhancedProfileDetailsViewState
                               color: Colors.red,
                             ),
                             SizedBox(height: 8),
-                            Text('Failed to load image'),
+                            Text(context.l10n.failedToLoadImage),
                           ],
                         ),
                       );

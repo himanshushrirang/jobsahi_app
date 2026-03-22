@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../bloc/settings_bloc.dart';
 import '../bloc/settings_state.dart';
 
@@ -79,9 +80,9 @@ class _TermsConditionsPageView extends StatelessWidget {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              const Text(
-                                "Terms & Conditions",
-                                style: TextStyle(
+                              Text(
+                                context.l10n.termsConditions,
+                                style: const TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.bold,
                                   color: AppConstants.textPrimaryColor,
@@ -116,105 +117,92 @@ class _TermsConditionsPageView extends StatelessWidget {
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Acceptance of Terms',
-                              content:
-                                  'By accessing or using JobSahi, you agree to be bound by these Terms and Conditions.',
+                              title: context.l10n.acceptanceOfTerms,
+                              content: context.l10n.acceptanceOfTermsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Description of Services',
-                              content:
-                                  'JobSahi provides a job portal platform including: job search and applications, resume upload and profile creation, profile image upload, achievement certificate upload, communication between candidates and recruiters.',
+                              title: context.l10n.descriptionOfServices,
+                              content: context.l10n.descriptionOfServicesContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'User Accounts',
-                              content:
-                                  'You must provide accurate details, minimum age must be 16 years, and only one account per person. You are responsible for your account activity, keep login credentials confidential, and inform us of any unauthorized access.',
+                              title: context.l10n.userAccounts,
+                              content: context.l10n.userAccountsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Location Permission',
-                              content:
-                                  'Location is used only when you allow GPS access, it is used only to detect current location for jobs near you, you may deny permission and still use the app, location is not tracked continuously in background.',
+                              title: context.l10n.locationInfo,
+                              content: context.l10n.locationPermissionContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'User Content',
-                              content:
-                                  'Resume/CV, profile image, achievement certificates, education and experience information. You retain ownership of uploaded content. You grant JobSahi permission to use it only for job-related services.',
+                              title: context.l10n.userContent,
+                              content: context.l10n.userContentContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Job Applications',
-                              content:
-                                  'JobSahi does not guarantee employment. Recruiters are responsible for hiring decisions.',
+                              title: context.l10n.jobApplications,
+                              content: context.l10n.jobApplicationsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Privacy',
-                              content:
-                                  'Your information is handled according to our Privacy Policy.',
+                              title: context.l10n.privacyPolicy,
+                              content: context.l10n.privacyTermsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Data Deletion',
-                              content:
-                                  'You may delete data from your profile or request full account deletion. Email: Info@jobsahi.com, Phone: 6262604110',
+                              title: context.l10n.dataDeletion,
+                              content: context.l10n.dataDeletionTermsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Limitation of Liability',
-                              content:
-                                  'The platform is provided "as is" without warranties.',
+                              title: context.l10n.limitationOfLiability,
+                              content: context.l10n.limitationOfLiabilityContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Termination',
-                              content:
-                                  'Your account may be terminated for policy violations or misuse.',
+                              title: context.l10n.termination,
+                              content: context.l10n.terminationContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Governing Law',
-                              content:
-                                  'These Terms are governed by the laws of India.',
+                              title: context.l10n.governingLaw,
+                              content: context.l10n.governingLawContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Changes',
-                              content:
-                                  'Terms may be updated from time to time.',
+                              title: context.l10n.changesToTerms,
+                              content: context.l10n.changesToTermsContent,
                             ),
                           ),
                           const SizedBox(height: 20),
                           _buildCardSection(
                             child: _buildSection(
-                              title: 'Contact',
-                              content:
-                                  'Email: Info@jobsahi.com, Phone: 6262604110',
+                              title: context.l10n.contact,
+                              content: context.l10n.contactContent,
                             ),
                           ),
                           const SizedBox(height: 40),

@@ -22,6 +22,16 @@
   "password": "पासवर्ड",
   "forgotPassword": "पासवर्ड भूल गए?",
   "signIn": "लॉग इन करें",
+  "continueWithGoogle": "Google के साथ जारी रखें",
+  "continueWithLinkedIn": "LinkedIn के साथ जारी रखें",
+  "notAMember": "सदस्य नहीं हैं?",
+  "createAnAccount": "अकाउंट बनाएं",
+  "emailLabel": "ईमेल पता",
+  "emailHint": "अपना ईमेल पता दर्ज करें",
+  "phoneLabel": "फ़ोन नंबर",
+  "phoneHint": "अपना 10-अंकीय मोबाइल नंबर दर्ज करें",
+  "passwordLabel": "पासवर्ड",
+  "passwordHint": "अपना पासवर्ड दर्ज करें",
   "orLoginWith": "या इसके साथ लॉग इन करें",
   "dontHaveAccount": "क्या आपके पास अकाउंट नहीं है?",
   "createAccount": "अकाउंट बनाएं",
@@ -57,5 +67,632 @@
   "profileDetails": "प्रोफ़ाइल विवरण",
   "home": "होम",
   "courses": "कोर्स",
-  "tracker": "ट्रैकर"
+  "tracker": "ट्रैकर",
+  "resumeSyncSuccess": "रेज़्यूमे आपके प्रोफ़ाइल में सफलतापूर्वक सिंक हो गया!",
+  "syncFailed": "सिंक विफल रहा: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileImageRemoved": "प्रोफ़ाइल फोटो सफलतापूर्वक हटा दी गई!",
+  "profileImageUpdated": "प्रोफ़ाइल फोटो सफलतापूर्वक अपडेट हो गई!",
+  "uploading": "{fileName} अपलोड हो रहा है...",
+  "@uploading": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "locationNotProvided": "लोकेशन नहीं दी गई",
+  "resumeBuilder": "रेज़्यूमे मेकर",
+  "resumeBuilderLockMsg": "रेज़्यूमे मेकर का उपयोग करने के लिए अपना 80% प्रोफ़ाइल पूरा करें ({percent}% पूरा)",
+  "@resumeBuilderLockMsg": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "downloadResume": "अपना रेज़्यूमे डाउनलोड करें",
+  "allDrives": "सभी ड्राइव",
+  "myApplications": "मेरे आवेदन",
+  "failedLoadCampus": "कैंपस ड्राइव लोड करने में विफल। कृपया अपना कनेक्शन जांचें।",
+  "noCampusAvailable": "कोई कैंपस ड्राइव उपलब्ध नहीं है",
+  "noCampusSub": "इस समय कोई कैंपस ड्राइव उपलब्ध नहीं है।",
+  "lastDate": "अंतिम तिथि: {date}",
+  "@lastDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDateLabel": "अंतिम तिथि",
+  "companiesCount": "{count} कंपनियां",
+  "@companiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "applicantsCount": "{count} आवेदक",
+  "@applicantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "closed": "बंद",
+  "applyNow": "अभी आवेदन करें",
+  "applied": "आवेदन किया",
+  "shortlisted": "शॉर्टलिस्ट",
+  "hired": "हायर किया",
+  "noAppliedJobs": "कोई आवेदन नहीं",
+  "noAppliedJobsSub": "आपने अभी तक किसी भी नौकरी के लिए आवेदन नहीं किया है।\nनौकरियां देखें और जिनमें आपकी रुचि हो उनके लिए आवेदन करें।",
+  "browseJobs": "नौकरी खोजें",
+  "appliedOn": "आवेदन किया: {date}",
+  "@appliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "viewingApplication": "आवेदन देख रहे हैं: {id}",
+  "@viewingApplication": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "appliedSuccessTitle": "सफलतापूर्वक आवेदन किया गया!",
+  "appliedSuccessMsg": "इस कैंपस ड्राइव के लिए आपका आवेदन सफलतापूर्वक सबमिट कर दिया गया है। शुभकामनाएं!",
+  "driveDetails": "ड्राइव विवरण",
+  "organizer": "आयोजक",
+  "venue": "स्थान",
+  "searchHintCampus": "कंपनियां, रोल, स्थान खोजें...",
+  "companiesCountHeader": "कंपनियां ({count})",
+  "@companiesCountHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCompanies": "कोई कंपनी नहीं",
+  "noResultsFound": "कोई परिणाम नहीं मिला",
+  "noCompaniesSub": "इस ड्राइव में अभी तक कोई कंपनी नहीं जोड़ी गई है।",
+  "adjustSearch": "अपनी खोज को एडजस्ट करने का प्रयास करें।",
+  "applyNowCount": "अभी आवेदन करें ({current}/{total})",
+  "@applyNowCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "applyNowSelected": "अभी आवेदन करें ({count} चयनित)",
+  "@applyNowSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appLimitReached": "आवेदन की अधिकतम सीमा समाप्त ({max} अधिकतम)",
+  "@appLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "driveClosed": "यह ड्राइव बंद है",
+  "invalidDriveLink": "अमान्य कैंपस ड्राइव लिंक",
+  "appliedAtPref": "{pref} वरीयता पर आवेदन किया",
+  "@appliedAtPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedAsPref": "{pref} वरीयता के रूप में चयनित",
+  "@selectedAsPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "addAsPref": "{pref} वरीयता के रूप में जोड़ें",
+  "@addAsPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "addPreference": "वरीयता जोड़ें",
+  "ordinalFirst": "{number}ली",
+  "ordinalSecond": "{number}री",
+  "ordinalThird": "{number}री",
+  "ordinalOther": "{number}वीं",
+  "menu": "मेनू",
+  "loadingProfile": "प्रोफ़ाइल लोड हो रही है...",
+  "userNameLabel": "उपयोगकर्ता नाम",
+  "trackApplication": "आवेदन ट्रैक करें",
+  "faqs": "सामान्य प्रश्न",
+  "aboutUs": "हमारे बारे में",
+  "contactUs": "संपर्क करें",
+  "feedback": "प्रतिक्रिया",
+  "logout": "लॉगआउट",
+  "logoutConfirm": "क्या आप वाकई लॉगआउट करना चाहते हैं?",
+  "loggingOut": "लॉगआउट हो रहा है...",
+  "jobDetails": "नौकरी का विवरण",
+  "aboutTab": "विवरण",
+  "companyTab": "कंपनी",
+  "aboutRole": "भूमिका के बारे में",
+  "jobInformation": "नौकरी की जानकारी",
+  "keyRequirements": "मुख्य आवश्यकताएं",
+  "jobNameLabel": "नौकरी का नाम",
+  "expRequired": "अनुभव आवश्यक",
+  "shareLabel": "शेयर करें",
+  "notSpecified": "निर्दिष्ट नहीं है",
+  "alreadyApplied": "पहले से आवेदन किया है",
+  "viewApplication": "आवेदन देखें",
+  "noOfVacancies": "रिक्तियों की संख्या",
+  "appDeadline": "आवेदन की समय सीमा",
+  "totalViews": "कुल बार देखा गया",
+  "aboutCompany": "कंपनी के बारे में",
+  "companyInfo": "कंपनी की जानकारी",
+  "headquarters": "मुख्यालय",
+  "industry": "उद्योग",
+  "founded": "स्थापित",
+  "sizeLabel": "आकार",
+  "revenue": "राजस्व",
+  "noCompanyInfo": "कंपनी की कोई जानकारी उपलब्ध नहीं है",
+  "detailsProvidedInInterview": "साक्षात्कार प्रक्रिया के दौरान विवरण प्रदान किया जाएगा।",
+  "continueToApply": "आवेदन जारी रखें",
+  "trackAppBtn": "आवेदन ट्रैक करें",
+  "applicationSubmittedTitle": "आवेदन जमा किया गया!",
+  "applicationSubmittedMessage": "आपका आवेदन सफलतापूर्वक {company} को {job} पद के लिए भेज दिया गया है |",
+  "@applicationSubmittedMessage": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "takeTestBtn": "टेस्ट दें",
+  "skillTestNotAvailable": "स्किल टेस्ट उपलब्ध नहीं है या आवश्यक नहीं है। उपलब्ध होने पर, यह आपके आवेदन ट्रैकिंग विवरण में दिखाई देगा।",
+  "skillTestReady": "स्किल टेस्ट तैयार है",
+  "skillTestCreated": "स्किल टेस्ट बनाया गया",
+  "hiredJobDetails": "हायर की गई नौकरी का विवरण",
+  "applicationDetail": "आवेदन विवरण",
+  "failedToLoadAppDetail": "आवेदन विवरण लोड करने में विफल।",
+  "retry": "पुनः प्रयास करें",
+  "applicationInformation": "आवेदन की जानकारी",
+  "appStatusLabel": "आवेदन की स्थिति",
+  "appliedOn": "आवेदन किया गया",
+  "coverLetterLabel": "आपका कवर लेटर",
+  "skillTestLabel": "स्किल टेस्ट",
+  "takeSkillTest": "स्किल टेस्ट लें",
+  "completedOn": "{date} को पूरा हुआ",
+  "@completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notStarted": "शुरू नहीं हुआ",
+  "skillsRequired": "आवश्यक कौशल",
+  "experience": "अनुभव",
+  "createAccountTitle": "अपना खाता बनाएं",
+  "createAccountSubtitle": "अपना Jobsahi खाता बनाएं",
+  "orSignUpWith": "या इससे साइन अप करें",
+  "fullNameLabel": "पूरा नाम*",
+  "fullNameHint": "पूरा नाम",
+  "fullNameRequired": "पूरा नाम अनिवार्य है",
+  "fullNameTwoWords": "कृपया कम से कम 2 शब्दों के साथ अपना पूरा नाम दर्ज करें",
+  "fullNameLetters": "प्रत्येक शब्द कम से कम 3 अक्षरों का होना चाहिए",
+  "emailHint": "ईमेल पता",
+  "phoneHint": "मोबाइल नंबर",
+  "phoneDigits": "फ़ोन नंबर ठीक 10 अंकों का होना चाहिए",
+  "phoneNumbersOnly": "फ़ोन नंबर में केवल अंक होने चाहिए",
+  "passwordComplexity": "पासवर्ड में अपरकेस, लोअरकेस, नंबर और विशेष वर्ण शामिल होने चाहिए",
+  "confirmPasswordLabel": "पासवर्ड की पुष्टि करें*",
+  "confirmPasswordHint": "पासवर्ड की पुष्टि करें",
+  "acceptTerms": "मैं नियम, प्राइवेसी और शुल्क से सहमत हूँ",
+  "signUpBtn": "साइन अप करें",
+  "continueWithGoogle": "Google के साथ जारी रखें",
+  "continueWithLinkedIn": "LinkedIn के साथ जारी रखें",
+  "alreadyHaveAccount": "क्या आपके पास पहले से खाता है? ",
+  "signInLink": "साइन इन करें",
+  "pleaseAcceptTerms": "कृपया नियम, प्राइवेसी और शुल्क से सहमत हों",
+  "emailAlreadyExists": "ईमेल पहले से मौजूद है। कृपया एक अलग ईमेल का उपयोग करें या साइन इन करने का प्रयास करें।",
+  "phoneAlreadyExists": "फ़ोन नंबर पहले से मौजूद है। कृपया एक अलग फ़ोन नंबर का उपयोग करें या साइन इन करने का प्रयास करें।",
+  "introduceYourself": "अपना परिचय दें",
+  "yourName": "आपका नाम",
+  "education": "शिक्षा",
+  "bioOptional": "बायो (वैकल्पिक)",
+  "edu10th": "10वीं",
+  "edu12th": "12वीं",
+  "eduGraduate": "ग्रेजुएट",
+  "enterEduDetails": "{edu} का विवरण दर्ज करें",
+  "@enterEduDetails": {
+    "placeholders": {
+      "edu": {
+        "type": "String"
+      }
+    }
+  },
+  "expFresher": "फ्रेशर",
+  "expExperienced": "अनुभवी",
+  "companyName": "कंपनी का नाम",
+  "tellUsAboutYourself": "अपने बारे में बताएं",
+  "nextBtn": "अगला",
+  "forgotPassword": "पासवर्ड भूल गए",
+  "forgotPasswordDesc": "आपका पासवर्ड रीसेट करने के लिए अपना ईमेल दर्ज करें",
+  "sendResetCode": "रीसेट कोड भेजें",
+  "rememberPassword": "क्या आपको पासवर्ड याद है? ",
+  "enterNewPassword": "नया पासवर्ड दर्ज करें",
+  "newPasswordMustBeDifferent": "आपका नया पासवर्ड पहले वाले से अलग होना चाहिए",
+  "newPasswordLabel": "नया पासवर्ड*",
+  "newPasswordHint": "पासवर्ड",
+  "confirmNewPasswordLabel": "नए पासवर्ड की पुष्टि करें*",
+  "reEnterPasswordHint": "पासवर्ड दोबारा दर्ज करें",
+  "passwordRequirementsTitle": "पासवर्ड आवश्यकताएं",
+  "pwdReq1": "कम से कम 6 अक्षरों का हो",
+  "pwdReq2": "अपरकेस और लोअरकेस अक्षर शामिल करें",
+  "pwdReq3": "संख्याएं और विशेष वर्ण शामिल करें",
+  "pwdReq4": "सामान्य पासवर्ड से बचें",
+  "loginBtn": "लॉगिन करें",
+  "enterVerificationCode": "सत्यापन कोड दर्ज करें",
+  "otpSentToMobile": "हमने आपके मोबाइल पर 4 अंकों का OTP भेजा है",
+  "otpSentToEmail": "हमने आपके ईमेल पर 4 अंकों का सत्यापन कोड भेजा है",
+  "verifyCode": "कोड सत्यापित करें",
+  "didntGetCode": "क्या आपको सत्यापन कोड नहीं मिला? ",
+  "resendBtn": "फिर भेजें",
+  "otpVerified": "OTP सफलतापूर्वक सत्यापित किया गया",
+  "otpSent": "OTP सफलतापूर्वक भेजा गया",
+  "enterValid4DigitCode": "कृपया एक वैध 4-अंकीय कोड दर्ज करें",
+  "phoneNotFoundErr": "फ़ोन नंबर नहीं मिला। कृपया वापस जाएँ और जांचें।",
+  "loginSuccessful": "लॉगिन सफल!",
+  "loginSuccessDesc": "वापसी पर स्वागत है! आपने सफलतापूर्वक लॉगिन कर लिया है। चलिए आपकी नौकरी खोज यात्रा जारी रखते हैं।",
+  "continueToApp": "ऐप पर जारी रखें",
+  "changeYourPassword": "अपना पासवर्ड बदलें",
+  "changePasswordDesc": "अपना पासवर्ड सुरक्षित रखें और नियमित रूप से बदलें",
+  "currentPasswordLabel": "वर्तमान पासवर्ड*",
+  "currentPasswordHint": "वर्तमान पासवर्ड",
+  "currentPasswordRequired": "वर्तमान पासवर्ड आवश्यक है",
+  "newPasswordRequired": "नया पासवर्ड आवश्यक है",
+  "passwordTooShort": "पासवर्ड कम से कम 6 अक्षरों का होना चाहिए",
+  "confirmPasswordLabel": "पासवर्ड की पुष्टि करें*",
+  "confirmPasswordHint": "पासवर्ड की पुष्टि करें",
+  "pleaseConfirmPassword": "कृपया अपने पासवर्ड की पुष्टि करें",
+  "passwordsDoNotMatch": "पासवर्ड मेल नहीं खाते",
+  "changePasswordBtn": "पासवर्ड बदलें",
+  "successTitle": "सफलता",
+  "passwordChangedSuccess": "आपका पासवर्ड सफलतापूर्वक बदल दिया गया है!",
+  "okBtn": "ठीक है",
+  "errorTitle": "त्रुटि",
+  "failedToChangePassword": "पासवर्ड बदलने में विफल",
+  "failedToChangePasswordErr": "पासवर्ड बदलने में विफल: {error}",
+  "@failedToChangePasswordErr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTitle1": "Your Skills Deserve the Right Opportunity",
+  "onboardingSub1": "आपकी प्रतिभा और नौकरी के बीच की दूरी को\nकम करें",
+  "onboardingTitle2": "Built for Graduates, Backed by Industry",
+  "onboardingSub2": "जब आसानियाँ के साथ करियर की शुरुआत\nकरें",
+  "onboardingTitle3": "Smarter Job Matching. Better Results.",
+  "onboardingSub3": "जब बार-बार खोजने की जरूरत नहीं, नौकरियाँ खुद\nआपको खोजेंगी",
+  "skipBtn": "स्किप करें",
+  "letsGetStartedBtn": "चलिए शुरू करते हैं",
+  "interviewDetails": "साक्षात्कार विवरण",
+  "retryBtn": "पुनः प्रयास करें",
+  "failedToParseInterviewDetails": "साक्षात्कार विवरण पार्स करने में विफल: {error}",
+  "@failedToParseInterviewDetails": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "interviewInformation": "साक्षात्कार की जानकारी",
+  "dateAndTime": "तारीख और समय",
+  "modeLabel": "मोड",
+  "onlineInterview": "ऑनलाइन साक्षात्कार",
+  "onsiteInterview": "ऑन-साइट साक्षात्कार",
+  "locationLabel2": "स्थान",
+  "interviewInfoInfo": "साक्षात्कार जानकारी",
+  "jobInformation2": "नौकरी की जानकारी",
+  "jobType2": "नौकरी का प्रकार",
+  "salaryLabel2": "वेतन",
+  "experienceReq": "अनुभव",
+  "skillsRequired2": "कौशल आवश्यक",
+  "vacanciesLabel2": "रिक्तियां",
+  "companyInformation2": "कंपनी की जानकारी",
+  "companyName2": "कंपनी का नाम",
+  "addressLabel2": "पता",
+  "interviewPanel": "साक्षात्कार पैनल",
+  "applicationInfo2": "आवेदन की जानकारी",
+  "applicationStatus2": "आवेदन की स्थिति",
+  "appliedOn2": "आवेदन किया गया",
+  "yourCoverLetter": "आपका कवर लेटर",
+  "platformLabel": "प्लेटफ़ॉर्म",
+  "joinMeetingBtn": "मीटिंग में शामिल हों",
+  "couldNotOpenUrl": "खोल नहीं सका: {url}",
+  "@couldNotOpenUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "errorOpeningLink": "लिंक खोलने में त्रुटि: {error}",
+  "@errorOpeningLink": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "courseDetailsTitle": "कोर्स विवरण",
+  "shareBtn": "शेयर करें",
+  "courseId": "कोर्स ID: {id}",
+  "@courseId": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "aboutTab": "बारे में",
+  "instituteTab": "संस्थान",
+  "aboutTheCourse": "कोर्स के बारे में",
+  "noDescAvailable": "कोई विवरण उपलब्ध नहीं है।",
+  "courseInformation": "कोर्स की जानकारी",
+  "courseName": "कोर्स का नाम",
+  "feeLabel": "शुल्क",
+  "feeNotSpecified": "शुल्क निर्दिष्ट नहीं है",
+  "durationLabel": "अवधि",
+  "durationNotSpecified": "अवधि निर्दिष्ट नहीं है",
+  "modeNotSpecified": "मोड निर्दिष्ट नहीं है",
+  "categoryLabel": "श्रेणी",
+  "categoryNotSpecified": "श्रेणी निर्दिष्ट नहीं है",
+  "instructorLabel": "प्रशिक्षक",
+  "batchLimitLabel": "बैच सीमा",
+  "certificationLabel": "प्रमाणन",
+  "certProvided": "प्रमाण पत्र प्रदान किया गया",
+  "skillsCovered": "कवर किए गए कौशल",
+  "noSkillsInfo": "कोई कौशल जानकारी उपलब्ध नहीं है।",
+  "instituteInformation": "संस्थान की जानकारी",
+  "instituteNameLabel": "संस्थान का नाम",
+  "instituteIdLabel": "संस्थान ID",
+  "enrollNow": "अभी नामांकन करें",
+  "enrollmentComingSoon": "नामांकन कार्यक्षमता जल्द आ रही है",
+  "unableToShareCourse": "कोर्स साझा करने में असमर्थ। कोर्स ID नहीं मिला।",
+  "failedToShareCourse": "कोर्स साझा करने में विफल: {error}",
+  "@failedToShareCourse": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "poweredBy": "द्वारा संचालित",
+  "satpudaGroup": "सतपुड़ा ग्रुप ऑफ एजुकेशन",
+  "skillsTestInfo": "स्किल्स टेस्ट जानकारी",
+  "byProvider": "{provider} द्वारा",
+  "mins": "{count} मिनट",
+  "mcqs": "{count} MCQs",
+  "instructionsLabel": "निर्देश",
+  "goodLuckTest": "टेस्ट के लिए शुभकामनाएँ",
+  "startTest": "टेस्ट शुरू करें",
+  "startTestConfirmTitle": "टेस्ट शुरू करें?",
+  "startTestConfirmDesc": "क्या आप वाकई टेस्ट शुरू करना चाहते हैं? एक बार शुरू होने के बाद आप इसे छोड़ नहीं पाएंगे।",
+  "instruction1": "प्रत्येक परीक्षा के लिए एक निर्धारित समय सीमा होती है |",
+  "instruction2": "परीक्षा शुरू करने से पहले सुनिश्चित करें कि आपका इंटरनेट कनेक्शन स्थिर हो |",
+  "instruction3": "\"Attempt Test\" बटन पर क्लिक करने के बाद, आप परीक्षा छोड़ नहीं पाएंगे |",
+  "instruction4": "सभी प्रश्नों को ध्यानपूर्वक पढ़ें और उत्तर सोच-समझकर दें |",
+  "instruction5": "परीक्षा समाप्त होने के बाद परिणाम जल्द ही उपलब्ध कराए जाएंगे |",
+  "timeIsUp": "समय समाप्त! टेस्ट अपने आप सबमिट हो गया।",
+  "answerAllQuestions": "सबमिट करने से पहले कृपया सभी प्रश्नों के उत्तर दें। {count} शेष हैं।",
+  "skillsTestFaqHeader": "स्किल्स टेस्ट FAQ",
+  "noQuestionsAvailable": "इस स्किल टेस्ट के लिए अभी कोई प्रश्न उपलब्ध नहीं हैं।",
+  "answeredStatus": "उत्तर दिया",
+  "submitTest": "टेस्ट सबमिट करें",
+  "remainingQuestions": "सभी प्रश्नों के उत्तर दें ({count} शेष)",
+  "progressLabel": "प्रगति",
+  "testResults": "टेस्ट परिणाम",
+  "scoreLabel": "स्कोर",
+  "timeSpentLabel": "समय बिताया",
+  "questionsAnswered": "उत्तर दिए",
+  "questionsRequired": "प्रयास किए गए प्रश्न",
+  "correctLabel": "सही उत्तर",
+  "incorrectLabel": "गलत उत्तर",
+  "unanswered": "अनपेक्षित",
+  "applicationDetails": "आवेदन विवरण",
+  "noShortlistedJobs": "कोई शॉर्टलिस्ट की गई नौकरी नहीं",
+  "noShortlistedJobsSub": "आपको अभी तक किसी भी नौकरी के लिए शॉर्टलिस्ट नहीं किया गया है।\nनौकरियां देखें और जिनमें आपकी रुचि हो उनके लिए आवेदन करें।",
+  "noHiredJobs": "कोई हायर की गई नौकरी नहीं",
+  "noHiredJobsSub": "आपको अभी तक किसी भी नौकरी के लिए हायर नहीं किया गया है।\nआवेदन करते रहें और अपनी प्रोफ़ाइल में सुधार करें!",
+  "profileImage": "प्रोफ़ाइल छवि",
+  "fileSizeError": "फ़ाइल का आकार 5MB से कम होना चाहिए",
+  "changeProfileImage": "प्रोफ़ाइल छवि बदलें",
+  "addProfileImage": "प्रोफ़ाइल छवि जोड़ें",
+  "delete": "हटाएं",
+  "fullName": "पूरा नाम *",
+  "nameRequired": "नाम अनिवार्य है",
+  "emailLabelShort": "ईमेल *",
+  "emailRequired": "ईमेल अनिवार्य है",
+  "invalidEmail": "एक वैध ईमेल पता दर्ज करें",
+  "phoneLabelShort": "फ़ोन *",
+  "phoneRequired": "फ़ोन अनिवार्य है",
+  "phoneDigitsOnly": "फ़ोन नंबर में केवल अंक होने चाहिए",
+  "phoneLengthError": "फ़ोन नंबर ठीक 10 अंकों का होना चाहिए",
+  "cityAndState": "शहर और राज्य",
+  "gettingLocation": "स्थान प्राप्त किया जा रहा है...",
+  "locationUpdateSuccess": "स्थान सफलतापूर्वक अपडेट किया गया",
+  "locationFetchError": "स्थान प्राप्त करने में विफल",
+  "gpsDisabled": "जीपीएस बंद है। कृपया इसे सक्षम करें।",
+  "save": "सहेजें",
+  "generalInfo": "सामान्य जानकारी",
+  "skillsExpertise": "कौशल और विशेषज्ञता",
+  "workExperienceLabel": "कार्य अनुभव",
+  "socials": "सोशल मीडिया",
+  "resumeLabel": "रिज्यूमे",
+  "noInformationAdded": "कोई जानकारी नहीं जोड़ी गई",
+  "addGeneralInfoSubtitle": "अपनी प्रोफ़ाइल पूरी करने के लिए सामान्य जानकारी जोड़ें",
+  "gender": "लिंग",
+  "dateOfBirth": "जन्म तिथि",
+  "aadharNumber": "आधार नंबर",
+  "noSkillsSubtitle": "अपनी विशेषज्ञता दिखाने के लिए अपने कौशल जोड़ें",
+  "noExperienceAdded": "कोई अनुभव नहीं जोड़ा गया",
+  "addExperienceSubtitle": "अपनी प्रोफ़ाइल बनाने के लिए कार्य अनुभव जोड़ें",
+  "noEducationAdded": "कोई शिक्षा नहीं जोड़ी गई",
+  "addEducationSubtitle": "अपनी शैक्षिक पृष्ठभूमि जोड़ें",
+  "noResumeUploaded": "कोई रिज्यूमे अपलोड नहीं किया गया",
+  "addResumeSubtitle": "नौकरियों के लिए आवेदन करने के लिए अपना रिज्यूमे अपलोड करें",
+  "noCertificatesAdded": "कोई प्रमाणपत्र नहीं जोड़ा गया",
+  "addCertificatesSubtitle": "अपने प्रमाणन प्रदर्शित करें",
+  "male": "पुरुष",
+  "female": "महिला",
+  "other": "अन्य",
+  "qualification": "योग्यता",
+  "institute": "संस्थान",
+  "startYear": "शुरुआत का वर्ष",
+  "endYear": "समाप्ति का वर्ष",
+  "cgpa": "सीजीपीए/प्रतिशत",
+  "jobTitle": "पद का शीर्षक",
+  "company": "कंपनी",
+  "startDate": "शुरुआत की तारीख",
+  "endDate": "समाप्ति की तारीख",
+  "description": "विवरण",
+  "currentlyWorking": "वर्तमान में कार्यरत",
+  "isPursuing": "वर्तमान में अध्ययनरत",
+  "addLanguage": "भाषा जोड़ें",
+  "selectDate": "तारीख चुनें",
+  "languages": "भाषाएँ",
+  "aadharLengthError": "आधार नंबर 12 अंकों का होना चाहिए",
+  "aadharDigitsOnly": "आधार नंबर में केवल अंक होने चाहिए",
+  "add": "जोड़ें",
+  "fillExperienceError": "कृपया प्रत्येक अनुभव के लिए कंपनी, पद और शुरुआत की तारीख भरें।",
+  "fillEducationError": "योग्यता और संस्थान अनिवार्य हैं।",
+  "fileSizeError10MB": "फ़ाइल का आकार 10MB से कम होना चाहिए",
+  "uploadResume": "रिज्यूमे अपलोड करें",
+  "updateResume": "रिज्यूमे अपडेट करें",
+  "noImageSelected": "कोई फोटो नहीं चुनी गई",
+  "uploadImage": "फोटो अपलोड करें",
+  "close": "बंद करें",
+  "unsavedChanges": "बिना सहेजे गए परिवर्तन",
+  "discard": "खारिज करें",
+  "saveChanges": "परिवर्तन सहेजें",
+  "addExperience": "अनुभव जोड़ें",
+  "currentlyPursuing": "वर्तमान में अध्ययनरत",
+  "year1": "प्रथम वर्ष",
+  "year2": "द्वितीय वर्ष",
+  "year3": "तृतीय वर्ष",
+  "year4": "चतुर्थ वर्ष",
+  "addEducation": "शिक्षा जोड़ें",
+  "noFileSelected": "कोई फ़ाइल नहीं चुनी गई",
+  "uploadCertificate": "प्रमाणपत्र अपलोड करें",
+  "addSocialLink": "सोशल लिंक जोड़ें",
+  "preview": "पूर्वावलोकन",
+  "download": "डाउनलोड करें",
+  "failedToLoadImage": "फोटो लोड करने में विफल",
+  "unsavedChangesMsg": "आपके पास बिना सहेजे गए परिवर्तन हैं। आप क्या करना चाहेंगे?",
+  "allCourses": "सभी कोर्स",
+  "savedCourses": "सेव किए गए कोर्स",
+  "noCoursesFound": "कोई कोर्स नहीं मिला",
+  "noSavedCoursesFound": "कोई सेव किया गया कोर्स नहीं मिला",
+  "selectFilter": "{filter} चुनें",
+  "courseView": "कोर्स देखें",
+  "levelsLabel": "स्तर",
+  "browseCourses": "कोर्स खोजें",
+  "online": "ऑनलाइन",
+  "offline": "ऑफलाइन",
+  "saved": "सेव किया गया",
+  "email": "ईमेल",
+  "phone": "फोन",
+  "address": "पता",
+  "aboutJobsahi": "JOBSAHI के बारे में",
+  "ourMission": "हमारा लक्ष्य",
+  "companyInformation": "कंपनी की जानकारी",
+  "founded": "स्थापना",
+  "industry": "उद्योग",
+  "headquarter": "मुख्यालय",
+  "specialization": "विशेषज्ञता",
+  "weAreHereToHelp": "हम यहाँ मदद के लिए हैं",
+  "contactInformation": "संपर्क जानकारी",
+  "website": "वेबसाइट",
+  "visitWebsite": "वेबसाइट देखें",
+  "quickLinks": "त्वरित लिंक",
+  "openWhatsapp": "व्हाट्सएप खोलें",
+  "visitFacebook": "फेसबुक पेज देखें",
+  "visitInstagram": "इंस्टाग्राम प्रोफाइल देखें",
+  "visitYoutube": "यूट्यूब चैनल देखें",
+  "tellUsImprove": "हमें बताएं कि आपको क्या पसंद है और हम कैसे सुधार कर सकते हैं",
+  "sendFeedback": "प्रतिक्रिया भेजें",
+  "subject": "विषय",
+  "hintFeedback": "अपनी प्रतिक्रिया यहाँ दर्ज करें...",
+  "submitFeedback": "प्रतिक्रिया भेजें",
+  "minCharsRequired": "कम से कम {count} अक्षर आवश्यक हैं",
+  "charsCount": "अक्षर: {count}/{total}",
+  "privacyPolicy": "गोपनीयता नीति",
+  "termsConditions": "नियम और शर्तें",
+  "consent": "सहमति",
+  "infoWeCollect": "हम जो जानकारी एकत्र करते हैं",
+  "locationInfo": "स्थान की जानकारी (वैकल्पिक)",
+  "weDoNotCollect": "हम क्या एकत्र नहीं करते हैं",
+  "howWeUseInfo": "हम आपकी जानकारी का उपयोग कैसे करते हैं",
+  "infoSharing": "जानकारी साझा करना",
+  "dataRetention": "डेटा प्रतिधारण",
+  "dataControlDeletion": "डेटा नियंत्रण और हटाना",
+  "childrensPrivacy": "बच्चों की गोपनीयता",
+  "changesToPolicy": "नीति में परिवर्तन",
+  "acceptanceOfTerms": "शर्तों की स्वीकृति",
+  "descriptionOfServices": "सेवाओं का विवरण",
+  "userAccounts": "उपयोगकर्ता खाते",
+  "userContent": "उपयोगकर्ता सामग्री",
+  "jobApplications": "नौकरी के आवेदन",
+  "limitationOfLiability": "दायित्व की सीमा",
+  "termination": "समाप्ति",
+  "governingLaw": "शासी कानून",
+  "changesToTerms": "नियमों में परिवर्तन",
+  "dataDeletion": "डेटा हटाना",
+  "consentContent": "JobSahi का उपयोग करके, आप इस गोपनीयता नीति से सहमत होते हैं।",
+  "infoWeCollectContent": "2.1 उपयोगकर्ता द्वारा सीधे प्रदान की गई जानकारी: नाम, ईमेल पता, मोबाइल नंबर, शहर/राज्य, शैक्षिक योग्यता, कार्य अनुभव, कौशल, नौकरी की प्राथमिकताएं, बायोडाटा/सीवी, प्रोफाइल इमेज, उपलब्धि प्रमाण पत्र।",
+  "locationInfoContent": "2.2 JobSahi आपकी लोकेशन तभी एक्सेस कर सकता है जब आप अनुमति दें, केवल आपके पास की नौकरियों का पता लगाने के लिए।",
+  "weDoNotCollectContent": "2.3 हम आईपी ट्रैकिंग, डिवाइस पहचान, ब्राउज़र इतिहास या ऐप उपयोग लॉग एकत्र नहीं करते हैं।",
+  "howWeUseInfoContent": "3. आपका खाता बनाने, नौकरियों के लिए आवेदन करने और भर्तीकर्ताओं के साथ आपका प्रोफाइल साझा करने के लिए।",
+  "infoSharingContent": "4. जब आप आवेदन करते हैं तो भर्तीकर्ताओं के साथ, और कानून द्वारा आवश्यक होने पर अधिकारियों के साथ। हम आपका डेटा बेचते नहीं हैं।",
+  "dataRetentionContent": "5. आपकी जानकारी तब तक सुरक्षित रखी जाती है जब तक आपका खाता सक्रिय है।",
+  "dataControlDeletionContent": "6. आप अपना डेटा अपने खाते में प्रबंधित कर सकते हैं। खाता हटाने के लिए: Info@jobsahi.com या 6262604110 पर संपर्क करें।",
+  "childrensPrivacyContent": "JobSahi 16 वर्ष से कम उम्र के उपयोगकर्ताओं के लिए नहीं है।",
+  "changesToPolicyContent": "यह नीति समय-समय पर अपडेट की जा सकती है।",
+  "contact": "संपर्क",
+  "contactContent": "किसी भी प्रश्न के लिए संपर्क करें: ईमेल: Info@jobsahi.com, फोन: 6262604110",
+  "acceptanceOfTermsContent": "JobSahi का उपयोग करके, आप इन नियमों और शर्तों से सहमत होते हैं।",
+  "descriptionOfServicesContent": "JobSahi एक नौकरी पोर्टल मंच प्रदान करता है जिसमें शामिल हैं: नौकरी खोज, बायोडाटा अपलोड और प्रोफाइल बनाना, और भर्तीकर्ता संचार।",
+  "userAccountsContent": "आपको सटीक विवरण प्रदान करना चाहिए, न्यूनतम आयु 16 वर्ष होनी चाहिए। आप अपनी खाता गतिविधि के लिए जिम्मेदार हैं।",
+  "locationPermissionContent": "लोकेशन का उपयोग तभी किया जाता है जब आप अनुमति दें, ताकि आपको पास की नौकरियां दिखाई जा सकें।",
+  "userContentContent": "बायोडाटा, प्रोफाइल इमेज और अनुभव जानकारी। आप अपनी सामग्री के स्वामी हैं।",
+  "jobApplicationsContent": "JobSahi रोजगार की गारंटी नहीं देता है। भर्तीकर्ता भर्ती निर्णयों के लिए जिम्मेदार हैं।",
+  "privacyTermsContent": "आपकी जानकारी हमारी गोपनीयता नीति के अनुसार संभाली जाती है।",
+  "dataDeletionTermsContent": "आप अपना डेटा हटा सकते हैं या पूर्ण खाता हटाने का अनुरोध कर सकते हैं।",
+  "limitationOfLiabilityContent": "प्लेटफॉर्म 'जैसा है' आधार पर प्रदान किया जाता है।",
+  "terminationContent": "नीति उल्लंघन या दुरुपयोग के लिए आपका खाता समाप्त किया जा सकता है।",
+  "governingLawContent": "ये शर्तें भारत के कानूनों द्वारा शासित हैं।",
+  "changesToTermsContent": "ये शर्तें समय-समय पर अपडेट की जा सकती हैं।"
 }

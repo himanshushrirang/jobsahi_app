@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../features/home/bloc/home_bloc.dart';
 import '../../../features/home/bloc/home_event.dart';
@@ -34,7 +35,7 @@ class SearchFilterBar extends StatefulWidget {
 
   const SearchFilterBar({
     super.key,
-    this.searchHint = 'नौकरी खोजें',
+    this.searchHint = '',
     this.searchController,
     this.onSearchChanged,
     this.onSearchCleared,
@@ -214,7 +215,7 @@ class SearchFilterBarWithBloc extends StatelessWidget {
   /// Search hint text
   final String searchHint;
 
-  const SearchFilterBarWithBloc({super.key, this.searchHint = 'नौकरी खोजें'});
+  const SearchFilterBarWithBloc({super.key, this.searchHint = ''});
 
   @override
   Widget build(BuildContext context) {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class PrivacyPolicyPage extends StatelessWidget {
   const PrivacyPolicyPage({super.key});
@@ -62,9 +63,9 @@ class PrivacyPolicyPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "Privacy Policy",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.privacyPolicy,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: AppConstants.textPrimaryColor,
@@ -99,89 +100,78 @@ class PrivacyPolicyPage extends StatelessWidget {
                       const SizedBox(height: 20),
                       _buildCardSection(
                         child: _buildSection(
-                          title: 'Consent',
-                          content:
-                              'By using JobSahi, you agree to this Privacy Policy.',
+                          title: context.l10n.consent,
+                          content: context.l10n.consentContent,
                         ),
                       ),
                       const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'Information We Collect',
-                        content:
-                            '2.1 Information provided directly by the user: Name, Email address, Mobile number, City/State (if provided manually), Educational qualifications, Work experience, Skills, Job preferences, Resume/CV, Profile image, Achievement certificates.',
+                        title: context.l10n.infoWeCollect,
+                        content: context.l10n.infoWeCollectContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'Location Information (optional)',
-                        content:
-                            '2.2 JobSahi may access your location only in the following condition: when you give permission for location access, to detect current location using GPS, only if you don\'t want to manually enter your address/location. You have full control: you can allow or deny GPS permission, the app works even if location permission is denied, you can turn off permission anytime from phone settings. We do not continuously track location in background.',
+                        title: context.l10n.locationInfo,
+                        content: context.l10n.locationInfoContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'We do NOT collect',
-                        content:
-                            '2.3 We do NOT collect: IP tracking data, device identification for tracking, browser history, app usage analytics logs, pages viewed history.',
+                        title: context.l10n.weDoNotCollect,
+                        content: context.l10n.weDoNotCollectContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'How We Use Your Information',
-                        content:
-                            '3. To create and manage your account, to help you apply for jobs, to show nearby or relevant jobs (if location permission is allowed), to share your profile with recruiters when you apply.',
+                        title: context.l10n.howWeUseInfo,
+                        content: context.l10n.howWeUseInfoContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'Information Sharing',
-                        content:
-                            '4. Recruiters when you apply for jobs, authorities when required by law. We do not sell your personal data.',
+                        title: context.l10n.infoSharing,
+                        content: context.l10n.infoSharingContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'Data Retention',
-                        content:
-                            '5. Your information is stored as long as your account is active or until you request deletion.',
+                        title: context.l10n.dataRetention,
+                        content: context.l10n.dataRetentionContent,
                       ),
                     ),
                     const SizedBox(height: 20),
                     _buildCardSection(
                       child: _buildSection(
-                        title: 'Data Control and Deletion',
-                        content:
-                            '6. You can manage your data in your account: edit or delete personal profile details, edit or delete resume, edit or delete profile image, edit or delete achievement certificates. To permanently delete your account and all data: Email: Info@jobsahi.com, Phone: 6262604110. Your account will be deleted within 30 days.',
+                        title: context.l10n.dataControlDeletion,
+                        content: context.l10n.dataControlDeletionContent,
                       ),
                     ),
                       const SizedBox(height: 20),
                       _buildCardSection(
                         child: _buildSection(
-                          title: 'Children\'s Privacy',
-                          content:
-                              'JobSahi is not intended for users under 16 years of age.',
+                          title: context.l10n.childrensPrivacy,
+                          content: context.l10n.childrensPrivacyContent,
                         ),
                       ),
                       const SizedBox(height: 20),
                       _buildCardSection(
                         child: _buildSection(
-                          title: 'Changes to Policy',
-                          content:
-                              'This policy may be updated from time to time.',
+                          title: context.l10n.changesToPolicy,
+                          content: context.l10n.changesToPolicyContent,
                         ),
                       ),
                       const SizedBox(height: 20),
                       _buildCardSection(
                         child: _buildSection(
-                          title: 'Contact',
-                          content:
-                              'For any questions, contact us: Email: Info@jobsahi.com, Phone: 6262604110',
+                          title: context.l10n.contact,
+                          content: context.l10n.contactContent,
                         ),
                       ),
                       const SizedBox(height: 40),

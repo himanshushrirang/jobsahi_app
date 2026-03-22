@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class AboutPage extends StatelessWidget {
   const AboutPage({super.key});
@@ -46,9 +47,9 @@ class AboutPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "About JOBSAHI",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.aboutJobsahi,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: AppConstants.textPrimaryColor,
@@ -69,11 +70,11 @@ class AboutPage extends StatelessWidget {
                     const SizedBox(height: 20),
 
                     /// Mission section
-                    _buildMissionSection(),
+                    _buildMissionSection(context),
                     const SizedBox(height: 20),
 
                     /// Company info section
-                    _buildCompanyInfoSection(),
+                    _buildCompanyInfoSection(context),
                     const SizedBox(height: 40),
                   ],
                 ),
@@ -86,7 +87,7 @@ class AboutPage extends StatelessWidget {
   }
 
   /// Builds the mission section with modern styling
-  Widget _buildMissionSection() {
+  Widget _buildMissionSection(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -99,8 +100,8 @@ class AboutPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Our Mission',
-            style: TextStyle(
+            context.l10n.ourMission,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppConstants.textPrimaryColor,
@@ -153,7 +154,7 @@ class AboutPage extends StatelessWidget {
   }
 
   /// Builds the company info section with modern styling
-  Widget _buildCompanyInfoSection() {
+  Widget _buildCompanyInfoSection(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
@@ -166,8 +167,8 @@ class AboutPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Company Information',
-            style: TextStyle(
+            context.l10n.companyInformation,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppConstants.textPrimaryColor,
@@ -175,21 +176,21 @@ class AboutPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          _buildInfoRow(Icons.business, 'Company', 'Satpuda Group'),
+          _buildInfoRow(Icons.business, context.l10n.company, 'Satpuda Group'),
           const SizedBox(height: 8),
-          _buildInfoRow(Icons.calendar_today, 'Founded', '2004'),
+          _buildInfoRow(Icons.calendar_today, context.l10n.founded, '2004'),
           const SizedBox(height: 8),
           _buildInfoRow(
             Icons.work,
-            'Industry',
+            context.l10n.industry,
             'Technical Education & Job Placement',
           ),
           const SizedBox(height: 8),
-          _buildInfoRow(Icons.location_on, 'Headquarter', 'Balaghat (MP) 481001, India'),
+          _buildInfoRow(Icons.location_on, context.l10n.headquarter, 'Balaghat (MP) 481001, India'),
           const SizedBox(height: 8),
           _buildInfoRow(
             Icons.school,
-            'Specialization',
+            context.l10n.specialization,
             'IT, Polytechnic, Skill Development',
           ),
         ],

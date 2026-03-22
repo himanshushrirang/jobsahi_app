@@ -23,6 +23,9 @@ import '../bloc/profile_state.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
 import '../../auth/bloc/auth_state.dart';
+import '../../settings/bloc/settings_event.dart' hide LogoutEvent;
+import '../../settings/bloc/settings_bloc.dart' hide LogoutEvent;
+import '../../../core/extensions/localization_extension.dart';
 
 class MenuScreen extends StatefulWidget {
   const MenuScreen({super.key});
@@ -365,9 +368,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           appBar: AppBar(
             backgroundColor: AppConstants.cardBackgroundColor,
             elevation: 0,
-            title: const Text(
-              'Menu',
-              style: TextStyle(
+            title: Text(
+              context.l10n.menu,
+              style: const TextStyle(
                 color: AppConstants.textPrimaryColor,
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
@@ -414,13 +417,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
         }
 
         if (state is ProfileLoading) {
-          return const Padding(
-            padding: EdgeInsets.symmetric(vertical: AppConstants.largePadding),
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: AppConstants.largePadding),
             child: Center(
               child: JobsahiLoader(
                 size: 48,
                 strokeWidth: 3,
-                message: 'Loading profile...',
+                message: context.l10n.loadingProfile,
                 showMessage: true,
               ),
             ),
@@ -457,12 +460,12 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               ProfileHeaderCard(
-                name: fallbackUser['name'] ?? 'User Name',
+                name: fallbackUser['name'] ?? context.l10n.userNameLabel,
                 email: fallbackUser['email'] ?? 'user@email.com',
                 profileCompletion: completionPercent,
                 location:
                     _extractLocation(fallbackUser['location'] ?? '') ??
-                    'Location not provided',
+                    context.l10n.locationNotProvided,
                 profileImagePath: fallbackUser['profileImage'],
                 bio: _extractBio(fallbackUser['bio']),
                 onTap: () => context.push(AppRoutes.profileDetails),
@@ -484,9 +487,9 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
                   Icons.refresh,
                   color: AppConstants.primaryColor,
                 ),
-                label: const Text(
-                  'Retry',
-                  style: TextStyle(color: AppConstants.primaryColor),
+                label: Text(
+                  context.l10n.retry,
+                  style: const TextStyle(color: AppConstants.primaryColor),
                 ),
               ),
             ],
@@ -494,12 +497,12 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
         }
 
         // Default fallback while waiting for first state.
-        return const Padding(
-          padding: EdgeInsets.symmetric(vertical: AppConstants.largePadding),
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: AppConstants.largePadding),
           child: JobsahiLoader(
             size: 48,
             strokeWidth: 3,
-            message: 'Loading profile...',
+            message: context.l10n.loadingProfile,
             showMessage: true,
           ),
         );
@@ -531,7 +534,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
       return ProfileHeaderCard(
         name: userProfile['name']?.toString().isNotEmpty == true
             ? userProfile['name'] as String
-            : (UserData.currentUser['name'] ?? 'User Name'),
+            : (UserData.currentUser['name'] ?? context.l10n.userNameLabel),
         email: userProfile['email']?.toString().isNotEmpty == true
             ? userProfile['email'] as String
             : (UserData.currentUser['email'] ?? 'user@email.com'),
@@ -575,7 +578,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
                 snapshot.data != 'Location not provided'
             ? snapshot.data
             : null;
-        return headerCard(detectedLocation ?? 'Location not provided');
+        return headerCard(detectedLocation ?? context.l10n.locationNotProvided);
       },
     );
   }
@@ -586,49 +589,56 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
       children: [
         _buildOptionTile(
           icon: Icons.timeline,
-          title: 'Track Application / आवेदन ट्रैक करें',
+          title: context.l10n.trackApplication,
           onTap: () {
             context.push('${AppRoutes.applicationTracker}?fromProfile=true');
           },
         ),
         _buildOptionTile(
           icon: Icons.help_outline,
-          title: 'FAQs / सामान्य प्रश्न',
+          title: context.l10n.faqs,
           onTap: () {
             context.push(AppRoutes.faqs);
           },
         ),
         _buildOptionTile(
           icon: Icons.info_outline,
-          title: 'About / हमारे बारे में',
+          title: context.l10n.aboutUs,
           onTap: () {
             context.push(AppRoutes.about);
           },
         ),
         _buildOptionTile(
           icon: Icons.support_agent_outlined,
-          title: 'Contact Us / संपर्क करें',
+          title: context.l10n.contactUs,
           onTap: () {
             context.push(AppRoutes.contactUs);
           },
         ),
         _buildOptionTile(
           icon: Icons.feedback_outlined,
-          title: 'Feedback / प्रतिक्रिया',
+          title: context.l10n.feedback,
           onTap: () {
             context.push(AppRoutes.feedback);
           },
         ),
         _buildOptionTile(
+          icon: Icons.language,
+          title: context.l10n.language,
+          onTap: () {
+            _showLanguageDialog(context);
+          },
+        ),
+        _buildOptionTile(
           icon: Icons.settings_outlined,
-          title: 'Settings / सेटिंग्स',
+          title: context.l10n.settings,
           onTap: () {
             context.push(AppRoutes.settings);
           },
         ),
         _buildOptionTile(
           icon: Icons.logout,
-          title: 'Logout / लॉगआउट',
+          title: context.l10n.logout,
           onTap: () {
             _showLogoutDialog(context);
           },
@@ -695,6 +705,109 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     );
   }
 
+  /// Shows language selection dialog
+  void _showLanguageDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => BlocBuilder<SettingsBloc, SettingsState>(
+        builder: (context, state) {
+          Locale? currentLocale;
+          if (state is SettingsLoaded) {
+            currentLocale = state.locale;
+          } else if (state is LanguageUpdatedState) {
+            currentLocale = state.locale;
+          }
+
+          return AlertDialog(
+            backgroundColor: Colors.white,
+            title: Text(
+              context.l10n.language,
+              style: const TextStyle(fontWeight: FontWeight.bold),
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _buildLanguageOption(
+                  context,
+                  title: 'English',
+                  locale: const Locale('en', 'US'),
+                  isSelected: currentLocale?.languageCode == 'en',
+                  onTap: () {
+                    context.read<SettingsBloc>().add(
+                          const UpdateLanguageEvent(locale: Locale('en', 'US')),
+                        );
+                    Navigator.of(dialogContext).pop();
+                  },
+                ),
+                const SizedBox(height: 12),
+                _buildLanguageOption(
+                  context,
+                  title: 'हिंदी (Hindi)',
+                  locale: const Locale('hi', 'IN'),
+                  isSelected: currentLocale?.languageCode == 'hi',
+                  onTap: () {
+                    context.read<SettingsBloc>().add(
+                          const UpdateLanguageEvent(locale: Locale('hi', 'IN')),
+                        );
+                    Navigator.of(dialogContext).pop();
+                  },
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildLanguageOption(
+    BuildContext context, {
+    required String title,
+    required Locale locale,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isSelected ? AppConstants.primaryColor.withValues(alpha: 0.05) : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: isSelected ? AppConstants.primaryColor : Colors.grey.shade300,
+            width: isSelected ? 2 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              Icons.language,
+              color: isSelected ? AppConstants.primaryColor : Colors.grey,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  color: isSelected ? AppConstants.primaryColor : Colors.black,
+                  fontSize: 16,
+                ),
+              ),
+            ),
+            if (isSelected)
+              const Icon(Icons.check_circle, color: AppConstants.primaryColor),
+          ],
+        ),
+      ),
+    );
+  }
+
   /// Shows logout confirmation dialog
   void _showLogoutDialog(BuildContext context) {
     showDialog(
@@ -753,7 +866,7 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                 children: [
                   if (!_isLoggingOut) ...[
                     Text(
-                      'Logout',
+                      context.l10n.logout,
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -768,12 +881,12 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                       ? JobsahiLoader(
                           size: 50,
                           strokeWidth: 4,
-                          message: 'Logging out',
+                          message: context.l10n.loggingOut,
                           showMessage: true,
                         )
-                      : const Text(
-                          'Are you sure you want to logout?',
-                          style: TextStyle(fontSize: 16, color: Colors.black87),
+                      : Text(
+                          context.l10n.logoutConfirm,
+                          style: const TextStyle(fontSize: 16, color: Colors.black87),
                           textAlign: TextAlign.center,
                         ),
                 ],
@@ -796,9 +909,9 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                         backgroundColor: Colors.transparent,
                         foregroundColor: Colors.black54,
                       ),
-                      child: const Text(
-                        'Cancel',
-                        style: TextStyle(fontSize: 16, color: Colors.black54),
+                      child: Text(
+                        context.l10n.cancel,
+                        style: const TextStyle(fontSize: 16, color: Colors.black54),
                       ),
                     ),
                   ),
@@ -814,9 +927,9 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                         backgroundColor: Colors.transparent,
                         foregroundColor: AppConstants.errorColor,
                       ),
-                      child: const Text(
-                        'Logout',
-                        style: TextStyle(
+                      child: Text(
+                        context.l10n.logout,
+                        style: const TextStyle(
                           fontSize: 16,
                           color: AppConstants.errorColor,
                           fontWeight: FontWeight.w500,

@@ -15,6 +15,7 @@ import '../../../core/di/injection_container.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/services/course_sharing_service.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class CourseDetailsPage extends StatelessWidget {
   final Map<String, dynamic> course;
@@ -119,7 +120,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             child: Scaffold(
               backgroundColor: AppConstants.cardBackgroundColor,
               appBar: SimpleAppBar(
-                title: 'Course Details',
+                title: context.l10n.courseDetailsTitle,
                 showBackButton: true,
                 onBack: () => _handleBackNavigation(context),
               ),
@@ -281,9 +282,9 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
                                 size: 20,
                               ),
                               const SizedBox(height: 2),
-                              const Text(
-                                'Share',
-                                style: TextStyle(
+                              Text(
+                                context.l10n.shareBtn,
+                                style: const TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey,
                                   fontWeight: FontWeight.w500,
@@ -354,7 +355,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
                 if (currentCourse['id'] != null) ...[
                   const SizedBox(height: 6),
                   Text(
-                    'Course ID: ${currentCourse['id']}',
+                    context.l10n.courseId(currentCourse['id'].toString()),
                     style: const TextStyle(
                       fontSize: 12,
                       color: AppConstants.textSecondaryColor,
@@ -397,7 +398,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
       if (courseId.isEmpty) {
         TopSnackBar.showError(
           context,
-          message: 'Unable to share course. Course ID not found.',
+          message: context.l10n.unableToShareCourse,
         );
         return;
       }
@@ -415,7 +416,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
       if (mounted) {
         TopSnackBar.showError(
           context,
-          message: 'Failed to share course: ${e.toString()}',
+          message: context.l10n.failedToShareCourse(e.toString()),
         );
       }
     }
@@ -431,15 +432,15 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
           bottom: BorderSide(color: Colors.grey.shade200),
         ),
       ),
-      child: const TabBar(
+      child: TabBar(
         labelColor: AppConstants.textPrimaryColor,
         unselectedLabelColor: AppConstants.textSecondaryColor,
         indicatorColor: AppConstants.primaryColor,
         indicatorWeight: 3,
-        labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         tabs: [
-          Tab(text: 'About'),
-          Tab(text: 'Institute'),
+          Tab(text: context.l10n.aboutTab),
+          Tab(text: context.l10n.instituteTab),
         ],
       ),
     );
@@ -482,9 +483,9 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'About the course',
-                  style: TextStyle(
+                Text(
+                  context.l10n.aboutTheCourse,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
@@ -494,7 +495,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
                 Text(
                   currentCourse['description']?.toString() ??
                       currentCourse['module_description']?.toString() ??
-                      'No description available.',
+                      context.l10n.noDescAvailable,
                   style: const TextStyle(
                     fontSize: 14,
                     height: 1.5,
@@ -518,16 +519,16 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Course Information',
-                  style: TextStyle(
+                Text(
+                  context.l10n.courseInformation,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
                   ),
                 ),
                 const SizedBox(height: AppConstants.defaultPadding),
-                _buildSimpleCourseInformation(currentCourse),
+                _buildSimpleCourseInformation(context, currentCourse),
               ],
             ),
           ),
@@ -547,16 +548,16 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Skills Covered',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.skillsCovered,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppConstants.textPrimaryColor,
                     ),
                   ),
                   const SizedBox(height: AppConstants.defaultPadding),
-                  _buildSkillsList(currentCourse),
+                  _buildSkillsList(context, currentCourse),
                 ],
               ),
             ),
@@ -567,16 +568,16 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
   }
 
   /// Builds simple course information section with icons
-  Widget _buildSimpleCourseInformation(Map<String, dynamic> currentCourse) {
-    final courseName = currentCourse['title']?.toString() ?? 'Course Name';
+  Widget _buildSimpleCourseInformation(BuildContext context, Map<String, dynamic> currentCourse) {
+    final courseName = currentCourse['title']?.toString() ?? context.l10n.courseName;
     final fee = currentCourse['fees'] != null
         ? '₹${currentCourse['fees'].toString()}'
-        : 'Fee not specified';
+        : context.l10n.feeNotSpecified;
     final duration =
-        currentCourse['duration']?.toString() ?? 'Duration not specified';
-    final mode = currentCourse['mode']?.toString() ?? 'Mode not specified';
+        currentCourse['duration']?.toString() ?? context.l10n.durationNotSpecified;
+    final mode = currentCourse['mode']?.toString() ?? context.l10n.modeNotSpecified;
     final category =
-        currentCourse['category']?.toString() ?? 'Category not specified';
+        currentCourse['category']?.toString() ?? context.l10n.categoryNotSpecified;
     final instructor = currentCourse['instructor_name']?.toString();
 
     return Column(
@@ -587,7 +588,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _buildInfoItemWithIcon(
             Icons.school,
-            'Course Name',
+            context.l10n.courseName,
             courseName,
             maxLines: 2,
           ),
@@ -596,7 +597,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
         // Fee
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _buildInfoItemWithIcon(Icons.currency_rupee, 'Fee', fee),
+          child: _buildInfoItemWithIcon(Icons.currency_rupee, context.l10n.feeLabel, fee),
         ),
 
         // Duration
@@ -604,7 +605,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _buildInfoItemWithIcon(
             Icons.access_time,
-            'Duration',
+            context.l10n.durationLabel,
             duration,
           ),
         ),
@@ -614,11 +615,11 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _buildInfoItemWithIcon(
             Icons.computer,
-            'Mode',
+            context.l10n.modeLabel,
             mode == 'online'
-                ? 'Online'
+                ? context.l10n.online
                 : mode == 'offline'
-                ? 'Offline'
+                ? context.l10n.offline
                 : mode,
           ),
         ),
@@ -626,7 +627,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
         // Category
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _buildInfoItemWithIcon(Icons.category, 'Category', category),
+          child: _buildInfoItemWithIcon(Icons.category, context.l10n.categoryLabel, category),
         ),
 
         // Instructor
@@ -635,7 +636,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.person_outline,
-              'Instructor',
+              context.l10n.instructorLabel,
               instructor,
             ),
           ),
@@ -647,7 +648,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.people_outline,
-              'Batch Limit',
+              context.l10n.batchLimitLabel,
               currentCourse['batch_limit'].toString(),
             ),
           ),
@@ -656,8 +657,8 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
         if (currentCourse['certification_allowed'] == true)
           _buildInfoItemWithIcon(
             Icons.verified,
-            'Certification',
-            'Certificate provided',
+            context.l10n.certificationLabel,
+            context.l10n.certProvided,
           ),
       ],
     );
@@ -720,7 +721,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
   }
 
   /// Builds skills list
-  Widget _buildSkillsList(Map<String, dynamic> currentCourse) {
+  Widget _buildSkillsList(BuildContext context, Map<String, dynamic> currentCourse) {
     final List<dynamic> skills =
         currentCourse['skills_list'] as List<dynamic>? ?? [];
 
@@ -732,9 +733,9 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: const Text(
-          'No skills information available.',
-          style: TextStyle(
+        child: Text(
+          context.l10n.noSkillsInfo,
+          style: const TextStyle(
             color: AppConstants.textSecondaryColor,
             fontSize: 14,
           ),
@@ -814,9 +815,9 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Institute Information',
-                  style: TextStyle(
+                Text(
+                  context.l10n.instituteInformation,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
@@ -825,7 +826,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
                 const SizedBox(height: AppConstants.defaultPadding),
                 _buildInfoItemWithIcon(
                   Icons.school,
-                  'Institute Name',
+                  context.l10n.instituteNameLabel,
                   instituteName,
                   maxLines: 2,
                 ),
@@ -833,7 +834,7 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
                   const SizedBox(height: 12),
                   _buildInfoItemWithIcon(
                     Icons.tag,
-                    'Institute ID',
+                    context.l10n.instituteIdLabel,
                     instituteId,
                   ),
                 ],
@@ -874,12 +875,12 @@ class _CourseDetailsPageViewState extends State<_CourseDetailsPageView> {
             // TODO: Implement enrollment functionality
             TopSnackBar.showInfo(
               context,
-              message: 'Enrollment functionality coming soon',
+              message: context.l10n.enrollmentComingSoon,
             );
           },
-          child: const Text(
-            'Enroll Now',
-            style: TextStyle(
+          child: Text(
+            context.l10n.enrollNow,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: Colors.white,

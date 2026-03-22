@@ -50,7 +50,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     final appPreferences = AppPreferences.instance;
     return AuthRepositoryImpl(
       apiService: apiService,
-      tokenStorage: appPreferences,
+      appPreferences: appPreferences,
     );
   }
 

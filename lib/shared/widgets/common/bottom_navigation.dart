@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class CustomBottomNavigation extends StatelessWidget {
   /// Currently selected index
@@ -28,36 +29,36 @@ class CustomBottomNavigation extends StatelessWidget {
       type: BottomNavigationBarType.fixed,
       currentIndex: currentIndex,
       onTap: onTap,
-      items: _buildNavigationItems(),
+      items: _buildNavigationItems(context),
     );
   }
 
   /// Builds the navigation items for the bottom navigation bar
-  List<BottomNavigationBarItem> _buildNavigationItems() {
+  List<BottomNavigationBarItem> _buildNavigationItems(BuildContext context) {
     return [
       BottomNavigationBarItem(
         icon: Icon(currentIndex == 0 ? Icons.home : Icons.home_outlined),
-        label: AppConstants.homeLabel,
+        label: context.l10n.home,
       ),
       BottomNavigationBarItem(
         icon: Icon(currentIndex == 1 ? Icons.school : Icons.school_outlined),
-        label: AppConstants.coursesLabel,
+        label: context.l10n.courses,
       ),
       BottomNavigationBarItem(
         icon: Icon(
           currentIndex == 2 ? Icons.business_center : Icons.business_center_outlined,
         ),
-        label: AppConstants.campusDriveLabel,
+        label: context.l10n.campusDrive,
       ),
       BottomNavigationBarItem(
         icon: Icon(
           currentIndex == 3 ? Icons.assignment : Icons.assignment_outlined,
         ),
-        label: AppConstants.applicationsLabel,
+        label: context.l10n.tracker,
       ),
       BottomNavigationBarItem(
         icon: Icon(currentIndex == 4 ? Icons.person : Icons.person_outline),
-        label: AppConstants.profileLabel,
+        label: context.l10n.profile,
       ),
     ];
   }

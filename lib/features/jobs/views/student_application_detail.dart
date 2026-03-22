@@ -5,6 +5,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class StudentApplicationDetailScreen extends StatefulWidget {
   final String applicationId;
@@ -108,8 +109,8 @@ class _StudentApplicationDetailScreenState
     
     // Determine title based on navigation source
     final title = navigationSource == 'hired_jobs' 
-        ? 'Hired Job Details'
-        : 'Application Detail';
+        ? context.l10n.hiredJobDetails
+        : context.l10n.applicationDetail;
 
     return Scaffold(
       backgroundColor: AppConstants.cardBackgroundColor,
@@ -133,8 +134,7 @@ class _StudentApplicationDetailScreenState
             if (snapshot.hasError) {
               return _buildErrorState(
                 context,
-                snapshot.error?.toString() ??
-                    'Failed to load application detail.',
+                snapshot.error?.toString() ?? context.l10n.failedToLoadAppDetail,
               );
             }
 
@@ -185,7 +185,7 @@ class _StudentApplicationDetailScreenState
                   borderRadius: BorderRadius.circular(8),
                 ),
               ),
-              child: const Text('Retry'),
+              child: Text(context.l10n.retry),
             ),
           ],
         ),
@@ -426,9 +426,9 @@ class _StudentApplicationDetailScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Job Information',
-            style: TextStyle(
+          Text(
+            context.l10n.jobInformation,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -448,18 +448,18 @@ class _StudentApplicationDetailScreenState
             const Divider(),
             const SizedBox(height: AppConstants.defaultPadding),
           ],
-          _buildInfoRow(Icons.location_on, 'Location', location),
+          _buildInfoRow(Icons.location_on, context.l10n.location, location),
           const SizedBox(height: 12),
-          _buildInfoRow(Icons.work, 'Job Type', jobType),
+          _buildInfoRow(Icons.work, context.l10n.jobType, jobType),
           const SizedBox(height: 12),
-          _buildInfoRow(Icons.currency_rupee, 'Salary', salary),
+          _buildInfoRow(Icons.currency_rupee, context.l10n.salary, salary),
           if (experience.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.trending_up, 'Experience', experience),
+            _buildInfoRow(Icons.trending_up, context.l10n.experience, experience),
           ],
           if (skills.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.code, 'Skills Required', skills),
+            _buildInfoRow(Icons.code, context.l10n.skillsRequired, skills),
           ],
         ],
       ),
@@ -496,25 +496,25 @@ class _StudentApplicationDetailScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Application Information',
-            style: TextStyle(
+          Text(
+            context.l10n.applicationInformation,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
             ),
           ),
           const SizedBox(height: AppConstants.defaultPadding),
-          _buildInfoRow(Icons.description, 'Application Status', statusLabel),
+          _buildInfoRow(Icons.description, context.l10n.appStatusLabel, statusLabel),
           const SizedBox(height: 12),
-          _buildInfoRow(Icons.calendar_today, 'Applied On', appliedAt),
+          _buildInfoRow(Icons.calendar_today, context.l10n.appliedOn2, appliedAt),
           if (coverLetter.isNotEmpty) ...[
             const SizedBox(height: AppConstants.defaultPadding),
             const Divider(),
             const SizedBox(height: AppConstants.defaultPadding),
-            const Text(
-              'Your Cover Letter',
-              style: TextStyle(
+            Text(
+              context.l10n.coverLetterLabel,
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppConstants.textPrimaryColor,
@@ -541,7 +541,7 @@ class _StudentApplicationDetailScreenState
     Map<String, dynamic> application,
     Map<String, dynamic> overview,
   ) {
-    final statusLabel = overview['statusLabel']?.toString() ?? 'Not started';
+    final statusLabel = overview['statusLabel']?.toString() ?? context.l10n.notStarted;
     final scoreText = overview['scoreText']?.toString();
     final progressText = overview['progressText']?.toString();
     final completedLabel = overview['completedLabel']?.toString();
@@ -549,7 +549,7 @@ class _StudentApplicationDetailScreenState
     final bool canStart = overview['ctaEnabled'] == true;
     final bool available = overview['available'] == true;
     final String buttonLabel =
-        overview['ctaLabel']?.toString() ?? 'Take Skill Test';
+        overview['ctaLabel']?.toString() ?? context.l10n.takeSkillTest;
     final String jobId = overview['jobId']?.toString() ?? '';
     final String testId = overview['testId']?.toString() ?? '';
     final Map<String, dynamic>? jobPayload =
@@ -638,9 +638,9 @@ class _StudentApplicationDetailScreenState
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Skill Test',
-            style: TextStyle(
+          Text(
+            context.l10n.skillTestLabel,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -681,7 +681,7 @@ class _StudentApplicationDetailScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Skill Test',
+                            context.l10n.skillTestLabel,
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -772,7 +772,7 @@ class _StudentApplicationDetailScreenState
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Completed on $completedLabel',
+                        context.l10n.completedOn(completedLabel),
                         style: TextStyle(
                           fontSize: 13,
                           color: hasCompleted && scorePercentage != null
