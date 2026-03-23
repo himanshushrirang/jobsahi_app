@@ -828,12 +828,12 @@ class _ProfileBuilderStep2View extends StatelessWidget {
   }
 
   static const _roles = <String>[
-    'Customer Support',
-    'Data Entry',
-    'Field Sales',
-    'Retail Sales',
-    'Delivery',
-    'Telecalling',
+    'Mechanical',
+    'Electrical',
+    'Civil Trades',
+    'Welder',
+    'Machine Operator',
+    'Electrician',
   ];
 
   Widget _roleChip(
