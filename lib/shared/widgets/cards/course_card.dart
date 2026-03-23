@@ -158,11 +158,12 @@ class CourseCard extends StatelessWidget {
               highlightColor: Colors.grey.shade200,
               radius: 20,
               child: Container(
-                width: 50,
-                height: 50,
+                width: 48,
+                height: 48,
                 alignment: Alignment.center,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       course['isSaved'] == true
@@ -171,15 +172,15 @@ class CourseCard extends StatelessWidget {
                       color: course['isSaved'] == true
                           ? AppConstants.primaryColor
                           : Colors.grey.shade700,
-                      size: 20,
+                      size: 18,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
                       course['isSaved'] == true
                           ? context.l10n.saved
                           : context.l10n.save,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 9,
                         color: course['isSaved'] == true
                             ? AppConstants.primaryColor
                             : Colors.grey.shade700,
@@ -222,6 +223,7 @@ class CompactCourseCard extends StatelessWidget {
         width: 288.8,
         padding: const EdgeInsets.all(AppConstants.defaultPadding),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -275,7 +277,7 @@ class CompactCourseCard extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const Spacer(),
+            const SizedBox(height: AppConstants.smallPadding),
             Row(
               children: [
                 Expanded(
@@ -316,11 +318,12 @@ class CompactCourseCard extends StatelessWidget {
                       highlightColor: Colors.grey.shade200,
                       radius: 20,
                       child: Container(
-                        width: 50,
-                        height: 50,
+                        width: 48,
+                        height: 48,
                         alignment: Alignment.center,
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Icon(
                               course['isSaved'] == true
@@ -329,15 +332,15 @@ class CompactCourseCard extends StatelessWidget {
                               color: course['isSaved'] == true
                                   ? AppConstants.primaryColor
                                   : Colors.grey.shade700,
-                              size: 20,
+                              size: 18,
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 1),
                             Text(
                               course['isSaved'] == true
                                   ? context.l10n.saved
                                   : context.l10n.save,
                               style: TextStyle(
-                                fontSize: 10,
+                                fontSize: 9,
                                 color: course['isSaved'] == true
                                     ? AppConstants.primaryColor
                                     : Colors.grey.shade700,

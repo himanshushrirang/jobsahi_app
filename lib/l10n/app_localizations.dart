@@ -1400,6 +1400,36 @@ abstract class AppLocalizations {
   /// **'Resend'**
   String get resendBtn;
 
+  /// No description provided for @selectLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Language'**
+  String get selectLanguage;
+
+  /// No description provided for @choosePreferredLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your preferred language'**
+  String get choosePreferredLanguage;
+
+  /// No description provided for @hindiLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hindi'**
+  String get hindiLabel;
+
+  /// No description provided for @autoDetect.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto-detect'**
+  String get autoDetect;
+
+  /// No description provided for @defaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultLabel;
+
   /// No description provided for @otpVerified.
   ///
   /// In en, this message translates to:
@@ -1439,8 +1469,92 @@ abstract class AppLocalizations {
   /// No description provided for @continueToApp.
   ///
   /// In en, this message translates to:
-  /// **'Continue to App'**
+  /// **'Continue'**
   String get continueToApp;
+
+  /// No description provided for @otpSentSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP sent successfully'**
+  String get otpSentSuccess;
+
+  /// No description provided for @mobileNumberLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Number'**
+  String get mobileNumberLabel;
+
+  /// No description provided for @mobileNumberHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number'**
+  String get mobileNumberHint;
+
+  /// No description provided for @enterMobileNumberErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter mobile number'**
+  String get enterMobileNumberErr;
+
+  /// No description provided for @mobileNumber10DigitsErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile number must be 10 digits'**
+  String get mobileNumber10DigitsErr;
+
+  /// No description provided for @sendOtpBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Send OTP'**
+  String get sendOtpBtn;
+
+  /// No description provided for @enterEmailAddressErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter email address'**
+  String get enterEmailAddressErr;
+
+  /// No description provided for @enterValidEmailAddressErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a valid email address'**
+  String get enterValidEmailAddressErr;
+
+  /// No description provided for @enterPasswordErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter password'**
+  String get enterPasswordErr;
+
+  /// No description provided for @password6CharsErr.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters'**
+  String get password6CharsErr;
+
+  /// No description provided for @userIdNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'User ID not found. Please try again.'**
+  String get userIdNotFound;
+
+  /// No description provided for @phoneNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone number not available for resending OTP'**
+  String get phoneNotAvailable;
+
+  /// No description provided for @emailNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Email not available for resending OTP'**
+  String get emailNotAvailable;
+
+  /// No description provided for @passwordRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required'**
+  String get passwordRequired;
 
   /// No description provided for @changeYourPassword.
   ///
@@ -1585,6 +1699,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Let\'s Get Started'**
   String get letsGetStartedBtn;
+
+  /// No description provided for @onboardingTagCivil.
+  ///
+  /// In en, this message translates to:
+  /// **'#Civil'**
+  String get onboardingTagCivil;
+
+  /// No description provided for @onboardingTagDieselMech.
+  ///
+  /// In en, this message translates to:
+  /// **'#Diesel Mechanic'**
+  String get onboardingTagDieselMech;
+
+  /// No description provided for @onboardingTagMechanical.
+  ///
+  /// In en, this message translates to:
+  /// **'#Mechanical'**
+  String get onboardingTagMechanical;
+
+  /// No description provided for @onboardingTagElectrician.
+  ///
+  /// In en, this message translates to:
+  /// **'#Electrician'**
+  String get onboardingTagElectrician;
+
+  /// No description provided for @onboardingTagFitter.
+  ///
+  /// In en, this message translates to:
+  /// **'#Fitter'**
+  String get onboardingTagFitter;
+
+  /// No description provided for @onboardingTagElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'#Electrical'**
+  String get onboardingTagElectrical;
+
+  /// No description provided for @onboardingTagMining.
+  ///
+  /// In en, this message translates to:
+  /// **'#Mining'**
+  String get onboardingTagMining;
+
+  /// No description provided for @onboardingTagCopa.
+  ///
+  /// In en, this message translates to:
+  /// **'#COPA'**
+  String get onboardingTagCopa;
 
   /// No description provided for @interviewDetails.
   ///
@@ -3643,6 +3805,258 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Jaipur'**
   String get cityJaipur;
+
+  /// No description provided for @editSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Skills'**
+  String get editSkills;
+
+  /// No description provided for @editEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Education'**
+  String get editEducation;
+
+  /// No description provided for @editWorkExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Work Experience'**
+  String get editWorkExperience;
+
+  /// No description provided for @editGeneralInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit General Information'**
+  String get editGeneralInformation;
+
+  /// No description provided for @editSocialLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Social Links'**
+  String get editSocialLinks;
+
+  /// No description provided for @editProfileInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Profile Info'**
+  String get editProfileInfo;
+
+  /// No description provided for @editContactDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Contact Details'**
+  String get editContactDetails;
+
+  /// No description provided for @editSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit Section'**
+  String get editSection;
+
+  /// No description provided for @noSkillsAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No skills added yet. Add your skills to improve your profile.'**
+  String get noSkillsAddedYet;
+
+  /// No description provided for @skillLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill'**
+  String get skillLabel;
+
+  /// No description provided for @addSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Skill'**
+  String get addSkill;
+
+  /// No description provided for @skillAlreadyExists.
+  ///
+  /// In en, this message translates to:
+  /// **'Skill already exists.'**
+  String get skillAlreadyExists;
+
+  /// No description provided for @companyAndPositionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Company and position are required.'**
+  String get companyAndPositionRequired;
+
+  /// No description provided for @qualificationAndInstituteRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Qualification and institute are required.'**
+  String get qualificationAndInstituteRequired;
+
+  /// No description provided for @startDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Date'**
+  String get startDateLabel;
+
+  /// No description provided for @endDateLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'End Date'**
+  String get endDateLabel;
+
+  /// No description provided for @descriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get descriptionLabel;
+
+  /// No description provided for @cgpaPercentageLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'CGPA / Percentage'**
+  String get cgpaPercentageLabel;
+
+  /// No description provided for @experienceLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get experienceLabel;
+
+  /// No description provided for @deleteExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete experience'**
+  String get deleteExperience;
+
+  /// No description provided for @deleteEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete education'**
+  String get deleteEducation;
+
+  /// No description provided for @deleteSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete skill'**
+  String get deleteSkill;
+
+  /// No description provided for @educationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get educationLabel;
+
+  /// No description provided for @positionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Position'**
+  String get positionLabel;
+
+  /// No description provided for @companyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get companyLabel;
+
+  /// No description provided for @linkLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Link'**
+  String get linkLabel;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @urlLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'URL'**
+  String get urlLabel;
+
+  /// No description provided for @titleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Title * (e.g., Portfolio, LinkedIn, GitHub)'**
+  String get titleHint;
+
+  /// No description provided for @certificates.
+  ///
+  /// In en, this message translates to:
+  /// **'Certificates'**
+  String get certificates;
+
+  /// No description provided for @viewJobDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View Job Details'**
+  String get viewJobDetails;
+
+  /// No description provided for @featuredByJobsahi.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured by JobSahi'**
+  String get featuredByJobsahi;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @daysLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days left'**
+  String daysLeft(int days);
+
+  /// No description provided for @deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Deadline'**
+  String get deadline;
+
+  /// No description provided for @remote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get remote;
+
+  /// No description provided for @onSite.
+  ///
+  /// In en, this message translates to:
+  /// **'On-site'**
+  String get onSite;
+
+  /// No description provided for @posted.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted'**
+  String get posted;
+
+  /// No description provided for @experienceRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience'**
+  String get experienceRequired;
+
+  /// No description provided for @vacancies.
+  ///
+  /// In en, this message translates to:
+  /// **'Vacancies'**
+  String get vacancies;
+
+  /// No description provided for @status.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get status;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get more;
 }
 
 class _AppLocalizationsDelegate

@@ -381,7 +381,7 @@
   "phoneNotFoundErr": "Phone number not found. Please go back and check.",
   "loginSuccessful": "Login Successful!",
   "loginSuccessDesc": "Welcome back! You have successfully logged in. Let's continue your job search journey.",
-  "continueToApp": "Continue to App",
+  "continueToApp": "Continue",
   "otpSentSuccess": "OTP sent successfully",
   "mobileNumberLabel": "Phone Number",
   "mobileNumberHint": "Mobile Number",
@@ -865,5 +865,53 @@
     "placeholders": {
       "label": { "type": "String" }
     }
-  }
+  },
+  "editSkills": "Edit Skills",
+  "editEducation": "Edit Education",
+  "editWorkExperience": "Edit Work Experience",
+  "editGeneralInformation": "Edit General Information",
+  "editSocialLinks": "Edit Social Links",
+  "editProfileInfo": "Edit Profile Info",
+  "editContactDetails": "Edit Contact Details",
+  "editSection": "Edit Section",
+  "noSkillsAddedYet": "No skills added yet. Add your skills to improve your profile.",
+  "skillLabel": "Skill",
+  "addSkill": "Add Skill",
+  "skillAlreadyExists": "Skill already exists.",
+  "companyAndPositionRequired": "Company and position are required.",
+  "qualificationAndInstituteRequired": "Qualification and institute are required.",
+  "startDateLabel": "Start Date",
+  "endDateLabel": "End Date",
+  "descriptionLabel": "Description",
+  "cgpaPercentageLabel": "CGPA / Percentage",
+  "experienceLabel": "Experience",
+  "deleteExperience": "Delete experience",
+  "deleteEducation": "Delete education",
+  "deleteSkill": "Delete skill",
+  "educationLabel": "Education",
+  "positionLabel": "Position",
+  "companyLabel": "Company",
+  "linkLabel": "Link",
+  "titleLabel": "Title",
+  "urlLabel": "URL",
+  "titleHint": "Title * (e.g., Portfolio, LinkedIn, GitHub)",
+  "certificates": "Certificates",
+  "viewJobDetails": "View Job Details",
+  "featuredByJobsahi": "Featured by JobSahi",
+  "closed": "Closed",
+  "today": "Today",
+  "daysLeft": "{days} days left",
+  "@daysLeft": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "deadline": "Deadline",
+  "remote": "Remote",
+  "onSite": "On-site",
+  "posted": "Posted",
+  "experienceRequired": "Experience",
+  "vacancies": "Vacancies",
+  "status": "Status",
+  "more": "more"
 }

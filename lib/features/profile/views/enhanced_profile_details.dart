@@ -993,7 +993,7 @@ class _EnhancedProfileDetailsViewState
                                 children: [
                                   _buildSheetHeader(
                                     context: sheetContext,
-                                    title: 'Edit Profile Info',
+                                    title: AppLocalizations.of(context)!.editProfileInfo,
                                     onClose: handleClose,
                                   ),
                                   const SizedBox(
@@ -1759,7 +1759,7 @@ class _EnhancedProfileDetailsViewState
                                 ),
                                 elevation: hasChanges ? 2 : 0,
                               ),
-                              child: const Text(
+                              child: Text(
                                 'Save Changes',
                                 style: TextStyle(
                                   fontSize: 16,
@@ -2083,8 +2083,8 @@ class _EnhancedProfileDetailsViewState
   Widget _buildUnsupportedSectionSheet(BuildContext context, String section) {
     final viewInsets = MediaQuery.of(context).viewInsets.bottom;
     final title = section.isEmpty
-        ? 'Edit Section'
-        : 'Edit ${section[0].toUpperCase()}${section.substring(1)}';
+        ? AppLocalizations.of(context)!.editSection
+        : '${AppLocalizations.of(context)!.editSection} ${section[0].toUpperCase()}${section.substring(1)}';
 
     return SafeArea(
       child: Padding(
@@ -2484,7 +2484,7 @@ class _EnhancedProfileDetailsViewState
         (skill) => skill.toLowerCase() == trimmedValue.toLowerCase(),
       );
       if (exists) {
-        TopSnackBar.showInfo(parentContext, message: 'Skill already exists.');
+        TopSnackBar.showInfo(parentContext, message: AppLocalizations.of(parentContext)!.skillAlreadyExists);
         return;
       }
       setModalState(() {
@@ -2555,7 +2555,7 @@ class _EnhancedProfileDetailsViewState
                             children: [
                               _buildSheetHeader(
                                 context: context,
-                                title: 'Edit Skills',
+                                title: AppLocalizations.of(context)!.editSkills,
                                 onClose: handleClose,
                               ),
                               const SizedBox(
@@ -2576,9 +2576,9 @@ class _EnhancedProfileDetailsViewState
                                           color: Colors.grey.shade200,
                                         ),
                                       ),
-                                      child: const Text(
-                                        'No skills added yet. Add your skills to improve your profile.',
-                                        style: TextStyle(
+                                      child: Text(
+                                        AppLocalizations.of(context)!.noSkillsAddedYet,
+                                        style: const TextStyle(
                                           color:
                                               AppConstants.textSecondaryColor,
                                         ),
@@ -2603,7 +2603,7 @@ class _EnhancedProfileDetailsViewState
                                                     skillsDraft[index],
                                                 decoration: InputDecoration(
                                                   labelText:
-                                                      'Skill ${index + 1}',
+                                                      '${AppLocalizations.of(context)!.skillLabel} ${index + 1}',
                                                   border:
                                                       const OutlineInputBorder(),
                                                 ),
@@ -2725,9 +2725,9 @@ class _EnhancedProfileDetailsViewState
                               ),
                               elevation: hasChanges ? 2 : 0,
                             ),
-                            child: const Text(
-                              'Save Changes',
-                              style: TextStyle(
+                            child: Text(
+                              AppLocalizations.of(context)!.saveChanges,
+                              style: const TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -2800,7 +2800,7 @@ class _EnhancedProfileDetailsViewState
               if (hasInvalidEntry) {
                 TopSnackBar.showError(
                   parentContext,
-                  message: 'Company and position are required.',
+                  message: AppLocalizations.of(parentContext)!.companyAndPositionRequired,
                 );
                 return;
               }
@@ -2871,7 +2871,7 @@ class _EnhancedProfileDetailsViewState
                       children: [
                         _buildSheetHeader(
                           context: context,
-                          title: 'Edit Work Experience',
+                          title: AppLocalizations.of(context)!.editWorkExperience,
                           onClose: handleClose,
                         ),
                         const SizedBox(height: AppConstants.defaultPadding),
@@ -2901,7 +2901,7 @@ class _EnhancedProfileDetailsViewState
                                     Row(
                                       children: [
                                         Text(
-                                          'Experience ${index + 1}',
+                                          '${AppLocalizations.of(context)!.experienceLabel} ${index + 1}',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -2943,7 +2943,7 @@ class _EnhancedProfileDetailsViewState
                                             // Show delete icon if block has data, or if it's not the last block
                                             if (hasData || !isLastBlock) {
                                               return IconButton(
-                                                tooltip: 'Delete experience',
+                                                tooltip: AppLocalizations.of(context)!.deleteExperience,
                                                 icon: const Icon(
                                                   Icons.delete_outline,
                                                   color:
@@ -3025,9 +3025,9 @@ class _EnhancedProfileDetailsViewState
                                                 initialValue: displayStartDate,
                                                 readOnly: true,
                                                 decoration:
-                                                    const InputDecoration(
-                                                      labelText: 'Start Date',
-                                                      hintText: 'Select date',
+                                                    InputDecoration(
+                                                      labelText: AppLocalizations.of(context)!.startDateLabel,
+                                                      hintText: AppLocalizations.of(context)!.selectDate,
                                                       border:
                                                           OutlineInputBorder(),
                                                       suffixIcon: Icon(
@@ -3086,8 +3086,8 @@ class _EnhancedProfileDetailsViewState
                                                 ),
                                                 initialValue: displayEndDate,
                                                 readOnly: true,
-                                                decoration: const InputDecoration(
-                                                  labelText: 'End Date',
+                                                decoration: InputDecoration(
+                                                  labelText: AppLocalizations.of(context)!.endDateLabel,
                                                   hintText:
                                                       'Select date or leave for Present',
                                                   border: OutlineInputBorder(),
@@ -3131,9 +3131,9 @@ class _EnhancedProfileDetailsViewState
                                       initialValue:
                                           (experience['description'] ?? '')
                                               as String,
-                                      decoration: const InputDecoration(
-                                        labelText: 'Description',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: AppLocalizations.of(context)!.descriptionLabel,
+                                        border: const OutlineInputBorder(),
                                       ),
                                       maxLines: 3,
                                       onChanged: (value) {
@@ -3242,13 +3242,13 @@ class _EnhancedProfileDetailsViewState
                         ),
                         elevation: hasChanges ? 2 : 0,
                       ),
-                      child: const Text(
-                        'Save Changes',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveChanges,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                     ),
                   ),
                 ),
@@ -3326,7 +3326,7 @@ class _EnhancedProfileDetailsViewState
                 if (hasInvalidEntry) {
                   TopSnackBar.showError(
                     parentContext,
-                    message: 'Qualification and institute are required.',
+                    message: AppLocalizations.of(parentContext)!.qualificationAndInstituteRequired,
                   );
                   return;
                 }
@@ -3400,7 +3400,7 @@ class _EnhancedProfileDetailsViewState
                       children: [
                         _buildSheetHeader(
                           context: context,
-                          title: 'Edit Education',
+                          title: AppLocalizations.of(context)!.editEducation,
                           onClose: handleClose,
                         ),
                         const SizedBox(height: AppConstants.defaultPadding),
@@ -3430,7 +3430,7 @@ class _EnhancedProfileDetailsViewState
                                     Row(
                                       children: [
                                         Text(
-                                          'Education ${index + 1}',
+                                          '${AppLocalizations.of(context)!.educationLabel} ${index + 1}',
                                           style: const TextStyle(
                                             fontWeight: FontWeight.w600,
                                           ),
@@ -3474,7 +3474,7 @@ class _EnhancedProfileDetailsViewState
                                             // Show delete icon if block has data, or if it's not the last block
                                             if (hasData || !isLastBlock) {
                                               return IconButton(
-                                                tooltip: 'Delete education',
+                                                tooltip: AppLocalizations.of(context)!.deleteEducation,
                                                 icon: const Icon(
                                                   Icons.delete_outline,
                                                   color:
@@ -3718,9 +3718,9 @@ class _EnhancedProfileDetailsViewState
                                       initialValue: education['cgpa'] != null
                                           ? education['cgpa'].toString()
                                           : '',
-                                      decoration: const InputDecoration(
-                                        labelText: 'CGPA / Percentage',
-                                        border: OutlineInputBorder(),
+                                      decoration: InputDecoration(
+                                        labelText: AppLocalizations.of(context)!.cgpaPercentageLabel,
+                                        border: const OutlineInputBorder(),
                                         hintText: 'e.g., 8.5 or 85%',
                                       ),
                                       keyboardType: TextInputType.number,
@@ -3856,13 +3856,13 @@ class _EnhancedProfileDetailsViewState
                         ),
                         elevation: hasChanges ? 2 : 0,
                       ),
-                      child: const Text(
-                        'Save Changes',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveChanges,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                     ),
                   ),
                 ),
@@ -4060,8 +4060,8 @@ class _EnhancedProfileDetailsViewState
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Certificates',
-                  style: TextStyle(
+                  AppLocalizations.of(context)!.certificates,
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
@@ -4221,7 +4221,7 @@ class _EnhancedProfileDetailsViewState
                         children: [
                           _buildSheetHeader(
                             context: context,
-                            title: 'Edit Contact Details',
+                            title: AppLocalizations.of(context)!.editContactDetails,
                             onClose: handleClose,
                           ),
                           const SizedBox(height: AppConstants.defaultPadding),
@@ -4354,13 +4354,13 @@ class _EnhancedProfileDetailsViewState
                         ),
                         elevation: hasChanges ? 2 : 0,
                       ),
-                      child: const Text(
-                        'Save Changes',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveChanges,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                     ),
                   ),
                 ),
@@ -4535,7 +4535,7 @@ class _EnhancedProfileDetailsViewState
                             children: [
                               _buildSheetHeader(
                                 context: context,
-                                title: 'Edit General Information',
+                                title: AppLocalizations.of(context)!.editGeneralInformation,
                                 onClose: handleClose,
                               ),
                               const SizedBox(
@@ -4764,13 +4764,13 @@ class _EnhancedProfileDetailsViewState
                             ),
                             elevation: hasChanges ? 2 : 0,
                           ),
-                          child: const Text(
-                            'Save Changes',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveChanges,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                         ),
                       ),
                     ),
@@ -5130,7 +5130,7 @@ class _EnhancedProfileDetailsViewState
                             children: [
                               _buildSheetHeader(
                                 context: context,
-                                title: 'Edit Social Links',
+                                title: AppLocalizations.of(context)!.editSocialLinks,
                                 onClose: handleClose,
                               ),
                               const SizedBox(
@@ -5182,7 +5182,7 @@ class _EnhancedProfileDetailsViewState
                                           Row(
                                             children: [
                                               Text(
-                                                'Link ${index + 1}',
+                                                '${AppLocalizations.of(context)!.linkLabel} ${index + 1}',
                                                 style: const TextStyle(
                                                   fontWeight: FontWeight.w600,
                                                 ),
@@ -5231,11 +5231,11 @@ class _EnhancedProfileDetailsViewState
                                                 socialFieldKeys[index]!['title'],
                                             initialValue:
                                                 link['title']?.toString() ?? '',
-                                            decoration: const InputDecoration(
-                                              labelText:
-                                                  'Title * (e.g., Portfolio, LinkedIn, GitHub)',
+                                            decoration: InputDecoration(
+                                                  labelText:
+                                                      AppLocalizations.of(context)!.titleHint,
                                               hintText: 'Portfolio',
-                                              border: OutlineInputBorder(),
+                                              border: const OutlineInputBorder(),
                                             ),
                                             onChanged: (value) {
                                               // Update data directly - NO immediate parent rebuild
@@ -5254,10 +5254,10 @@ class _EnhancedProfileDetailsViewState
                                                 link['profile_url']
                                                     ?.toString() ??
                                                 '',
-                                            decoration: const InputDecoration(
-                                              labelText: 'URL *',
+                                            decoration: InputDecoration(
+                                              labelText: '${AppLocalizations.of(context)!.urlLabel} *',
                                               hintText: 'https://example.com',
-                                              border: OutlineInputBorder(),
+                                              border: const OutlineInputBorder(),
                                             ),
                                             keyboardType: TextInputType.url,
                                             onChanged: (value) {
@@ -5359,13 +5359,13 @@ class _EnhancedProfileDetailsViewState
                             ),
                             elevation: hasChanges ? 2 : 0,
                           ),
-                          child: const Text(
-                            'Save Changes',
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
+                              child: Text(
+                                AppLocalizations.of(context)!.saveChanges,
+                                style: const TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
                         ),
                       ),
                     ),
@@ -5508,7 +5508,7 @@ class _EnhancedProfileDetailsViewState
         _buildModernSectionCard(
           context: context,
           state: state,
-          title: 'Certificates',
+          title: context.l10n.certificates,
           icon: Icons.folder_outlined,
           section: 'certificates',
           child: _buildCertificatesContent(context, state),
@@ -6118,7 +6118,7 @@ class _EnhancedProfileDetailsViewState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  exp['company'] ?? 'Company',
+                  exp['company'] ?? AppLocalizations.of(context)!.companyLabel,
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -6127,7 +6127,7 @@ class _EnhancedProfileDetailsViewState
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  exp['position'] ?? 'Position',
+                  exp['position'] ?? AppLocalizations.of(context)!.positionLabel,
                   style: const TextStyle(
                     fontSize: 14,
                     color: AppConstants.textSecondaryColor,

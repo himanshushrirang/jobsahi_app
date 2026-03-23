@@ -813,5 +813,53 @@
     "placeholders": {
       "label": { "type": "String" }
     }
-  }
+  },
+  "editSkills": "कौशल संपादित करें",
+  "editEducation": "शिक्षा संपादित करें",
+  "editWorkExperience": "कार्य अनुभव संपादित करें",
+  "editGeneralInformation": "सामान्य जानकारी संपादित करें",
+  "editSocialLinks": "सोशल लिंक संपादित करें",
+  "editProfileInfo": "प्रोफ़ाइल जानकारी संपादित करें",
+  "editContactDetails": "संपर्क विवरण संपादित करें",
+  "editSection": "संपादित करें",
+  "noSkillsAddedYet": "अभी तक कोई कौशल नहीं जोड़ा गया। अपनी प्रोफ़ाइल में सुधार के लिए अपने कौशल जोड़ें।",
+  "skillLabel": "कौशल",
+  "addSkill": "कौशल जोड़ें",
+  "skillAlreadyExists": "यह कौशल पहले से मौजूद है।",
+  "companyAndPositionRequired": "कंपनी और पद आवश्यक हैं।",
+  "qualificationAndInstituteRequired": "योग्यता और संस्थान आवश्यक हैं।",
+  "startDateLabel": "शुरुआत की तारीख",
+  "endDateLabel": "समाप्ति की तारीख",
+  "descriptionLabel": "विवरण",
+  "cgpaPercentageLabel": "सीजीपीए / प्रतिशत",
+  "experienceLabel": "अनुभव",
+  "deleteExperience": "अनुभव हटाएं",
+  "deleteEducation": "शिक्षा हटाएं",
+  "deleteSkill": "कौशल हटाएं",
+  "educationLabel": "शिक्षा",
+  "positionLabel": "पद",
+  "companyLabel": "कंपनी",
+  "linkLabel": "लिंक",
+  "titleLabel": "शीर्षक",
+  "urlLabel": "URL",
+  "titleHint": "शीर्षक * (उदा., पोर्टफोलियो, लिंक्डइन, गिटहब)",
+  "certificates": "प्रमाणपत्र",
+  "viewJobDetails": "नौकरी का विवरण देखें",
+  "featuredByJobsahi": "जॉब सही द्वारा फीचर्ड",
+  "closed": "बंद",
+  "today": "आज",
+  "daysLeft": "{days} दिन शेष",
+  "@daysLeft": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "deadline": "समय सीमा",
+  "remote": "रिमोट",
+  "onSite": "ऑन-साइट",
+  "posted": "पोस्ट किया गया",
+  "experienceRequired": "अनुभव",
+  "vacancies": "रिक्तियां",
+  "status": "स्थिति",
+  "more": "अधिक"
 }

@@ -21,7 +21,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get systemDefault => 'सिस्टम डिफ़ॉल्ट';
 
   @override
-  String get english => 'अंग्रेज़ी';
+  String get english => 'English (अंग्रेजी)';
 
   @override
   String get hindi => 'हिंदी';
@@ -722,6 +722,21 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resendBtn => 'फिर भेजें';
 
   @override
+  String get selectLanguage => 'भाषा चुनें';
+
+  @override
+  String get choosePreferredLanguage => 'अपनी पसंदीदा भाषा चुनें';
+
+  @override
+  String get hindiLabel => 'हिन्दी';
+
+  @override
+  String get autoDetect => 'ऑटो-डिटेक्ट';
+
+  @override
+  String get defaultLabel => 'डिफ़ॉल्ट';
+
+  @override
   String get otpVerified => 'OTP सफलतापूर्वक सत्यापित किया गया';
 
   @override
@@ -743,6 +758,49 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get continueToApp => 'ऐप पर जारी रखें';
+
+  @override
+  String get otpSentSuccess => 'OTP सफलतापूर्वक भेजा गया';
+
+  @override
+  String get mobileNumberLabel => 'फ़ोन नंबर';
+
+  @override
+  String get mobileNumberHint => 'मोबाइल नंबर';
+
+  @override
+  String get enterMobileNumberErr => 'कृपया मोबाइल नंबर दर्ज करें';
+
+  @override
+  String get mobileNumber10DigitsErr => 'मोबाइल नंबर 10 अंकों का होना चाहिए';
+
+  @override
+  String get sendOtpBtn => 'OTP भेजें';
+
+  @override
+  String get enterEmailAddressErr => 'कृपया ईमेल पता दर्ज करें';
+
+  @override
+  String get enterValidEmailAddressErr => 'कृपया एक मान्य ईमेल पता दर्ज करें';
+
+  @override
+  String get enterPasswordErr => 'कृपया पासवर्ड दर्ज करें';
+
+  @override
+  String get password6CharsErr => 'पासवर्ड कम से कम 6 अक्षरों का होना चाहिए';
+
+  @override
+  String get userIdNotFound => 'यूज़र आईडी नहीं मिली। कृपया पुनः प्रयास करें।';
+
+  @override
+  String get phoneNotAvailable =>
+      'OTP पुनः भेजने के लिए फोन नंबर उपलब्ध नहीं है';
+
+  @override
+  String get emailNotAvailable => 'OTP पुनः भेजने के लिए ईमेल उपलब्ध नहीं है';
+
+  @override
+  String get passwordRequired => 'पासवर्ड आवश्यक है';
 
   @override
   String get changeYourPassword => 'अपना पासवर्ड बदलें';
@@ -821,6 +879,30 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get letsGetStartedBtn => 'चलिए शुरू करते हैं';
+
+  @override
+  String get onboardingTagCivil => '#सिविल';
+
+  @override
+  String get onboardingTagDieselMech => '#डीजल मैकेनिक';
+
+  @override
+  String get onboardingTagMechanical => '#मैकेनिकल';
+
+  @override
+  String get onboardingTagElectrician => '#इलेक्ट्रीशियन';
+
+  @override
+  String get onboardingTagFitter => '#फिटर';
+
+  @override
+  String get onboardingTagElectrical => '#इलेक्ट्रिकल';
+
+  @override
+  String get onboardingTagMining => '#माइनिंग';
+
+  @override
+  String get onboardingTagCopa => '#कोपा';
 
   @override
   String get interviewDetails => 'साक्षात्कार विवरण';
@@ -1926,4 +2008,134 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get cityJaipur => 'जयपुर';
+
+  @override
+  String get editSkills => 'कौशल संपादित करें';
+
+  @override
+  String get editEducation => 'शिक्षा संपादित करें';
+
+  @override
+  String get editWorkExperience => 'कार्य अनुभव संपादित करें';
+
+  @override
+  String get editGeneralInformation => 'सामान्य जानकारी संपादित करें';
+
+  @override
+  String get editSocialLinks => 'सोशल लिंक संपादित करें';
+
+  @override
+  String get editProfileInfo => 'प्रोफ़ाइल जानकारी संपादित करें';
+
+  @override
+  String get editContactDetails => 'संपर्क विवरण संपादित करें';
+
+  @override
+  String get editSection => 'संपादित करें';
+
+  @override
+  String get noSkillsAddedYet =>
+      'अभी तक कोई कौशल नहीं जोड़ा गया। अपनी प्रोफ़ाइल में सुधार के लिए अपने कौशल जोड़ें।';
+
+  @override
+  String get skillLabel => 'कौशल';
+
+  @override
+  String get addSkill => 'कौशल जोड़ें';
+
+  @override
+  String get skillAlreadyExists => 'यह कौशल पहले से मौजूद है।';
+
+  @override
+  String get companyAndPositionRequired => 'कंपनी और पद आवश्यक हैं।';
+
+  @override
+  String get qualificationAndInstituteRequired =>
+      'योग्यता और संस्थान आवश्यक हैं।';
+
+  @override
+  String get startDateLabel => 'शुरुआत की तारीख';
+
+  @override
+  String get endDateLabel => 'समाप्ति की तारीख';
+
+  @override
+  String get descriptionLabel => 'विवरण';
+
+  @override
+  String get cgpaPercentageLabel => 'सीजीपीए / प्रतिशत';
+
+  @override
+  String get experienceLabel => 'अनुभव';
+
+  @override
+  String get deleteExperience => 'अनुभव हटाएं';
+
+  @override
+  String get deleteEducation => 'शिक्षा हटाएं';
+
+  @override
+  String get deleteSkill => 'कौशल हटाएं';
+
+  @override
+  String get educationLabel => 'शिक्षा';
+
+  @override
+  String get positionLabel => 'पद';
+
+  @override
+  String get companyLabel => 'कंपनी';
+
+  @override
+  String get linkLabel => 'लिंक';
+
+  @override
+  String get titleLabel => 'शीर्षक';
+
+  @override
+  String get urlLabel => 'URL';
+
+  @override
+  String get titleHint => 'शीर्षक * (उदा., पोर्टफोलियो, लिंक्डइन, गिटहब)';
+
+  @override
+  String get certificates => 'प्रमाणपत्र';
+
+  @override
+  String get viewJobDetails => 'नौकरी का विवरण देखें';
+
+  @override
+  String get featuredByJobsahi => 'जॉब सही द्वारा फीचर्ड';
+
+  @override
+  String get today => 'आज';
+
+  @override
+  String daysLeft(int days) {
+    return '$days दिन शेष';
+  }
+
+  @override
+  String get deadline => 'समय सीमा';
+
+  @override
+  String get remote => 'रिमोट';
+
+  @override
+  String get onSite => 'ऑन-साइट';
+
+  @override
+  String get posted => 'पोस्ट किया गया';
+
+  @override
+  String get experienceRequired => 'अनुभव';
+
+  @override
+  String get vacancies => 'रिक्तियां';
+
+  @override
+  String get status => 'स्थिति';
+
+  @override
+  String get more => 'अधिक';
 }

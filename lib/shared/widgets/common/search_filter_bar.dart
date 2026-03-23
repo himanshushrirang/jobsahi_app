@@ -5,6 +5,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../features/home/bloc/home_bloc.dart';
 import '../../../features/home/bloc/home_event.dart';
 import '../../../features/home/bloc/home_state.dart';
+import '../../../features/settings/bloc/settings_bloc.dart';
+import '../../../features/settings/bloc/settings_event.dart';
 
 /// Reusable Search and Filter Bar Widget
 /// Combines search field with animated filter toggle button
@@ -30,6 +32,9 @@ class SearchFilterBar extends StatefulWidget {
   /// Whether to show filter button
   final bool showFilterButton;
 
+  /// Whether to show language switcher button between search and filter
+  final bool showLanguageSwitcher;
+
   /// Initial search value to populate the field
   final String? initialValue;
 
@@ -42,6 +47,7 @@ class SearchFilterBar extends StatefulWidget {
     this.onFilterToggle,
     this.showFilters = false,
     this.showFilterButton = true,
+    this.showLanguageSwitcher = false,
     this.initialValue,
   });
 
@@ -150,6 +156,10 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
           ),
           if (widget.showFilterButton) ...[
             const SizedBox(width: 8),
+            if (widget.showLanguageSwitcher) ...[
+              _buildLanguageSwitcherButton(context),
+              const SizedBox(width: 8),
+            ],
             _buildFilterButton(
               context,
               widget.showFilters,
@@ -207,6 +217,104 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
       ),
     );
   }
+
+  Widget _buildLanguageSwitcherButton(BuildContext context) {
+    final currentLangCode = Localizations.localeOf(context).languageCode;
+    final buttonLabel = currentLangCode == 'hi' ? 'हि' : 'En';
+
+    return Container(
+      height: 46,
+      width: 60,
+      decoration: BoxDecoration(
+        color: AppConstants.backgroundColor,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppConstants.borderColor, width: 1),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(22.5),
+        child: PopupMenuButton<String>(
+          tooltip: context.l10n.language,
+          padding: EdgeInsets.zero,
+          splashRadius: 24,
+          borderRadius: BorderRadius.circular(22.5),
+          constraints: const BoxConstraints(minWidth: 92, minHeight: 45),
+          onSelected: (value) {
+            if (value == 'en') {
+              context.read<SettingsBloc>().add(
+                const UpdateLanguageEvent(locale: Locale('en', 'US')),
+              );
+            } else if (value == 'hi') {
+              context.read<SettingsBloc>().add(
+                const UpdateLanguageEvent(locale: Locale('hi', 'IN')),
+              );
+            }
+          },
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          itemBuilder: (context) => [
+            PopupMenuItem<String>(
+              value: 'en',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.language,
+                    size: 18,
+                    color: currentLangCode == 'en'
+                        ? AppConstants.successColor
+                        : AppConstants.textSecondaryColor,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(context.l10n.english),
+                ],
+              ),
+            ),
+            PopupMenuItem<String>(
+              value: 'hi',
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.language,
+                    size: 18,
+                    color: currentLangCode == 'hi'
+                        ? AppConstants.successColor
+                        : AppConstants.textSecondaryColor,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(context.l10n.hindiLabel),
+                ],
+              ),
+            ),
+          ],
+          child: SizedBox(
+            width: double.infinity,
+            height: double.infinity,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Flexible(
+                  child: Text(
+                    buttonLabel,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w700,
+                      color: AppConstants.textPrimaryColor,
+                    ),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+                const SizedBox(width: 2),
+                const Icon(
+                  Icons.arrow_drop_down,
+                  size: 20,
+                  color: AppConstants.textSecondaryColor,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 /// Search Filter Bar with HomeBloc Integration
@@ -229,6 +337,7 @@ class SearchFilterBarWithBloc extends StatelessWidget {
         return SearchFilterBar(
           searchHint: searchHint,
           showFilters: isFilterVisible,
+          showLanguageSwitcher: true,
           initialValue: searchQuery,
           onSearchChanged: isLoading
               ? null

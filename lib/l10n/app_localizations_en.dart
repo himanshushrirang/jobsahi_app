@@ -720,6 +720,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resendBtn => 'Resend';
 
   @override
+  String get selectLanguage => 'Select Language';
+
+  @override
+  String get choosePreferredLanguage => 'Choose your preferred language';
+
+  @override
+  String get hindiLabel => 'Hindi';
+
+  @override
+  String get autoDetect => 'Auto-detect';
+
+  @override
+  String get defaultLabel => 'Default';
+
+  @override
   String get otpVerified => 'OTP verified successfully';
 
   @override
@@ -740,7 +755,50 @@ class AppLocalizationsEn extends AppLocalizations {
       'Welcome back! You have successfully logged in. Let\'s continue your job search journey.';
 
   @override
-  String get continueToApp => 'Continue to App';
+  String get continueToApp => 'Continue';
+
+  @override
+  String get otpSentSuccess => 'OTP sent successfully';
+
+  @override
+  String get mobileNumberLabel => 'Phone Number';
+
+  @override
+  String get mobileNumberHint => 'Mobile Number';
+
+  @override
+  String get enterMobileNumberErr => 'Please enter mobile number';
+
+  @override
+  String get mobileNumber10DigitsErr => 'Mobile number must be 10 digits';
+
+  @override
+  String get sendOtpBtn => 'Send OTP';
+
+  @override
+  String get enterEmailAddressErr => 'Please enter email address';
+
+  @override
+  String get enterValidEmailAddressErr => 'Please enter a valid email address';
+
+  @override
+  String get enterPasswordErr => 'Please enter password';
+
+  @override
+  String get password6CharsErr => 'Password must be at least 6 characters';
+
+  @override
+  String get userIdNotFound => 'User ID not found. Please try again.';
+
+  @override
+  String get phoneNotAvailable =>
+      'Phone number not available for resending OTP';
+
+  @override
+  String get emailNotAvailable => 'Email not available for resending OTP';
+
+  @override
+  String get passwordRequired => 'Password is required';
 
   @override
   String get changeYourPassword => 'Change your password';
@@ -819,6 +877,30 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get letsGetStartedBtn => 'Let\'s Get Started';
+
+  @override
+  String get onboardingTagCivil => '#Civil';
+
+  @override
+  String get onboardingTagDieselMech => '#Diesel Mechanic';
+
+  @override
+  String get onboardingTagMechanical => '#Mechanical';
+
+  @override
+  String get onboardingTagElectrician => '#Electrician';
+
+  @override
+  String get onboardingTagFitter => '#Fitter';
+
+  @override
+  String get onboardingTagElectrical => '#Electrical';
+
+  @override
+  String get onboardingTagMining => '#Mining';
+
+  @override
+  String get onboardingTagCopa => '#COPA';
 
   @override
   String get interviewDetails => 'Interview Details';
@@ -1917,4 +1999,134 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get cityJaipur => 'Jaipur';
+
+  @override
+  String get editSkills => 'Edit Skills';
+
+  @override
+  String get editEducation => 'Edit Education';
+
+  @override
+  String get editWorkExperience => 'Edit Work Experience';
+
+  @override
+  String get editGeneralInformation => 'Edit General Information';
+
+  @override
+  String get editSocialLinks => 'Edit Social Links';
+
+  @override
+  String get editProfileInfo => 'Edit Profile Info';
+
+  @override
+  String get editContactDetails => 'Edit Contact Details';
+
+  @override
+  String get editSection => 'Edit Section';
+
+  @override
+  String get noSkillsAddedYet =>
+      'No skills added yet. Add your skills to improve your profile.';
+
+  @override
+  String get skillLabel => 'Skill';
+
+  @override
+  String get addSkill => 'Add Skill';
+
+  @override
+  String get skillAlreadyExists => 'Skill already exists.';
+
+  @override
+  String get companyAndPositionRequired => 'Company and position are required.';
+
+  @override
+  String get qualificationAndInstituteRequired =>
+      'Qualification and institute are required.';
+
+  @override
+  String get startDateLabel => 'Start Date';
+
+  @override
+  String get endDateLabel => 'End Date';
+
+  @override
+  String get descriptionLabel => 'Description';
+
+  @override
+  String get cgpaPercentageLabel => 'CGPA / Percentage';
+
+  @override
+  String get experienceLabel => 'Experience';
+
+  @override
+  String get deleteExperience => 'Delete experience';
+
+  @override
+  String get deleteEducation => 'Delete education';
+
+  @override
+  String get deleteSkill => 'Delete skill';
+
+  @override
+  String get educationLabel => 'Education';
+
+  @override
+  String get positionLabel => 'Position';
+
+  @override
+  String get companyLabel => 'Company';
+
+  @override
+  String get linkLabel => 'Link';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String get urlLabel => 'URL';
+
+  @override
+  String get titleHint => 'Title * (e.g., Portfolio, LinkedIn, GitHub)';
+
+  @override
+  String get certificates => 'Certificates';
+
+  @override
+  String get viewJobDetails => 'View Job Details';
+
+  @override
+  String get featuredByJobsahi => 'Featured by JobSahi';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String daysLeft(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get deadline => 'Deadline';
+
+  @override
+  String get remote => 'Remote';
+
+  @override
+  String get onSite => 'On-site';
+
+  @override
+  String get posted => 'Posted';
+
+  @override
+  String get experienceRequired => 'Experience';
+
+  @override
+  String get vacancies => 'Vacancies';
+
+  @override
+  String get status => 'Status';
+
+  @override
+  String get more => 'more';
 }

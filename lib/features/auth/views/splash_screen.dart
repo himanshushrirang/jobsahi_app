@@ -128,6 +128,36 @@ class _SplashScreenViewState extends State<_SplashScreenView>
     }
   }
 
+  Future<void> _waitForMinimumSplashDuration() async {
+    final elapsed = DateTime.now().difference(_startTime);
+    const minDuration = Duration(seconds: 2);
+    if (elapsed < minDuration) {
+      await Future.delayed(minDuration - elapsed);
+    }
+  }
+
+  Future<void> _showLanguagePopupAfterLoader(BuildContext context) async {
+    await _waitForMinimumSplashDuration();
+
+    if (!mounted || _hasNavigated) return;
+
+    // Stop loader first, then open language popup.
+    _loaderAnimationController.stop();
+    await _animationController.reverse(from: 1.0);
+
+    if (!mounted || _hasNavigated) return;
+
+    await LanguageSelectionModal.show(
+      context,
+      onLanguageSelected: () async {
+        await LanguageService.instance.setLanguageSelected();
+        if (mounted) {
+          context.go(AppRoutes.onboarding);
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
@@ -154,25 +184,8 @@ class _SplashScreenViewState extends State<_SplashScreenView>
               // Already selected, go to onboarding directly
               await _navigateWithMinimumDelay(context, AppRoutes.onboarding);
             } else {
-              // Not selected yet, show popup after minimum splash delay
-              final elapsed = DateTime.now().difference(_startTime);
-              const minDuration = Duration(seconds: 2);
-              if (elapsed < minDuration) {
-                await Future.delayed(minDuration - elapsed);
-              }
-              
-              if (mounted) {
-                await LanguageSelectionModal.show(
-                  context, 
-                  onLanguageSelected: () async {
-                    await LanguageService.instance.setLanguageSelected();
-                    if (mounted) {
-                      // Navigate to onboarding after language is selected
-                      context.go(AppRoutes.onboarding);
-                    }
-                  },
-                );
-              }
+              // Not selected yet, show popup only after loader finishes.
+              await _showLanguagePopupAfterLoader(context);
             }
           }
         }
