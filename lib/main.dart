@@ -30,16 +30,16 @@ void main() async {
   // Initialize Firebase (MUST complete before FCM)
   // Note: Web platform requires FirebaseOptions, Android/iOS use google-services.json
   FirebaseApp? firebaseApp;
-  
+
   // Only initialize Firebase for mobile platforms (Android/iOS)
   // Web requires firebase_options.dart which we don't have yet
   if (!kIsWeb) {
-  try {
+    try {
       firebaseApp = await Firebase.initializeApp();
-    debugPrint('✅ Firebase initialized successfully');
+      debugPrint('✅ Firebase initialized successfully');
       debugPrint('✅ Firebase App Name: ${firebaseApp.name}');
-  } catch (e) {
-    debugPrint('🔴 Error initializing Firebase: $e');
+    } catch (e) {
+      debugPrint('🔴 Error initializing Firebase: $e');
       debugPrint('🔴 Firebase initialization failed, FCM will not work');
       // Continue app startup even if Firebase fails
     }
@@ -50,7 +50,7 @@ void main() async {
 
   // Set up background message handler (only if Firebase initialized and not web)
   if (firebaseApp != null && !kIsWeb) {
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   }
 
   // Initialize dependency injection
@@ -62,12 +62,12 @@ void main() async {
 
   // Initialize FCM service (only if Firebase initialized successfully and not web)
   if (firebaseApp != null && !kIsWeb) {
-  try {
-    final fcmService = sl<FcmService>();
-    await fcmService.initialize();
-    debugPrint('✅ FCM Service initialized successfully');
-  } catch (e) {
-    debugPrint('🔴 Error initializing FCM Service: $e');
+    try {
+      final fcmService = sl<FcmService>();
+      await fcmService.initialize();
+      debugPrint('✅ FCM Service initialized successfully');
+    } catch (e) {
+      debugPrint('🔴 Error initializing FCM Service: $e');
       debugPrint('🔴 FCM Service will not be available');
     }
   } else {
@@ -166,7 +166,9 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
         // Skill Test BLoC
         BlocProvider<SkillTestBloc>(create: (context) => sl<SkillTestBloc>()),
         // Campus Drive BLoC
-        BlocProvider<CampusDriveBloc>(create: (context) => sl<CampusDriveBloc>()),
+        BlocProvider<CampusDriveBloc>(
+          create: (context) => sl<CampusDriveBloc>(),
+        ),
       ],
       child: BlocSelector<SettingsBloc, SettingsState, Locale?>(
         selector: (state) {

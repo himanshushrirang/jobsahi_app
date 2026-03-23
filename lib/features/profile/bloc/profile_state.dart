@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:file_picker/file_picker.dart';
 
 /// Profile states
 abstract class ProfileState extends Equatable {
@@ -271,58 +272,243 @@ class ProfileImageRemovedSuccess extends ProfileState {
 }
 
 /// Profile builder state
+// class ProfileBuilderState extends ProfileState {
+//   final String name;
+//   final String mobile;
+//   final String? gender;
+//   final DateTime? dateOfBirth;
+//   final List<String> languages;
+//   final List<String> skills;
+//   final String? education; // 10th / 12th / Graduate
+//   final String? experienceLevel; // Fresher / Experienced
+
+//   /// Step 2
+//   final List<String> selectedRoles; // multi-select
+//   final String? companyType; // Startup / MNC (experienced only)
+
+//   /// Step 3
+//   final String? preferredCity;
+//   final String? preferredLocality;
+
+//   /// Work Experience (captured in step 1 when Experienced)
+//   final String? companyName;
+//   final String? jobTitle;
+//   final String? yearsOfExperience;
+
+//   /// Resume (local pick)
+//   final String? resumeFileName;
+//   final String? resumeFilePath;
+
+//   const ProfileBuilderState({
+//     this.name = '',
+//     this.mobile = '',
+//     this.gender,
+//     this.dateOfBirth,
+//     this.languages = const [],
+//     this.skills = const [],
+//     this.education,
+//     this.experienceLevel,
+//     this.selectedRoles = const [],
+//     this.companyType,
+//     this.preferredCity,
+//     this.preferredLocality,
+//     this.companyName,
+//     this.jobTitle,
+//     this.yearsOfExperience,
+//     this.resumeFileName,
+//     this.resumeFilePath,
+//   });
+
+//   @override
+//   List<Object?> get props => [
+//     name,
+//     mobile,
+//     gender,
+//     dateOfBirth,
+//     languages,
+//     skills,
+//     education,
+//     experienceLevel,
+//     selectedRoles,
+//     companyType,
+//     preferredCity,
+//     preferredLocality,
+//     companyName,
+//     jobTitle,
+//     yearsOfExperience,
+//     resumeFileName,
+//     resumeFilePath,
+//   ];
+
+//   /// Copy with method for immutable state updates
+//   ProfileBuilderState copyWith({
+//     String? name,
+//     String? mobile,
+//     String? gender,
+//     DateTime? dateOfBirth,
+//     List<String>? languages,
+//     List<String>? skills,
+//     String? education,
+//     String? experienceLevel,
+//     List<String>? selectedRoles,
+//     String? companyType,
+//     String? preferredCity,
+//     String? preferredLocality,
+//     String? companyName,
+//     String? jobTitle,
+//     String? yearsOfExperience,
+//     String? resumeFileName,
+//     String? resumeFilePath,
+//   }) {
+//     return ProfileBuilderState(
+//       name: name ?? this.name,
+//       mobile: mobile ?? this.mobile,
+//       gender: gender ?? this.gender,
+//       dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+//       languages: languages ?? this.languages,
+//       skills: skills ?? this.skills,
+//       education: education ?? this.education,
+//       experienceLevel: experienceLevel ?? this.experienceLevel,
+//       selectedRoles: selectedRoles ?? this.selectedRoles,
+//       companyType: companyType ?? this.companyType,
+//       preferredCity: preferredCity ?? this.preferredCity,
+//       preferredLocality: preferredLocality ?? this.preferredLocality,
+//       companyName: companyName ?? this.companyName,
+//       jobTitle: jobTitle ?? this.jobTitle,
+//       yearsOfExperience: yearsOfExperience ?? this.yearsOfExperience,
+//       resumeFileName: resumeFileName ?? this.resumeFileName,
+//       resumeFilePath: resumeFilePath ?? this.resumeFilePath,
+//     );
+//   }
+// }
+
 class ProfileBuilderState extends ProfileState {
   final String name;
-  final String? education; // 10th / 12th / Graduate
-  final String? experienceLevel; // Fresher / Experienced
+  final String mobile;
+  final String? gender;
+  final DateTime? dateOfBirth;
+  final List<String> languages;
+  final List<String> skills;
+  final String? education;
+  final String? experienceLevel;
 
   /// Step 2
-  final List<String> selectedRoles; // multi-select
-  final String? companyType; // Startup / MNC (experienced only)
+  final List<String> selectedRoles;
+  final String? companyType;
 
   /// Step 3
   final String? preferredCity;
   final String? preferredLocality;
 
+  /// Work Experience
+  final String? companyName;
+  final String? jobTitle;
+  final String? yearsOfExperience;
+
+  /// Resume
+  final String? resumeFileName;
+  final String? resumeFilePath;
+  final PlatformFile? resumeFile;
+
+  /// Submit status
+  final bool isSubmitting;
+  final bool submitSuccess;
+  final String? submitError;
+
   const ProfileBuilderState({
     this.name = '',
+    this.mobile = '',
+    this.gender,
+    this.dateOfBirth,
+    this.languages = const [],
+    this.skills = const [],
     this.education,
     this.experienceLevel,
     this.selectedRoles = const [],
     this.companyType,
     this.preferredCity,
     this.preferredLocality,
+    this.companyName,
+    this.jobTitle,
+    this.yearsOfExperience,
+    this.resumeFileName,
+    this.resumeFilePath,
+    this.resumeFile,
+    this.isSubmitting = false,
+    this.submitSuccess = false,
+    this.submitError,
   });
 
   @override
   List<Object?> get props => [
     name,
+    mobile,
+    gender,
+    dateOfBirth,
+    languages,
+    skills,
     education,
     experienceLevel,
     selectedRoles,
     companyType,
     preferredCity,
     preferredLocality,
+    companyName,
+    jobTitle,
+    yearsOfExperience,
+    resumeFileName,
+    resumeFilePath,
+    resumeFile,
+    isSubmitting,
+    submitSuccess,
+    submitError,
   ];
 
-  /// Copy with method for immutable state updates
   ProfileBuilderState copyWith({
     String? name,
+    String? mobile,
+    String? gender,
+    DateTime? dateOfBirth,
+    List<String>? languages,
+    List<String>? skills,
     String? education,
     String? experienceLevel,
     List<String>? selectedRoles,
     String? companyType,
     String? preferredCity,
     String? preferredLocality,
+    String? companyName,
+    String? jobTitle,
+    String? yearsOfExperience,
+    String? resumeFileName,
+    String? resumeFilePath,
+    PlatformFile? resumeFile,
+    bool? isSubmitting,
+    bool? submitSuccess,
+    String? submitError,
   }) {
     return ProfileBuilderState(
       name: name ?? this.name,
+      mobile: mobile ?? this.mobile,
+      gender: gender ?? this.gender,
+      dateOfBirth: dateOfBirth ?? this.dateOfBirth,
+      languages: languages ?? this.languages,
+      skills: skills ?? this.skills,
       education: education ?? this.education,
       experienceLevel: experienceLevel ?? this.experienceLevel,
       selectedRoles: selectedRoles ?? this.selectedRoles,
       companyType: companyType ?? this.companyType,
       preferredCity: preferredCity ?? this.preferredCity,
       preferredLocality: preferredLocality ?? this.preferredLocality,
+      companyName: companyName ?? this.companyName,
+      jobTitle: jobTitle ?? this.jobTitle,
+      yearsOfExperience: yearsOfExperience ?? this.yearsOfExperience,
+      resumeFileName: resumeFileName ?? this.resumeFileName,
+      resumeFilePath: resumeFilePath ?? this.resumeFilePath,
+      resumeFile: resumeFile ?? this.resumeFile,
+      isSubmitting: isSubmitting ?? this.isSubmitting,
+      submitSuccess: submitSuccess ?? this.submitSuccess,
+      submitError: submitError,
     );
   }
 }

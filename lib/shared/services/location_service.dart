@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:dio/dio.dart';
+import 'package:http/http.dart' as http;
 import '../../core/utils/app_constants.dart';
 import '../widgets/location_permission_dialog.dart';
 import 'api_service.dart';
@@ -299,6 +301,85 @@ class LocationService {
     } catch (e) {
       debugPrint('🔴 Error getting current location: $e');
       return null;
+    }
+  }
+
+  /// Reverse geocode coordinates to get city + locality.
+  ///
+  /// Uses OpenStreetMap Nominatim (no API key). Returns best-effort values.
+  Future<({String? city, String? locality, String? display})>
+  reverseGeocodeCityAndLocality(double latitude, double longitude) async {
+    try {
+      final url = Uri.parse(
+        'https://nominatim.openstreetmap.org/reverse?format=json&lat=$latitude&lon=$longitude&addressdetails=1&zoom=18&accept-language=en',
+      );
+
+      final response = await http
+          .get(
+            url,
+            headers: const {
+              'User-Agent': 'JobsahiApp/1.0',
+              'Accept': 'application/json',
+            },
+          )
+          .timeout(
+            const Duration(seconds: 8),
+            onTimeout: () => throw TimeoutException('Reverse geocoding timeout'),
+          );
+
+      if (response.statusCode != 200 || response.body.isEmpty) {
+        return (city: null, locality: null, display: null);
+      }
+
+      final data = jsonDecode(response.body) as Map<String, dynamic>;
+      final address = data['address'] as Map<String, dynamic>?;
+
+      String? city;
+      String? locality;
+
+      if (address != null) {
+        const cityFields = <String>[
+          'city',
+          'town',
+          'district',
+          'city_district',
+          'county',
+          'municipality',
+          'village',
+          'subdistrict',
+        ];
+
+        const localityFields = <String>[
+          'suburb',
+          'neighbourhood',
+          'quarter',
+          'hamlet',
+          'village',
+          'city_district',
+        ];
+
+        for (final f in cityFields) {
+          final v = address[f]?.toString().trim();
+          if (v != null && v.isNotEmpty) {
+            city = v;
+            break;
+          }
+        }
+
+        for (final f in localityFields) {
+          final v = address[f]?.toString().trim();
+          if (v != null && v.isNotEmpty) {
+            locality = v;
+            break;
+          }
+        }
+      }
+
+      final displayName = data['display_name']?.toString().trim();
+      return (city: city, locality: locality, display: displayName);
+    } catch (e) {
+      debugPrint('🔴 Error reverse geocoding city/locality: $e');
+      return (city: null, locality: null, display: null);
     }
   }
 

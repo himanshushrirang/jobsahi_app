@@ -48,16 +48,33 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<UploadProfileImageEvent>(_onUploadProfileImage);
     on<RemoveProfileImageEvent>(_onRemoveProfileImage);
     on<UpdateProfileBuilderNameEvent>(_onUpdateProfileBuilderName);
+    on<UpdateProfileBuilderMobileEvent>(_onUpdateProfileBuilderMobile);
+    on<UpdateProfileBuilderGenderEvent>(_onUpdateProfileBuilderGender);
+    on<UpdateProfileBuilderDobEvent>(_onUpdateProfileBuilderDob);
+    on<ToggleProfileBuilderLanguageEvent>(_onToggleProfileBuilderLanguage);
+    on<AddProfileBuilderSkillEvent>(_onAddProfileBuilderSkill);
+    on<RemoveProfileBuilderSkillEvent>(_onRemoveProfileBuilderSkill);
     on<UpdateProfileBuilderEducationEvent>(_onUpdateProfileBuilderEducation);
     on<UpdateProfileBuilderExperienceLevelEvent>(
       _onUpdateProfileBuilderExperienceLevel,
     );
+    on<UpdateProfileBuilderWorkExperienceEvent>(
+      _onUpdateProfileBuilderWorkExperience,
+    );
+
+    on<UpdateProfileBuilderResumeEvent>(_onUpdateProfileBuilderResume);
     on<ToggleProfileBuilderRoleEvent>(_onToggleProfileBuilderRole);
-    on<UpdateProfileBuilderCompanyTypeEvent>(_onUpdateProfileBuilderCompanyType);
-    on<UpdateProfileBuilderPreferredCityEvent>(_onUpdateProfileBuilderPreferredCity);
+    on<UpdateProfileBuilderCompanyTypeEvent>(
+      _onUpdateProfileBuilderCompanyType,
+    );
+    on<UpdateProfileBuilderPreferredCityEvent>(
+      _onUpdateProfileBuilderPreferredCity,
+    );
     on<UpdateProfileBuilderPreferredLocalityEvent>(
       _onUpdateProfileBuilderPreferredLocality,
     );
+    on<SubmitProfileBuilderEvent>(_onSubmitProfileBuilder);
+    on<InitializeProfileBuilderEvent>(_onInitializeProfileBuilder);
     on<UpdateSelectedTradeEvent>(_onUpdateSelectedTrade);
     on<UpdateSelectedStateEvent>(_onUpdateSelectedState);
     on<UpdateSelectedCityEvent>(_onUpdateSelectedCity);
@@ -1703,17 +1720,90 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderNameEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(name: event.name));
+  }
+
+  void _onUpdateProfileBuilderMobile(
+    UpdateProfileBuilderMobileEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(mobile: event.mobile));
+  }
+
+  void _onUpdateProfileBuilderGender(
+    UpdateProfileBuilderGenderEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(gender: event.gender));
+  }
+
+  void _onUpdateProfileBuilderDob(
+    UpdateProfileBuilderDobEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(dateOfBirth: event.dateOfBirth));
+  }
+
+  void _onToggleProfileBuilderLanguage(
+    ToggleProfileBuilderLanguageEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final updated = List<String>.from(current.languages);
+    if (event.isSelected) {
+      if (!updated.contains(event.language)) updated.add(event.language);
+    } else {
+      updated.remove(event.language);
+    }
+    emit(current.copyWith(languages: updated));
+  }
+
+  void _onAddProfileBuilderSkill(
+    AddProfileBuilderSkillEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final skill = event.skill.trim();
+    if (skill.isEmpty) return;
+    final updated = List<String>.from(current.skills);
+    if (!updated.contains(skill)) updated.add(skill);
+    emit(current.copyWith(skills: updated));
+  }
+
+  void _onRemoveProfileBuilderSkill(
+    RemoveProfileBuilderSkillEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    final updated = List<String>.from(current.skills)..remove(event.skill);
+    emit(current.copyWith(skills: updated));
   }
 
   void _onUpdateProfileBuilderEducation(
     UpdateProfileBuilderEducationEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(education: event.education));
   }
 
@@ -1721,8 +1811,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderExperienceLevelEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
 
     // Changing experience resets step-2 specific fields to avoid mismatched data.
     emit(
@@ -1730,6 +1821,60 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         experienceLevel: event.experienceLevel,
         selectedRoles: const [],
         companyType: null,
+        companyName: null,
+        jobTitle: null,
+        yearsOfExperience: null,
+      ),
+    );
+  }
+
+  void _onUpdateProfileBuilderWorkExperience(
+    UpdateProfileBuilderWorkExperienceEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(
+      current.copyWith(
+        companyName: event.companyName,
+        jobTitle: event.jobTitle,
+        yearsOfExperience: event.yearsOfExperience,
+      ),
+    );
+  }
+
+  // void _onUpdateProfileBuilderResume(
+  //   UpdateProfileBuilderResumeEvent event,
+  //   Emitter<ProfileState> emit,
+  // ) {
+  //   final current = state is ProfileBuilderState
+  //       ? state as ProfileBuilderState
+  //       : const ProfileBuilderState();
+  //   emit(
+  //     current.copyWith(
+  //       resumeFileName: event.fileName,
+  //       // resumeFilePath: event.filePath,
+  //     ),
+  //   );
+  // }
+
+  void _onUpdateProfileBuilderResume(
+    UpdateProfileBuilderResumeEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+
+    emit(
+      current.copyWith(
+        resumeFileName: event.file.name,
+        // Web पर PlatformFile.path unavailable होता है; bytes-based file keep करो.
+        resumeFilePath: kIsWeb ? null : event.file.path,
+        resumeFile: event.file,
+        submitError: null,
+        submitSuccess: false,
       ),
     );
   }
@@ -1738,8 +1883,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     ToggleProfileBuilderRoleEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     final updated = List<String>.from(current.selectedRoles);
     if (event.isSelected) {
       if (!updated.contains(event.role)) updated.add(event.role);
@@ -1753,8 +1899,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderCompanyTypeEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(companyType: event.companyType));
   }
 
@@ -1762,19 +1909,442 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     UpdateProfileBuilderPreferredCityEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     // City change resets locality.
-    emit(current.copyWith(preferredCity: event.preferredCity, preferredLocality: null));
+    emit(
+      current.copyWith(
+        preferredCity: event.preferredCity,
+        preferredLocality: null,
+      ),
+    );
   }
 
   void _onUpdateProfileBuilderPreferredLocality(
     UpdateProfileBuilderPreferredLocalityEvent event,
     Emitter<ProfileState> emit,
   ) {
-    final current =
-        state is ProfileBuilderState ? state as ProfileBuilderState : const ProfileBuilderState();
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
     emit(current.copyWith(preferredLocality: event.preferredLocality));
+  }
+
+  Future<void> _onInitializeProfileBuilder(
+    InitializeProfileBuilderEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    final currentState = state;
+
+    if (currentState is ProfileBuilderState && !event.force) {
+      final hasDraft =
+          currentState.name.trim().isNotEmpty ||
+          currentState.mobile.trim().isNotEmpty ||
+          currentState.skills.isNotEmpty ||
+          (currentState.education ?? '').trim().isNotEmpty ||
+          currentState.selectedRoles.isNotEmpty ||
+          (currentState.preferredCity ?? '').trim().isNotEmpty ||
+          (currentState.preferredLocality ?? '').trim().isNotEmpty;
+      if (hasDraft) return;
+    }
+
+    ProfileBuilderState? hydrated;
+
+    if (currentState is ProfileDetailsLoaded) {
+      hydrated = _mapProfileDetailsToBuilderState(currentState);
+    } else {
+      try {
+        await _cacheService.initialize();
+        final cached = await _cacheService.getProfileData();
+        if (cached != null && cached.isNotEmpty) {
+          hydrated = _mapCachedProfileToBuilderState(cached);
+        }
+      } catch (_) {}
+    }
+
+    if (hydrated == null || event.force) {
+      try {
+        final response = await _apiService.getStudentProfile();
+        if (response.data.profiles.isNotEmpty) {
+          final profile = response.data.profiles.first;
+          hydrated = _mapStudentProfileToBuilderState(profile);
+        }
+      } catch (_) {}
+    }
+
+    if (hydrated != null) {
+      emit(hydrated);
+    }
+  }
+
+  ProfileBuilderState _mapProfileDetailsToBuilderState(
+    ProfileDetailsLoaded details,
+  ) {
+    final userProfile = details.userProfile;
+    final location = (userProfile['location']?.toString() ?? '').trim();
+    final locationParts = location
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    final genderRaw = (userProfile['gender']?.toString() ?? '').trim();
+    final gender = genderRaw.isEmpty
+        ? null
+        : '${genderRaw[0].toUpperCase()}${genderRaw.substring(1).toLowerCase()}';
+
+    final dobRaw = userProfile['dateOfBirth'] ?? userProfile['dob'];
+    DateTime? dob;
+    try {
+      final normalizedDob = _normalizeDate(dobRaw);
+      if (normalizedDob.isNotEmpty) {
+        dob = DateTime.tryParse(normalizedDob);
+      }
+    } catch (_) {}
+
+    final tradeRaw = (userProfile['trade']?.toString() ?? '').trim();
+    final roles = _normalizeStringList(tradeRaw);
+
+    final firstExp = details.experience.isNotEmpty ? details.experience.first : null;
+    final years = _extractYearsOfExperience(firstExp?['description']);
+
+    return ProfileBuilderState(
+      name: (userProfile['name']?.toString() ?? '').trim(),
+      mobile: (userProfile['phone']?.toString() ?? '').trim(),
+      gender: gender,
+      dateOfBirth: dob,
+      languages: _normalizeStringList(userProfile['languages']),
+      skills: details.skills,
+      education: details.education.isNotEmpty
+          ? (details.education.first['qualification']?.toString() ?? '').trim()
+          : null,
+      experienceLevel: details.experience.isNotEmpty ? 'Experienced' : 'Fresher',
+      selectedRoles: roles,
+      preferredCity: locationParts.isNotEmpty ? locationParts.first : null,
+      preferredLocality: locationParts.length > 1 ? locationParts[1] : null,
+      companyName: firstExp?['company']?.toString(),
+      jobTitle: firstExp?['position']?.toString(),
+      yearsOfExperience: years,
+      resumeFileName: details.resumeFileName,
+      isSubmitting: false,
+      submitSuccess: false,
+      submitError: null,
+    );
+  }
+
+  ProfileBuilderState _mapCachedProfileToBuilderState(
+    Map<String, dynamic> cached,
+  ) {
+    final userProfile = Map<String, dynamic>.from(cached['userProfile'] ?? {});
+    final skills = List<String>.from(cached['skills'] ?? []);
+    final education = List<Map<String, dynamic>>.from(cached['education'] ?? []);
+    final experience = List<Map<String, dynamic>>.from(
+      cached['experience'] ?? [],
+    );
+    final resumeFileName = cached['resumeFileName']?.toString();
+
+    final details = ProfileDetailsLoaded(
+      userProfile: userProfile,
+      skills: skills,
+      education: education,
+      experience: experience,
+      jobPreferences: Map<String, dynamic>.from(cached['jobPreferences'] ?? {}),
+      sectionExpansionStates: const {},
+      certificates: const [],
+      resumeFileName: resumeFileName,
+      resumeFileSize: 0,
+    );
+    return _mapProfileDetailsToBuilderState(details);
+  }
+
+  ProfileBuilderState _mapStudentProfileToBuilderState(StudentProfile profile) {
+    final location = profile.personalInfo.location.trim();
+    final locationParts = location
+        .split(',')
+        .map((e) => e.trim())
+        .where((e) => e.isNotEmpty)
+        .toList();
+
+    DateTime? dob;
+    final normalizedDob = _normalizeDate(profile.personalInfo.dateOfBirth);
+    if (normalizedDob.isNotEmpty) {
+      dob = DateTime.tryParse(normalizedDob);
+    }
+
+    final firstExp = profile.professionalInfo.experience.isNotEmpty
+        ? profile.professionalInfo.experience.first
+        : null;
+    final years = _extractYearsOfExperience(firstExp?.description);
+
+    return ProfileBuilderState(
+      name: profile.personalInfo.userName.trim(),
+      mobile: profile.personalInfo.phoneNumber.trim(),
+      gender: profile.personalInfo.gender.trim().isEmpty
+          ? null
+          : '${profile.personalInfo.gender.trim()[0].toUpperCase()}${profile.personalInfo.gender.trim().substring(1).toLowerCase()}',
+      dateOfBirth: dob,
+      languages: profile.professionalInfo.languages,
+      skills: profile.professionalInfo.skills,
+      education: profile.professionalInfo.education.isNotEmpty
+          ? profile.professionalInfo.education.first.qualification.trim()
+          : null,
+      experienceLevel: profile.professionalInfo.experience.isNotEmpty
+          ? 'Experienced'
+          : 'Fresher',
+      selectedRoles: _normalizeStringList(profile.professionalInfo.trade),
+      preferredCity: locationParts.isNotEmpty ? locationParts.first : null,
+      preferredLocality: locationParts.length > 1 ? locationParts[1] : null,
+      companyName: firstExp?.companyName,
+      jobTitle: firstExp?.position,
+      yearsOfExperience: years,
+      resumeFileName:
+          (profile.documents.resume?.isNotEmpty ?? false)
+          ? profile.documents.resume!.split('/').last
+          : null,
+      isSubmitting: false,
+      submitSuccess: false,
+      submitError: null,
+    );
+  }
+
+  String? _extractYearsOfExperience(dynamic description) {
+    final raw = (description?.toString() ?? '').trim();
+    if (raw.isEmpty) return null;
+    final match = RegExp(r'(\d+(\.\d+)?)').firstMatch(raw);
+    return match?.group(1);
+  }
+
+  String? _validateProfileBuilder(ProfileBuilderState state) {
+    if (state.name.trim().isEmpty) {
+      return 'Name is required';
+    }
+
+    if (state.mobile.trim().isEmpty) {
+      return 'Mobile number is required';
+    }
+
+    if (state.mobile.trim().length < 10) {
+      return 'Enter a valid mobile number';
+    }
+
+    if ((state.gender ?? '').trim().isEmpty) {
+      return 'Gender is required';
+    }
+
+    if ((state.education ?? '').trim().isEmpty) {
+      return 'Education is required';
+    }
+
+    if ((state.experienceLevel ?? '').trim().isEmpty) {
+      return 'Experience level is required';
+    }
+
+    if (state.selectedRoles.isEmpty) {
+      return 'Please select at least one role';
+    }
+
+    if ((state.preferredCity ?? '').trim().isEmpty) {
+      return 'Preferred city is required';
+    }
+
+    if ((state.preferredLocality ?? '').trim().isEmpty) {
+      return 'Preferred locality is required';
+    }
+
+    return null;
+  }
+
+  Future<Map<String, dynamic>> _buildProfileBuilderPayload(
+    ProfileBuilderState state, {
+    String? resumeUrl,
+  }) async {
+    double latitude = 0.0;
+    double longitude = 0.0;
+    try {
+      await _locationService.initialize();
+      final saved = await _locationService.getSavedLocation();
+      if (saved != null) {
+        latitude = saved.latitude;
+        longitude = saved.longitude;
+      }
+    } catch (_) {}
+
+    final personalInfo = <String, dynamic>{
+      'user_name': state.name.trim(),
+      'phone_number': state.mobile.trim(),
+      'gender': (state.gender ?? '').trim().toLowerCase(),
+      'location':
+          '${(state.preferredCity ?? '').trim()}, ${(state.preferredLocality ?? '').trim()}',
+      'latitude': latitude,
+      'longitude': longitude,
+    };
+
+    if (state.dateOfBirth != null) {
+      final dob =
+          '${state.dateOfBirth!.year.toString().padLeft(4, '0')}-'
+          '${state.dateOfBirth!.month.toString().padLeft(2, '0')}-'
+          '${state.dateOfBirth!.day.toString().padLeft(2, '0')}';
+
+      personalInfo['dob'] = dob;
+      personalInfo['date_of_birth'] = dob;
+    }
+
+    final educationPayload = <Map<String, dynamic>>[
+      {
+        'qualification': state.education ?? '',
+        'institute': '',
+        'start_year': '',
+        'end_year': '',
+        'is_pursuing': false,
+        'pursuing_year': null,
+        'cgpa': null,
+      },
+    ];
+
+    final experiencePayload = <Map<String, dynamic>>[];
+    final isExperienced =
+        (state.experienceLevel ?? '').toLowerCase() == 'experienced';
+
+    if (isExperienced &&
+        ((state.companyName ?? '').trim().isNotEmpty ||
+            (state.jobTitle ?? '').trim().isNotEmpty ||
+            (state.yearsOfExperience ?? '').trim().isNotEmpty)) {
+      experiencePayload.add({
+        'company_name': (state.companyName ?? '').trim(),
+        'position': (state.jobTitle ?? '').trim(),
+        'start_date': '',
+        'end_date': '',
+        'company_location': '',
+        'description':
+            'Years of experience: ${(state.yearsOfExperience ?? '').trim()}',
+      });
+    }
+
+    final professionalInfo = <String, dynamic>{
+      'skills': state.skills,
+      'education': educationPayload,
+      'experience': experiencePayload,
+      'languages': state.languages,
+      'trade': state.selectedRoles.join(', '),
+      'job_type': state.experienceLevel ?? '',
+    };
+
+    final payload = <String, dynamic>{
+      'personal_info': personalInfo,
+      'professional_info': professionalInfo,
+      'social_links': [],
+      'additional_info': {
+        'bio': '',
+        'preferred_roles': state.selectedRoles,
+        'preferred_city': state.preferredCity ?? '',
+        'preferred_locality': state.preferredLocality ?? '',
+        'company_type': state.companyType ?? '',
+      },
+    };
+
+    if (resumeUrl != null && resumeUrl.trim().isNotEmpty) {
+      payload['documents'] = {'resume': resumeUrl.trim()};
+    }
+
+    return payload;
+  }
+
+  Future<void> _onSubmitProfileBuilder(
+    SubmitProfileBuilderEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+
+    final validationError = _validateProfileBuilder(current);
+    if (validationError != null) {
+      emit(
+        current.copyWith(
+          isSubmitting: false,
+          submitSuccess: false,
+          submitError: validationError,
+        ),
+      );
+      return;
+    }
+
+    emit(
+      current.copyWith(
+        isSubmitting: true,
+        submitSuccess: false,
+        submitError: null,
+      ),
+    );
+
+    try {
+      String? uploadedResumeUrl;
+
+      if (current.resumeFile != null) {
+        final fileUploadService = FileUploadService();
+        final result = await fileUploadService.uploadResume(
+          current.resumeFile!,
+        );
+
+        if (result['success'] != true) {
+          emit(
+            current.copyWith(
+              isSubmitting: false,
+              submitSuccess: false,
+              submitError: result['message'] ?? 'Resume upload failed',
+            ),
+          );
+          return;
+        }
+
+        final data = result['data'] as Map<String, dynamic>?;
+        uploadedResumeUrl = data?['resume_url'] as String?;
+      }
+
+      final payload = await _buildProfileBuilderPayload(
+        current,
+        resumeUrl: uploadedResumeUrl,
+      );
+
+      debugPrint('🟢 [ProfileBuilder] Submit payload: $payload');
+
+      final response = await _apiService.updateStudentProfile(payload);
+
+      if (response.isSuccessful) {
+        await _appPreferences.setProfileBuilderCompleted(true);
+        emit(
+          current.copyWith(
+            isSubmitting: false,
+            submitSuccess: true,
+            submitError: null,
+            resumeFileName: current.resumeFile?.name ?? current.resumeFileName,
+            resumeFilePath: kIsWeb
+                ? current.resumeFilePath
+                : (current.resumeFile?.path ?? current.resumeFilePath),
+          ),
+        );
+        add(const RefreshProfileDataEvent());
+      } else {
+        emit(
+          current.copyWith(
+            isSubmitting: false,
+            submitSuccess: false,
+            submitError: response.message.isNotEmpty
+                ? response.message
+                : 'Profile update failed',
+          ),
+        );
+      }
+    } catch (e) {
+      emit(
+        current.copyWith(
+          isSubmitting: false,
+          submitSuccess: false,
+          submitError: e.toString().replaceAll('Exception: ', ''),
+        ),
+      );
+    }
   }
 
   /// Handle update selected trade

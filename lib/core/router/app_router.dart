@@ -7,6 +7,7 @@ import '../constants/app_routes.dart';
 // Import services for authentication check
 import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
+import '../../shared/services/api_service.dart';
 import '../di/injection_container.dart';
 
 // Import all screen classes
@@ -175,14 +176,10 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
-          // Let logged-in user stay on Introduce yourself when sent from location permission (profile incomplete)
-          if (path == AppRoutes.introduceYourself) {
-            return null;
-          }
-          debugPrint(
-            '🔒 Logged-in user trying to access auth route. Redirecting to profile builder step 1.',
+          final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
+            appPrefs,
           );
-          return AppRoutes.profileBuilderStep1;
+          return isBuilderComplete ? AppRoutes.home : AppRoutes.profileBuilderStep1;
         }
 
         return null;
@@ -190,6 +187,22 @@ class AppRouter {
 
       // If on public route, allow access
       if (isPublicRoute) return null;
+
+      // Prevent reopening profile builder once completed.
+      final builderPaths = {
+        AppRoutes.profileBuilderStep1,
+        AppRoutes.profileBuilderStep2,
+        AppRoutes.profileBuilderStep3,
+        AppRoutes.profileBuilderComplete,
+      };
+      if (builderPaths.contains(path)) {
+        final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
+          appPrefs,
+        );
+        if (isBuilderComplete) {
+          return AppRoutes.home;
+        }
+      }
 
       // For now, enforce the onboarding flow after splash:
       // Location permission screen should only be reachable after completing
@@ -836,6 +849,43 @@ class AppRouter {
       ),
     ],
   );
+
+  static Future<bool> _isProfileBuilderCompleteForCurrentUser(
+    AppPreferences appPrefs,
+  ) async {
+    final completedLocal = await appPrefs.isProfileBuilderCompletedForCurrentUser();
+    if (completedLocal) return true;
+
+    // Fallback: infer completion from server profile for returning users.
+    try {
+      final apiService = sl<ApiService>();
+      final profileResponse = await apiService.getStudentProfile();
+      if (profileResponse.data.profiles.isEmpty) return false;
+
+      final profile = profileResponse.data.profiles.first;
+      final hasName = profile.personalInfo.userName.trim().isNotEmpty;
+      final hasPhone = profile.personalInfo.phoneNumber.trim().isNotEmpty;
+      final hasGender = profile.personalInfo.gender.trim().isNotEmpty;
+      final hasEducation = profile.professionalInfo.education.isNotEmpty;
+      final hasRoles = profile.professionalInfo.trade.trim().isNotEmpty;
+      final locationParts = profile.personalInfo.location
+          .split(',')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty)
+          .toList();
+      final hasLocation = locationParts.length >= 2;
+
+      final completed =
+          hasName && hasPhone && hasGender && hasEducation && hasRoles && hasLocation;
+
+      if (completed) {
+        await appPrefs.setProfileBuilderCompleted(true);
+      }
+      return completed;
+    } catch (_) {
+      return false;
+    }
+  }
 
   /// Get the router instance
   static GoRouter get router => _router;

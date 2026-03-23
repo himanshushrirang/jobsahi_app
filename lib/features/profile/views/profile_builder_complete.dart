@@ -37,7 +37,7 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
                       width: 86,
                       height: 86,
                       decoration: const BoxDecoration(
-                        color: Color(0xFF1FB26B),
+                        color: AppConstants.secondaryColor,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -48,7 +48,7 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Congratulations!',
+                      'बधाई हो!',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 28,
@@ -58,7 +58,7 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
                     Text(
-                      'Let\u2019s get you a Job faster',
+                      'अब जल्दी नौकरी पाएं',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 16,
@@ -68,7 +68,7 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 28),
                     SizedBox(
-                      width: double.infinity,
+                      width: MediaQuery.of(context).size.width * 0.7,
                       child: ElevatedButton(
                         onPressed: () => _enterApp(context),
                         style: ElevatedButton.styleFrom(
@@ -83,7 +83,7 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Start Applying',
+                              'नौकरी देखना शुरू करें',
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w700,
@@ -105,4 +105,3 @@ class ProfileBuilderCompleteScreen extends StatelessWidget {
     );
   }
 }
-
