@@ -160,7 +160,7 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
     Emitter<SettingsState> emit,
   ) async {
     try {
-      emit(const SettingsLoading());
+      final currentState = state;
 
       // Update language
       // In a real app, this would be saved to local storage
@@ -171,8 +171,8 @@ class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
       emit(LanguageUpdatedState(locale: event.locale));
       
       // Also update the main SettingsLoaded state if it exists
-      if (state is SettingsLoaded) {
-        emit((state as SettingsLoaded).copyWith(
+      if (currentState is SettingsLoaded) {
+        emit(currentState.copyWith(
           locale: event.locale,
           clearLocale: event.locale == null,
         ));

@@ -23,8 +23,7 @@ import '../bloc/profile_state.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
 import '../../auth/bloc/auth_state.dart';
-import '../../settings/bloc/settings_event.dart' hide LogoutEvent;
-import '../../settings/bloc/settings_bloc.dart' hide LogoutEvent;
+
 import '../../../core/extensions/localization_extension.dart';
 
 class MenuScreen extends StatefulWidget {
@@ -622,13 +621,7 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
             context.push(AppRoutes.feedback);
           },
         ),
-        _buildOptionTile(
-          icon: Icons.language,
-          title: context.l10n.language,
-          onTap: () {
-            _showLanguageDialog(context);
-          },
-        ),
+
         _buildOptionTile(
           icon: Icons.settings_outlined,
           title: context.l10n.settings,
@@ -700,109 +693,6 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
               color: AppConstants.textSecondaryColor,
             ),
           ),
-        ),
-      ),
-    );
-  }
-
-  /// Shows language selection dialog
-  void _showLanguageDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => BlocBuilder<SettingsBloc, SettingsState>(
-        builder: (context, state) {
-          Locale? currentLocale;
-          if (state is SettingsLoaded) {
-            currentLocale = state.locale;
-          } else if (state is LanguageUpdatedState) {
-            currentLocale = state.locale;
-          }
-
-          return AlertDialog(
-            backgroundColor: Colors.white,
-            title: Text(
-              context.l10n.language,
-              style: const TextStyle(fontWeight: FontWeight.bold),
-            ),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-            ),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildLanguageOption(
-                  context,
-                  title: 'English',
-                  locale: const Locale('en', 'US'),
-                  isSelected: currentLocale?.languageCode == 'en',
-                  onTap: () {
-                    context.read<SettingsBloc>().add(
-                          const UpdateLanguageEvent(locale: Locale('en', 'US')),
-                        );
-                    Navigator.of(dialogContext).pop();
-                  },
-                ),
-                const SizedBox(height: 12),
-                _buildLanguageOption(
-                  context,
-                  title: 'हिंदी (Hindi)',
-                  locale: const Locale('hi', 'IN'),
-                  isSelected: currentLocale?.languageCode == 'hi',
-                  onTap: () {
-                    context.read<SettingsBloc>().add(
-                          const UpdateLanguageEvent(locale: Locale('hi', 'IN')),
-                        );
-                    Navigator.of(dialogContext).pop();
-                  },
-                ),
-              ],
-            ),
-          );
-        },
-      ),
-    );
-  }
-
-  Widget _buildLanguageOption(
-    BuildContext context, {
-    required String title,
-    required Locale locale,
-    required bool isSelected,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isSelected ? AppConstants.primaryColor.withValues(alpha: 0.05) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppConstants.primaryColor : Colors.grey.shade300,
-            width: isSelected ? 2 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.language,
-              color: isSelected ? AppConstants.primaryColor : Colors.grey,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                title,
-                style: TextStyle(
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
-                  color: isSelected ? AppConstants.primaryColor : Colors.black,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-            if (isSelected)
-              const Icon(Icons.check_circle, color: AppConstants.primaryColor),
-          ],
         ),
       ),
     );

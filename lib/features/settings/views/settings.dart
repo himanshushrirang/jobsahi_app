@@ -188,6 +188,12 @@ class SettingsPage extends StatelessWidget {
             Locale? currentLocale;
             if (state is SettingsLoaded) {
               currentLocale = state.locale;
+            } else if (state is LanguageUpdatedState) {
+              currentLocale = state.locale;
+            } else if (bloc.state is SettingsLoaded) {
+              // Fallback to current bloc state if the current emitted state doesn't have locale
+              // (like during SettingsLoading)
+              currentLocale = (bloc.state as SettingsLoaded).locale;
             }
 
             return Container(

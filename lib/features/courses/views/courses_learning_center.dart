@@ -398,7 +398,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedCategory != 'All'
-                        ? currentState.selectedCategory
+                        ? _getTranslatedOption(context, currentState.selectedCategory)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -424,7 +424,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedLevel != 'All'
-                        ? currentState.selectedLevel
+                        ? _getTranslatedOption(context, currentState.selectedLevel)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -450,7 +450,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedDuration != 'All'
-                        ? currentState.selectedDuration
+                        ? _getTranslatedOption(context, currentState.selectedDuration)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -476,7 +476,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedInstitute != 'All'
-                        ? currentState.selectedInstitute
+                        ? currentState.selectedInstitute // Institutes not translated for now
                         : null,
                   ),
                   SizedBox(width: AppConstants.defaultPadding),
@@ -602,7 +602,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Select $title',
+                context.l10n.selectOption(title),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -651,7 +651,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
-                                option,
+                                _getTranslatedOption(context, option),
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: isSelected
@@ -920,5 +920,58 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
         ),
       ],
     );
+  }
+
+  String _getTranslatedOption(BuildContext context, String option) {
+    final l10n = context.l10n;
+    switch (option) {
+      case 'All':
+        return l10n.optionAll;
+      // Categories
+      case 'Electrical':
+        return l10n.catElectrical;
+      case 'Mechanical':
+        return l10n.catMechanical;
+      case 'Welding':
+        return l10n.catWelding;
+      case 'Machining':
+        return l10n.catMachining;
+      case 'Turning':
+        return l10n.catTurning;
+      case 'Woodwork':
+        return l10n.catWoodwork;
+      case 'Plumbing':
+        return l10n.catPlumbing;
+      case 'Drafting':
+        return l10n.catDrafting;
+      // Levels
+      case 'Beginner':
+        return l10n.levelBeginner;
+      case 'Intermediate':
+        return l10n.levelIntermediate;
+      case 'Advanced':
+        return l10n.levelAdvanced;
+      // Durations
+      case '1 Month':
+        return l10n.dur1Month;
+      case '2 Months':
+        return l10n.dur2Months;
+      case '3 Months':
+        return l10n.dur3Months;
+      case '4 Months':
+        return l10n.dur4Months;
+      case '5 Months':
+        return l10n.dur5Months;
+      case '6 Months':
+        return l10n.dur6Months;
+      case '8 Months':
+        return l10n.dur8Months;
+      case '10 Months':
+        return l10n.dur10Months;
+      case '12 Months':
+        return l10n.dur12Months;
+      default:
+        return option;
+    }
   }
 }

@@ -7358,7 +7358,7 @@ class _EnhancedProfileDetailsViewState
     if (url != null && url.isNotEmpty) {
       _openUrl(context, url);
     } else {
-      TopSnackBar.showError(context, message: 'Resume URL not available');
+      TopSnackBar.showError(context, message: context.l10n.resumeUrlNotAvailable);
     }
   }
 
@@ -7367,7 +7367,7 @@ class _EnhancedProfileDetailsViewState
     if (url != null && url.isNotEmpty) {
       _openUrl(context, url);
     } else {
-      TopSnackBar.showError(context, message: 'Document URL not available');
+      TopSnackBar.showError(context, message: context.l10n.documentUrlNotAvailable);
     }
   }
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
 import '../services/profile_completion_service.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// Profile Completion Widget
 /// Displays profile completion percentage with visual progress indicator
@@ -57,8 +58,8 @@ class ProfileCompletionWidget extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Profile Completion',
+                      Text(
+                        context.l10n.profileCompletion,
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -67,7 +68,7 @@ class ProfileCompletionWidget extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        _getCompletionMessage(completionPercentage),
+                        _getCompletionMessage(context, completionPercentage),
                         style: const TextStyle(
                           fontSize: 12,
                           color: AppConstants.textSecondaryColor,
@@ -155,15 +156,15 @@ class ProfileCompletionWidget extends StatelessWidget {
   }
 
   /// Get completion message based on percentage
-  String _getCompletionMessage(double percentage) {
+  String _getCompletionMessage(BuildContext context, double percentage) {
     if (percentage >= 70) {
-      return 'Excellent! Your profile is almost complete';
+      return context.l10n.completionMsgEx;
     } else if (percentage >= 50) {
-      return 'You\'re halfway there!';
+      return context.l10n.completionMsgHalf;
     } else if (percentage >= 30) {
-      return 'Getting started! Add more details';
+      return context.l10n.completionMsgStarted;
     } else {
-      return 'Complete your profile to get noticed';
+      return context.l10n.completionMsgNotice;
     }
   }
 
@@ -270,8 +271,8 @@ class _ExpandableProfileCompletionWidgetState
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Profile Completion',
+                        Text(
+                          context.l10n.profileCompletion,
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
@@ -281,7 +282,7 @@ class _ExpandableProfileCompletionWidgetState
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          _getCompletionMessage(widget.completionPercentage),
+                          _getCompletionMessage(context, widget.completionPercentage),
                           style: TextStyle(
                             fontSize: 12,
                             color: AppConstants.textSecondaryColor,
@@ -390,8 +391,8 @@ class _ExpandableProfileCompletionWidgetState
                         size: 18,
                       ),
                       const SizedBox(width: 8),
-                      const Text(
-                        'Completion Breakdown',
+                      Text(
+                        context.l10n.completionBreakdown,
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,
@@ -464,15 +465,15 @@ class _ExpandableProfileCompletionWidgetState
   }
 
   /// Get completion message based on percentage
-  String _getCompletionMessage(double percentage) {
+  String _getCompletionMessage(BuildContext context, double percentage) {
     if (percentage >= 70) {
-      return 'Excellent! Your profile is almost complete';
+      return context.l10n.completionMsgEx;
     } else if (percentage >= 50) {
-      return 'You\'re halfway there!';
+      return context.l10n.completionMsgHalf;
     } else if (percentage >= 30) {
-      return 'Getting started! Add more details';
+      return context.l10n.completionMsgStarted;
     } else {
-      return 'Complete your profile to get noticed';
+      return context.l10n.completionMsgNotice;
     }
   }
 

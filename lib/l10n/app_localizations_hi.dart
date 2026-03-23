@@ -1271,7 +1271,132 @@ class AppLocalizationsHi extends AppLocalizations {
   String get startYear => 'शुरुआत का वर्ष';
 
   @override
-  String get endYear => 'समाप्ति का वर्ष';
+  String get endYear => 'समाप्ति वर्ष';
+
+  @override
+  String get resumeBuilderTitle => 'रेज़्यूमे बिल्डर';
+
+  @override
+  String get resumeBuilderSubtitle =>
+      'अपने PDF में शामिल करने के लिए फ़ील्ड चुनें';
+
+  @override
+  String get rbProfileImage => 'प्रोफ़ाइल फोटो';
+
+  @override
+  String get rbGeneralInfo => 'सामान्य जानकारी';
+
+  @override
+  String get rbBio => 'मेरे बारे में / बायो';
+
+  @override
+  String get rbEducation => 'शिक्षा';
+
+  @override
+  String get rbExperience => 'कार्य अनुभव';
+
+  @override
+  String get rbSkills => 'कौशल';
+
+  @override
+  String get rbLanguages => 'भाषाएं';
+
+  @override
+  String get rbSocialLinks => 'सोशल लिंक्स';
+
+  @override
+  String get rbGenerating => 'तैयार हो रहा है...';
+
+  @override
+  String get rbDownloadCustom => 'कस्टम रेज़्यूमे डाउनलोड करें';
+
+  @override
+  String get rbDownloadAll => 'पूरी जानकारी के साथ रेज़्यूमे डाउनलोड करें';
+
+  @override
+  String get rbSyncing => 'सिंक हो रहा है...';
+
+  @override
+  String get rbSyncWithProfile => 'प्रोफ़ाइल के साथ रेज़्यूमे सिंक करें';
+
+  @override
+  String get rbSyncDescription =>
+      'तेजी से नौकरी आवेदन के लिए अपने रेज़्यूमे को सीधे अपनी जॉब सही प्रोफ़ाइल पर अपलोड करें।';
+
+  @override
+  String get rbSuccess => 'रेज़्यूमे सफलतापूर्वक तैयार हो गया!';
+
+  @override
+  String rbError(String error) {
+    return 'रेज़्यूमे तैयार करने में त्रुटि: $error';
+  }
+
+  @override
+  String get rbSyncSuccess =>
+      'रेज़्यूमे आपकी जॉब सही प्रोफ़ाइल के साथ सफलतापूर्वक सिंक हो गया है!';
+
+  @override
+  String rbSyncError(String error) {
+    return 'सिंक विफल रहा: $error';
+  }
+
+  @override
+  String get pdfContact => 'संपर्क';
+
+  @override
+  String get pdfPersonal => 'व्यक्तिगत विवरण';
+
+  @override
+  String get pdfLanguages => 'भाषाएं';
+
+  @override
+  String get pdfSocials => 'सोशल लिंक्स';
+
+  @override
+  String get pdfAboutMe => 'मेरे बारे में';
+
+  @override
+  String get pdfEducation => 'शिक्षा';
+
+  @override
+  String get pdfExperience => 'कार्य अनुभव';
+
+  @override
+  String get pdfSkills => 'कौशल';
+
+  @override
+  String get pdfPresent => 'वर्तमान';
+
+  @override
+  String get pdfScoreLabel => 'स्कोर/प्रतिशत';
+
+  @override
+  String get pdfCreditLabel => 'जॉब सही (सतपुड़ा ग्रुप) द्वारा तैयार किया गया';
+
+  @override
+  String get resumeUrlNotAvailable => 'रेज़्यूमे URL उपलब्ध नहीं है';
+
+  @override
+  String get documentUrlNotAvailable => 'दस्तावेज़ URL उपलब्ध नहीं है';
+
+  @override
+  String get profileCompletion => 'प्रोफ़ाइल पूर्णता';
+
+  @override
+  String get completionMsgEx => 'बेहतरीन! आपकी प्रोफ़ाइल लगभग पूरी हो चुकी है';
+
+  @override
+  String get completionMsgHalf => 'आप आधे रास्ते पहुँच चुके हैं!';
+
+  @override
+  String get completionMsgStarted => 'शुरुआत हो चुकी है! और जानकारी जोड़े';
+
+  @override
+  String get completionMsgNotice =>
+      'सबसे अलग दिखने के लिए अपनी प्रोफ़ाइल पूरी करें';
+
+  @override
+  String get completionBreakdown => 'पूर्णता विवरण';
 
   @override
   String get cgpa => 'सीजीपीए/प्रतिशत';
@@ -1661,4 +1786,144 @@ class AppLocalizationsHi extends AppLocalizations {
   @override
   String get changesToTermsContent =>
       'ये शर्तें समय-समय पर अपडेट की जा सकती हैं।';
+
+  @override
+  String get optionAll => 'सभी';
+
+  @override
+  String get optionFullTime => 'फुल-टाइम';
+
+  @override
+  String get optionPartTime => 'पार्ट-टाइम';
+
+  @override
+  String get optionInternship => 'इंटर्नशिप';
+
+  @override
+  String get optionRemote => 'रिमोट';
+
+  @override
+  String get optionOnSite => 'ऑन-साइट';
+
+  @override
+  String get salaryRange1 => '₹0 - ₹10 हजार';
+
+  @override
+  String get salaryRange2 => '₹10 हजार - ₹15 हजार';
+
+  @override
+  String get salaryRange3 => '₹15 हजार - ₹20 हजार';
+
+  @override
+  String get salaryRange4 => '₹20 हजार - ₹30 हजार';
+
+  @override
+  String get salaryRange5 => '₹30 हजार से ऊपर';
+
+  @override
+  String get catElectrical => 'इलेक्ट्रिकल';
+
+  @override
+  String get catMechanical => 'मैकेनिकल';
+
+  @override
+  String get catWelding => 'वेल्डिंग';
+
+  @override
+  String get catMachining => 'मशीनिंग';
+
+  @override
+  String get catTurning => 'टर्निंग';
+
+  @override
+  String get catWoodwork => 'वुडवर्क';
+
+  @override
+  String get catPlumbing => 'प्लमिंग';
+
+  @override
+  String get catDrafting => 'ड्राफ्टिंग';
+
+  @override
+  String get levelBeginner => 'शुरुआती (Beginner)';
+
+  @override
+  String get levelIntermediate => 'मध्यम (Intermediate)';
+
+  @override
+  String get levelAdvanced => 'उन्नत (Advanced)';
+
+  @override
+  String get dur1Month => '1 महीना';
+
+  @override
+  String get dur2Months => '2 महीने';
+
+  @override
+  String get dur3Months => '3 महीने';
+
+  @override
+  String get dur4Months => '4 महीने';
+
+  @override
+  String get dur5Months => '5 महीने';
+
+  @override
+  String get dur6Months => '6 महीने';
+
+  @override
+  String get dur8Months => '8 महीने';
+
+  @override
+  String get dur10Months => '10 महीने';
+
+  @override
+  String get dur12Months => '12 महीने';
+
+  @override
+  String selectOption(String label) {
+    return '$label चुनें';
+  }
+
+  @override
+  String get cityPune => 'पुणे';
+
+  @override
+  String get cityNagpur => 'नागपुर';
+
+  @override
+  String get cityMumbai => 'मुंबई';
+
+  @override
+  String get cityDelhi => 'दिल्ली';
+
+  @override
+  String get cityNoida => 'नोएडा';
+
+  @override
+  String get cityGurgaon => 'गुड़गांव';
+
+  @override
+  String get cityBengaluru => 'बेंगलुरु';
+
+  @override
+  String get cityHyderabad => 'हैदराबाद';
+
+  @override
+  String get cityChennai => 'चेन्नई';
+
+  @override
+  String get cityKolkata => 'कोलकाता';
+
+  @override
+  String get cityAhmedabad => 'अहमदाबाद';
+
+  @override
+  String get citySurat => 'सूरत';
+
+  @override
+  String get cityIndore => 'इंदौर';
+
+  @override
+  String get cityJaipur => 'जयपुर';
 }

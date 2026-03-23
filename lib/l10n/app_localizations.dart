@@ -2420,6 +2420,240 @@ abstract class AppLocalizations {
   /// **'End Year'**
   String get endYear;
 
+  /// No description provided for @resumeBuilderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume Builder'**
+  String get resumeBuilderTitle;
+
+  /// No description provided for @resumeBuilderSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Select fields to include in your PDF'**
+  String get resumeBuilderSubtitle;
+
+  /// No description provided for @rbProfileImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Image'**
+  String get rbProfileImage;
+
+  /// No description provided for @rbGeneralInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'General Information'**
+  String get rbGeneralInfo;
+
+  /// No description provided for @rbBio.
+  ///
+  /// In en, this message translates to:
+  /// **'About Me / Bio'**
+  String get rbBio;
+
+  /// No description provided for @rbEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get rbEducation;
+
+  /// No description provided for @rbExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'Work Experience'**
+  String get rbExperience;
+
+  /// No description provided for @rbSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'Skills'**
+  String get rbSkills;
+
+  /// No description provided for @rbLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'Languages'**
+  String get rbLanguages;
+
+  /// No description provided for @rbSocialLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Social Links'**
+  String get rbSocialLinks;
+
+  /// No description provided for @rbGenerating.
+  ///
+  /// In en, this message translates to:
+  /// **'Generating...'**
+  String get rbGenerating;
+
+  /// No description provided for @rbDownloadCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Custom Resume'**
+  String get rbDownloadCustom;
+
+  /// No description provided for @rbDownloadAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Download Resume with All Info'**
+  String get rbDownloadAll;
+
+  /// No description provided for @rbSyncing.
+  ///
+  /// In en, this message translates to:
+  /// **'Syncing...'**
+  String get rbSyncing;
+
+  /// No description provided for @rbSyncWithProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync Resume with Profile'**
+  String get rbSyncWithProfile;
+
+  /// No description provided for @rbSyncDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Directly upload your generated resume to your Jobsahi profile for faster job applications.'**
+  String get rbSyncDescription;
+
+  /// No description provided for @rbSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume generated successfully!'**
+  String get rbSuccess;
+
+  /// No description provided for @rbError.
+  ///
+  /// In en, this message translates to:
+  /// **'Error generating Resume: {error}'**
+  String rbError(String error);
+
+  /// No description provided for @rbSyncSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume synced successfully to your Jobsahi profile!'**
+  String get rbSyncSuccess;
+
+  /// No description provided for @rbSyncError.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync failed: {error}'**
+  String rbSyncError(String error);
+
+  /// No description provided for @pdfContact.
+  ///
+  /// In en, this message translates to:
+  /// **'CONTACT'**
+  String get pdfContact;
+
+  /// No description provided for @pdfPersonal.
+  ///
+  /// In en, this message translates to:
+  /// **'PERSONAL'**
+  String get pdfPersonal;
+
+  /// No description provided for @pdfLanguages.
+  ///
+  /// In en, this message translates to:
+  /// **'LANGUAGES'**
+  String get pdfLanguages;
+
+  /// No description provided for @pdfSocials.
+  ///
+  /// In en, this message translates to:
+  /// **'SOCIAL LINKS'**
+  String get pdfSocials;
+
+  /// No description provided for @pdfAboutMe.
+  ///
+  /// In en, this message translates to:
+  /// **'ABOUT ME'**
+  String get pdfAboutMe;
+
+  /// No description provided for @pdfEducation.
+  ///
+  /// In en, this message translates to:
+  /// **'EDUCATION'**
+  String get pdfEducation;
+
+  /// No description provided for @pdfExperience.
+  ///
+  /// In en, this message translates to:
+  /// **'WORK EXPERIENCE'**
+  String get pdfExperience;
+
+  /// No description provided for @pdfSkills.
+  ///
+  /// In en, this message translates to:
+  /// **'SKILLS'**
+  String get pdfSkills;
+
+  /// No description provided for @pdfPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get pdfPresent;
+
+  /// No description provided for @pdfScoreLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Score/CGPA'**
+  String get pdfScoreLabel;
+
+  /// No description provided for @pdfCreditLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated by Jobsahi (Satpuda Group)'**
+  String get pdfCreditLabel;
+
+  /// No description provided for @resumeUrlNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume URL not available'**
+  String get resumeUrlNotAvailable;
+
+  /// No description provided for @documentUrlNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Document URL not available'**
+  String get documentUrlNotAvailable;
+
+  /// No description provided for @profileCompletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Completion'**
+  String get profileCompletion;
+
+  /// No description provided for @completionMsgEx.
+  ///
+  /// In en, this message translates to:
+  /// **'Excellent! Your profile is almost complete'**
+  String get completionMsgEx;
+
+  /// No description provided for @completionMsgHalf.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re halfway there!'**
+  String get completionMsgHalf;
+
+  /// No description provided for @completionMsgStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Getting started! Add more details'**
+  String get completionMsgStarted;
+
+  /// No description provided for @completionMsgNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your profile to get noticed'**
+  String get completionMsgNotice;
+
+  /// No description provided for @completionBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Completion Breakdown'**
+  String get completionBreakdown;
+
   /// No description provided for @cgpa.
   ///
   /// In en, this message translates to:
@@ -3133,6 +3367,282 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Terms may be updated from time to time.'**
   String get changesToTermsContent;
+
+  /// No description provided for @optionAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get optionAll;
+
+  /// No description provided for @optionFullTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Full-Time'**
+  String get optionFullTime;
+
+  /// No description provided for @optionPartTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Part-Time'**
+  String get optionPartTime;
+
+  /// No description provided for @optionInternship.
+  ///
+  /// In en, this message translates to:
+  /// **'Internship'**
+  String get optionInternship;
+
+  /// No description provided for @optionRemote.
+  ///
+  /// In en, this message translates to:
+  /// **'Remote'**
+  String get optionRemote;
+
+  /// No description provided for @optionOnSite.
+  ///
+  /// In en, this message translates to:
+  /// **'On-site'**
+  String get optionOnSite;
+
+  /// No description provided for @salaryRange1.
+  ///
+  /// In en, this message translates to:
+  /// **'₹0 - ₹10K'**
+  String get salaryRange1;
+
+  /// No description provided for @salaryRange2.
+  ///
+  /// In en, this message translates to:
+  /// **'₹10K - ₹15K'**
+  String get salaryRange2;
+
+  /// No description provided for @salaryRange3.
+  ///
+  /// In en, this message translates to:
+  /// **'₹15K - ₹20K'**
+  String get salaryRange3;
+
+  /// No description provided for @salaryRange4.
+  ///
+  /// In en, this message translates to:
+  /// **'₹20K - ₹30K'**
+  String get salaryRange4;
+
+  /// No description provided for @salaryRange5.
+  ///
+  /// In en, this message translates to:
+  /// **'Above ₹30K'**
+  String get salaryRange5;
+
+  /// No description provided for @catElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical'**
+  String get catElectrical;
+
+  /// No description provided for @catMechanical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanical'**
+  String get catMechanical;
+
+  /// No description provided for @catWelding.
+  ///
+  /// In en, this message translates to:
+  /// **'Welding'**
+  String get catWelding;
+
+  /// No description provided for @catMachining.
+  ///
+  /// In en, this message translates to:
+  /// **'Machining'**
+  String get catMachining;
+
+  /// No description provided for @catTurning.
+  ///
+  /// In en, this message translates to:
+  /// **'Turning'**
+  String get catTurning;
+
+  /// No description provided for @catWoodwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Woodwork'**
+  String get catWoodwork;
+
+  /// No description provided for @catPlumbing.
+  ///
+  /// In en, this message translates to:
+  /// **'Plumbing'**
+  String get catPlumbing;
+
+  /// No description provided for @catDrafting.
+  ///
+  /// In en, this message translates to:
+  /// **'Drafting'**
+  String get catDrafting;
+
+  /// No description provided for @levelBeginner.
+  ///
+  /// In en, this message translates to:
+  /// **'Beginner'**
+  String get levelBeginner;
+
+  /// No description provided for @levelIntermediate.
+  ///
+  /// In en, this message translates to:
+  /// **'Intermediate'**
+  String get levelIntermediate;
+
+  /// No description provided for @levelAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get levelAdvanced;
+
+  /// No description provided for @dur1Month.
+  ///
+  /// In en, this message translates to:
+  /// **'1 Month'**
+  String get dur1Month;
+
+  /// No description provided for @dur2Months.
+  ///
+  /// In en, this message translates to:
+  /// **'2 Months'**
+  String get dur2Months;
+
+  /// No description provided for @dur3Months.
+  ///
+  /// In en, this message translates to:
+  /// **'3 Months'**
+  String get dur3Months;
+
+  /// No description provided for @dur4Months.
+  ///
+  /// In en, this message translates to:
+  /// **'4 Months'**
+  String get dur4Months;
+
+  /// No description provided for @dur5Months.
+  ///
+  /// In en, this message translates to:
+  /// **'5 Months'**
+  String get dur5Months;
+
+  /// No description provided for @dur6Months.
+  ///
+  /// In en, this message translates to:
+  /// **'6 Months'**
+  String get dur6Months;
+
+  /// No description provided for @dur8Months.
+  ///
+  /// In en, this message translates to:
+  /// **'8 Months'**
+  String get dur8Months;
+
+  /// No description provided for @dur10Months.
+  ///
+  /// In en, this message translates to:
+  /// **'10 Months'**
+  String get dur10Months;
+
+  /// No description provided for @dur12Months.
+  ///
+  /// In en, this message translates to:
+  /// **'12 Months'**
+  String get dur12Months;
+
+  /// No description provided for @selectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select {label}'**
+  String selectOption(String label);
+
+  /// No description provided for @cityPune.
+  ///
+  /// In en, this message translates to:
+  /// **'Pune'**
+  String get cityPune;
+
+  /// No description provided for @cityNagpur.
+  ///
+  /// In en, this message translates to:
+  /// **'Nagpur'**
+  String get cityNagpur;
+
+  /// No description provided for @cityMumbai.
+  ///
+  /// In en, this message translates to:
+  /// **'Mumbai'**
+  String get cityMumbai;
+
+  /// No description provided for @cityDelhi.
+  ///
+  /// In en, this message translates to:
+  /// **'Delhi'**
+  String get cityDelhi;
+
+  /// No description provided for @cityNoida.
+  ///
+  /// In en, this message translates to:
+  /// **'Noida'**
+  String get cityNoida;
+
+  /// No description provided for @cityGurgaon.
+  ///
+  /// In en, this message translates to:
+  /// **'Gurgaon'**
+  String get cityGurgaon;
+
+  /// No description provided for @cityBengaluru.
+  ///
+  /// In en, this message translates to:
+  /// **'Bengaluru'**
+  String get cityBengaluru;
+
+  /// No description provided for @cityHyderabad.
+  ///
+  /// In en, this message translates to:
+  /// **'Hyderabad'**
+  String get cityHyderabad;
+
+  /// No description provided for @cityChennai.
+  ///
+  /// In en, this message translates to:
+  /// **'Chennai'**
+  String get cityChennai;
+
+  /// No description provided for @cityKolkata.
+  ///
+  /// In en, this message translates to:
+  /// **'Kolkata'**
+  String get cityKolkata;
+
+  /// No description provided for @cityAhmedabad.
+  ///
+  /// In en, this message translates to:
+  /// **'Ahmedabad'**
+  String get cityAhmedabad;
+
+  /// No description provided for @citySurat.
+  ///
+  /// In en, this message translates to:
+  /// **'Surat'**
+  String get citySurat;
+
+  /// No description provided for @cityIndore.
+  ///
+  /// In en, this message translates to:
+  /// **'Indore'**
+  String get cityIndore;
+
+  /// No description provided for @cityJaipur.
+  ///
+  /// In en, this message translates to:
+  /// **'Jaipur'**
+  String get cityJaipur;
 }
 
 class _AppLocalizationsDelegate

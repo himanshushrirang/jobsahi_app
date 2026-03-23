@@ -8,6 +8,7 @@ import '../services/cv_generator_service.dart';
 import '../../../shared/services/file_upload_service.dart';
 import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class DownloadResumeBottomSheet extends StatefulWidget {
   final Map<String, dynamic> userProfile;
@@ -89,21 +90,21 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Resume Builder',
-                        style: TextStyle(
+                        context.l10n.resumeBuilderTitle,
+                        style: const TextStyle(
                           fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: AppConstants.textPrimaryColor,
                         ),
                       ),
                       Text(
-                        'Select fields to include in your PDF',
-                        style: TextStyle(
+                        context.l10n.resumeBuilderSubtitle,
+                        style: const TextStyle(
                           fontSize: 13,
                           color: AppConstants.textSecondaryColor,
                         ),
@@ -123,14 +124,14 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
               shrinkWrap: true,
               padding: const EdgeInsets.symmetric(horizontal: 10),
               children: [
-                _buildThemeToggle('Profile Image', 'showImage', Icons.image_outlined),
-                _buildThemeToggle('General Info', 'showGeneralInfo', Icons.person_outline_rounded),
-                _buildThemeToggle('About Me / Bio', 'showBio', Icons.badge_outlined),
-                _buildThemeToggle('Education', 'showEducation', Icons.school_outlined),
-                _buildThemeToggle('Work Experience', 'showExperience', Icons.work_outline_rounded),
-                _buildThemeToggle('Skills', 'showSkills', Icons.psychology_outlined),
-                _buildThemeToggle('Languages', 'showLanguages', Icons.language_rounded),
-                _buildThemeToggle('Social Links', 'showSocialLinks', Icons.link_rounded),
+                _buildThemeToggle(context.l10n.rbProfileImage, 'showImage', Icons.image_outlined),
+                _buildThemeToggle(context.l10n.rbGeneralInfo, 'showGeneralInfo', Icons.person_outline_rounded),
+                _buildThemeToggle(context.l10n.rbBio, 'showBio', Icons.badge_outlined),
+                _buildThemeToggle(context.l10n.rbEducation, 'showEducation', Icons.school_outlined),
+                _buildThemeToggle(context.l10n.rbExperience, 'showExperience', Icons.work_outline_rounded),
+                _buildThemeToggle(context.l10n.rbSkills, 'showSkills', Icons.psychology_outlined),
+                _buildThemeToggle(context.l10n.rbLanguages, 'showLanguages', Icons.language_rounded),
+                _buildThemeToggle(context.l10n.rbSocialLinks, 'showSocialLinks', Icons.link_rounded),
               ],
             ),
           ),
@@ -146,7 +147,7 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
                 // Custom Download Button
                 _buildActionButton(
                   onPressed: _loadingType != null ? null : () => _generatePDF(config: _selectedSections, type: 'custom'),
-                  label: _loadingType == 'custom' ? 'Generating...' : 'Download Custom Resume',
+                  label: _loadingType == 'custom' ? context.l10n.rbGenerating : context.l10n.rbDownloadCustom,
                   isPrimary: true,
                   isLoading: _loadingType == 'custom',
                   icon: Icons.file_download_rounded,
@@ -157,7 +158,7 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
                 // All Info Button
                 _buildActionButton(
                   onPressed: _loadingType != null ? null : () => _generatePDF(config: null, type: 'all'),
-                  label: _loadingType == 'all' ? 'Generating...' : 'Download Resume with All Info',
+                  label: _loadingType == 'all' ? context.l10n.rbGenerating : context.l10n.rbDownloadAll,
                   isPrimary: false,
                   isLoading: _loadingType == 'all',
                   icon: Icons.file_download_rounded,
@@ -168,11 +169,11 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
                 // Sync Button
                 _buildActionButton(
                   onPressed: _loadingType != null ? null : () => _syncToProfile(),
-                  label: _loadingType == 'sync' ? 'Syncing...' : 'Sync Resume with Profile',
+                  label: _loadingType == 'sync' ? context.l10n.rbSyncing : context.l10n.rbSyncWithProfile,
                   isPrimary: false,
                   isLoading: _loadingType == 'sync',
                   icon: Icons.cloud_upload_rounded,
-                  description: 'Direclty upload your generated resume to your Jobsahi profile for faster job applications.',
+                  description: context.l10n.rbSyncDescription,
                 ),
                 
                 const SizedBox(height: 10),
@@ -305,7 +306,7 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
 
       if (file != null) {
         if (mounted) {
-          TopSnackBar.showSuccess(context, message: 'Resume generated successfully!');
+          TopSnackBar.showSuccess(context, message: context.l10n.rbSuccess);
           await _cvService.shareFile(file);
         }
       } else {
@@ -313,7 +314,7 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
       }
     } catch (e) {
       if (mounted) {
-        TopSnackBar.showError(context, message: 'Error generating Resume: $e');
+        TopSnackBar.showError(context, message: context.l10n.rbError(e.toString()));
       }
     } finally {
       if (mounted) setState(() => _loadingType = null);
@@ -352,14 +353,14 @@ class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
       if (result['success'] == true) {
         if (mounted) {
           context.read<ProfileBloc>().add(RefreshProfileDataEvent());
-          TopSnackBar.showSuccess(context, message: 'Resume synced successfully to your Jobsahi profile!');
+          TopSnackBar.showSuccess(context, message: context.l10n.rbSyncSuccess);
         }
       } else {
         throw Exception(result['message'] ?? 'Sync failed');
       }
     } catch (e) {
       if (mounted) {
-        TopSnackBar.showError(context, message: 'Sync failed: $e');
+        TopSnackBar.showError(context, message: context.l10n.rbSyncError(e.toString()));
       }
     } finally {
       if (mounted) setState(() => _loadingType = null);
