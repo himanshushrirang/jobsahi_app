@@ -356,6 +356,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     super.initState();
     final bloc = context.read<ProfileBloc>();
     final current = bloc.state;
+    bloc.add(const InitializeProfileBuilderEvent());
     final initialName = current is ProfileBuilderState ? current.name : '';
     _nameController = TextEditingController(text: initialName);
     final initialMobile = current is ProfileBuilderState ? current.mobile : '';
@@ -447,7 +448,30 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProfileBloc, ProfileState>(
+    return BlocConsumer<ProfileBloc, ProfileState>(
+      listenWhen: (previous, current) =>
+          current is ProfileBuilderState &&
+          (previous is! ProfileBuilderState ||
+              previous.name != current.name ||
+              previous.mobile != current.mobile),
+      listener: (context, state) {
+        if (state is! ProfileBuilderState) return;
+        final nextName = state.name;
+        final nextMobile = state.mobile;
+
+        if (_nameController.text != nextName) {
+          _nameController.value = TextEditingValue(
+            text: nextName,
+            selection: TextSelection.collapsed(offset: nextName.length),
+          );
+        }
+        if (_mobileController.text != nextMobile) {
+          _mobileController.value = TextEditingValue(
+            text: nextMobile,
+            selection: TextSelection.collapsed(offset: nextMobile.length),
+          );
+        }
+      },
       builder: (context, state) {
         final builderState = state is ProfileBuilderState
             ? state
@@ -805,8 +829,19 @@ class ProfileBuilderStep2Screen extends StatelessWidget {
   }
 }
 
-class _ProfileBuilderStep2View extends StatelessWidget {
+class _ProfileBuilderStep2View extends StatefulWidget {
   const _ProfileBuilderStep2View();
+
+  @override
+  State<_ProfileBuilderStep2View> createState() => _ProfileBuilderStep2ViewState();
+}
+
+class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
+  @override
+  void initState() {
+    super.initState();
+    context.read<ProfileBloc>().add(const InitializeProfileBuilderEvent());
+  }
 
   Future<void> _pickResume(BuildContext context) async {
     final result = await FilePicker.platform.pickFiles(
@@ -819,10 +854,7 @@ class _ProfileBuilderStep2View extends StatelessWidget {
 
     if (file != null && context.mounted) {
       context.read<ProfileBloc>().add(
-        UpdateProfileBuilderResumeEvent(
-          fileName: file.name,
-          fileBytes: file.bytes, // ✅ USE THIS
-        ),
+        UpdateProfileBuilderResumeEvent(file: file),
       );
     }
   }
@@ -1189,6 +1221,7 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
   @override
   void initState() {
     super.initState();
+    context.read<ProfileBloc>().add(const InitializeProfileBuilderEvent());
   }
 
   Future<void> _toggleCurrentLocation(bool enabled) async {
@@ -1280,13 +1313,36 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProfileBloc, ProfileState>(
+    return BlocConsumer<ProfileBloc, ProfileState>(
+      listenWhen: (previous, current) {
+        if (previous is! ProfileBuilderState || current is! ProfileBuilderState) {
+          return false;
+        }
+        return previous.submitSuccess != current.submitSuccess ||
+            previous.submitError != current.submitError;
+      },
+      listener: (context, state) {
+        if (state is! ProfileBuilderState) return;
+
+        if (state.submitSuccess) {
+          context.push(AppRoutes.profileBuilderComplete);
+          return;
+        }
+
+        final error = state.submitError?.trim();
+        if (error != null && error.isNotEmpty) {
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(SnackBar(content: Text(error)));
+        }
+      },
       builder: (context, state) {
         final builderState = state is ProfileBuilderState
             ? state
             : const ProfileBuilderState();
         final selectedCity = builderState.preferredCity;
         final selectedLocality = builderState.preferredLocality;
+        final isSubmitting = builderState.isSubmitting;
 
         final canContinue = selectedCity != null && selectedLocality != null;
 
@@ -1487,13 +1543,14 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
                             ],
                           ),
                           actions: NextButton(
-                            onPressed: canContinue
+                            onPressed: canContinue && !isSubmitting
                                 ? () {
-                                    context.push(
-                                      AppRoutes.profileBuilderComplete,
+                                    context.read<ProfileBloc>().add(
+                                      const SubmitProfileBuilderEvent(),
                                     );
                                   }
                                 : null,
+                            text: isSubmitting ? 'Submitting...' : 'NEXT',
                           ),
                         ),
                       ),

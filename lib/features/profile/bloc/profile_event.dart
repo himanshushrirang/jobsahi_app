@@ -1,6 +1,5 @@
 import 'package:equatable/equatable.dart';
 import 'package:file_picker/file_picker.dart';
-import 'dart:typed_data';
 
 /// Profile events
 abstract class ProfileEvent extends Equatable {
@@ -467,16 +466,27 @@ class UpdateProfileBuilderWorkExperienceEvent extends ProfileEvent {
 // }
 
 class UpdateProfileBuilderResumeEvent extends ProfileEvent {
-  final String fileName;
-  final Uint8List? fileBytes; // ✅ NEW
+  final PlatformFile file;
 
-  const UpdateProfileBuilderResumeEvent({
-    required this.fileName,
-    required this.fileBytes,
-  });
+  const UpdateProfileBuilderResumeEvent({required this.file});
 
   @override
-  List<Object?> get props => [fileName, fileBytes];
+  List<Object?> get props => [file];
+}
+
+class SubmitProfileBuilderEvent extends ProfileEvent {
+  const SubmitProfileBuilderEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class InitializeProfileBuilderEvent extends ProfileEvent {
+  final bool force;
+  const InitializeProfileBuilderEvent({this.force = false});
+
+  @override
+  List<Object?> get props => [force];
 }
 
 /// Personalize jobfeed events

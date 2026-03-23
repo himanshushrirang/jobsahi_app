@@ -11,6 +11,9 @@ class TokenStorage {
   static const String _userNameKey = 'user_name';
   static const String _userPhoneKey = 'user_phone';
   static const String _userRoleKey = 'user_role';
+  static const String _profileBuilderCompletedKey = 'profile_builder_completed';
+  static const String _profileBuilderCompletedUserIdKey =
+      'profile_builder_completed_user_id';
 
   static TokenStorage? _instance;
   static TokenStorage get instance => _instance ??= TokenStorage._internal();
@@ -145,6 +148,8 @@ class TokenStorage {
       _prefs!.remove(_userNameKey),
       _prefs!.remove(_userPhoneKey),
       _prefs!.remove(_userRoleKey),
+      _prefs!.remove(_profileBuilderCompletedKey),
+      _prefs!.remove(_profileBuilderCompletedUserIdKey),
     ]);
 
     return results.every((result) => result);
@@ -177,6 +182,8 @@ class TokenStorage {
       _prefs!.remove(_userNameKey),
       _prefs!.remove(_userPhoneKey),
       _prefs!.remove(_userRoleKey),
+      _prefs!.remove(_profileBuilderCompletedKey),
+      _prefs!.remove(_profileBuilderCompletedUserIdKey),
     ]);
 
     return results.every((result) => result);
@@ -216,9 +223,37 @@ class TokenStorage {
         role: role,
       ),
       setLoggedIn(true),
+      // Fresh login starts as incomplete until verified/submitted.
+      setProfileBuilderCompleted(false),
       if (refreshToken != null) storeRefreshToken(refreshToken),
     ]);
 
     return results.every((result) => result);
+  }
+
+  Future<bool> setProfileBuilderCompleted(bool completed) async {
+    if (_prefs == null) await initialize();
+    final userId = await getUserId();
+
+    final results = await Future.wait([
+      _prefs!.setBool(_profileBuilderCompletedKey, completed),
+      if (completed)
+        _prefs!.setString(_profileBuilderCompletedUserIdKey, userId ?? '')
+      else
+        _prefs!.remove(_profileBuilderCompletedUserIdKey),
+    ]);
+    return results.every((r) => r);
+  }
+
+  Future<bool> isProfileBuilderCompletedForCurrentUser() async {
+    if (_prefs == null) await initialize();
+    final completed = _prefs!.getBool(_profileBuilderCompletedKey) ?? false;
+    if (!completed) return false;
+
+    final currentUserId = await getUserId();
+    final completedForUserId = _prefs!.getString(_profileBuilderCompletedUserIdKey);
+    if (currentUserId == null || currentUserId.isEmpty) return false;
+
+    return completedForUserId == currentUserId;
   }
 }
