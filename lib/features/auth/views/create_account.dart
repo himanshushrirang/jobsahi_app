@@ -341,10 +341,10 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.emailRequired;
+              return context.l10n.emailRequired;
             }
             if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-              return AppConstants.invalidEmail;
+              return context.l10n.invalidEmail;
             }
             return null;
           },
@@ -364,7 +364,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           ],
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.phoneRequired;
+              return context.l10n.phoneRequired;
             }
             if (value.length != 10) {
               return context.l10n.phoneDigits;
@@ -395,10 +395,10 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.passwordRequired;
+              return context.l10n.enterPasswordErr;
             }
             if (value.length < 6) {
-              return AppConstants.passwordTooShort;
+              return context.l10n.passwordTooShort;
             }
             // Enforce complexity: uppercase, lowercase, digit, special char
             final hasUppercase = RegExp(r'[A-Z]').hasMatch(value);
@@ -431,10 +431,10 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.passwordRequired;
+              return context.l10n.enterPasswordErr;
             }
             if (value != _passwordController.text) {
-              return AppConstants.passwordsDoNotMatch;
+              return context.l10n.passwordsDoNotMatch;
             }
             return null;
           },

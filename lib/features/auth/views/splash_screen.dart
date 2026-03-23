@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/services/onboarding_service.dart';
+import '../../../core/services/language_service.dart';
+import '../../../shared/widgets/common/language_selection_modal.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../bloc/auth_bloc.dart';
@@ -145,8 +147,33 @@ class _SplashScreenViewState extends State<_SplashScreenView>
               '${AppRoutes.loginOtpEmail}?fromSplash=true',
             );
           } else {
-            // First time user, show onboarding
-            await _navigateWithMinimumDelay(context, AppRoutes.onboarding);
+            // First time user, show language selection modal once
+            final hasSelectedLanguage = await LanguageService.instance.hasSelectedLanguage();
+            
+            if (hasSelectedLanguage) {
+              // Already selected, go to onboarding directly
+              await _navigateWithMinimumDelay(context, AppRoutes.onboarding);
+            } else {
+              // Not selected yet, show popup after minimum splash delay
+              final elapsed = DateTime.now().difference(_startTime);
+              const minDuration = Duration(seconds: 2);
+              if (elapsed < minDuration) {
+                await Future.delayed(minDuration - elapsed);
+              }
+              
+              if (mounted) {
+                await LanguageSelectionModal.show(
+                  context, 
+                  onLanguageSelected: () async {
+                    await LanguageService.instance.setLanguageSelected();
+                    if (mounted) {
+                      // Navigate to onboarding after language is selected
+                      context.go(AppRoutes.onboarding);
+                    }
+                  },
+                );
+              }
+            }
           }
         }
       },

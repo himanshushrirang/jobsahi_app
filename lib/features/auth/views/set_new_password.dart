@@ -175,10 +175,10 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       },
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return AppConstants.passwordRequired;
+          return context.l10n.passwordRequired;
         }
         if (value.length < 6) {
-          return AppConstants.passwordTooShort;
+          return context.l10n.passwordTooShort;
         }
         return null;
       },
@@ -201,10 +201,10 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       },
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return AppConstants.passwordRequired;
+          return context.l10n.passwordRequired;
         }
         if (value != _passwordController.text) {
-          return AppConstants.passwordsDoNotMatch;
+          return context.l10n.passwordsDoNotMatch;
         }
         return null;
       },

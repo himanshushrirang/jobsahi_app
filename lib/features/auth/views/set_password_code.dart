@@ -549,7 +549,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
 
     // Validate that we have a valid userId
     if (_userId == 0) {
-      _showErrorSnackBar('User ID not found. Please try again.');
+      _showErrorSnackBar(context.l10n.userIdNotFound);
       return;
     }
 
@@ -596,7 +596,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
             LoginWithOtpEvent(phoneNumber: _phoneNumber),
           );
         } else {
-          _showErrorSnackBar('Phone number not available for resending OTP');
+          _showErrorSnackBar(context.l10n.phoneNotAvailable);
         }
       }
     } else {
@@ -610,7 +610,7 @@ class _SetPasswordCodeScreenState extends State<SetPasswordCodeScreen> {
           ResendOtpEvent(email: _email, purpose: _purpose),
         );
       } else {
-        _showErrorSnackBar('Email not available for resending OTP');
+        _showErrorSnackBar(context.l10n.emailNotAvailable);
       }
     }
   }

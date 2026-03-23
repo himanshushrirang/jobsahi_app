@@ -8,6 +8,7 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'core/router/app_router.dart';
 import 'core/di/injection_container.dart';
 import 'core/services/onboarding_service.dart';
+import 'core/services/language_service.dart';
 import 'features/auth/bloc/auth_bloc.dart';
 import 'features/home/bloc/home_bloc.dart';
 import 'features/jobs/bloc/jobs_bloc.dart';
@@ -80,8 +81,11 @@ void main() async {
   // Initialize onboarding service for optimized performance
   await OnboardingService.instance.initialize();
 
-  // Initialize inactivity service for token expiry management
+  // Initialize invisibility service for token expiry management
   await InactivityService.instance.initialize();
+
+  // Initialize language selection service
+  await LanguageService.instance.initialize();
 
   runApp(const MyApp());
 }

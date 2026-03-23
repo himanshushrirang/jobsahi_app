@@ -199,10 +199,10 @@ class _ForgotPasswordScreenViewState extends State<_ForgotPasswordScreenView> {
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.emailRequired;
+              return context.l10n.emailRequired;
             }
             if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-              return AppConstants.invalidEmail;
+              return context.l10n.invalidEmail;
             }
             return null;
           },

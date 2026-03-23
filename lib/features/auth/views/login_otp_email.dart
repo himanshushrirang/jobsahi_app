@@ -96,7 +96,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           });
           TopSnackBar.showSuccess(
             context,
-            message: 'OTP sent successfully',
+            message: context.l10n.otpSentSuccess,
             duration: const Duration(seconds: 2),
           );
           // Navigate to set password code screen (reused for phone login)
@@ -517,13 +517,13 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RichText(
-            text: const TextSpan(
-              text: 'Phone Number',
-              style: TextStyle(
+            text: TextSpan(
+              text: context.l10n.mobileNumberLabel,
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppConstants.textPrimaryColor,
               ),
-              children: [
+              children: const [
                 TextSpan(
                   text: ' *',
                   style: TextStyle(color: Colors.red),
@@ -535,7 +535,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _mobileController,
             decoration: InputDecoration(
-              hintText: "मोबाइल नंबर",
+              hintText: context.l10n.mobileNumberHint,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFE7EDF4),
@@ -574,10 +574,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             ],
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter mobile number';
+                return context.l10n.enterMobileNumberErr;
               }
               if (value.length != 10) {
-                return 'Mobile number must be 10 digits';
+                return context.l10n.mobileNumber10DigitsErr;
               }
               return null;
             },
@@ -621,9 +621,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      "Send OTP",
-                      style: TextStyle(
+                  : Text(
+                      context.l10n.sendOtpBtn,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -686,14 +686,14 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             keyboardType: TextInputType.emailAddress,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter email address';
+                return context.l10n.enterEmailAddressErr;
               }
               // Email validation regex
               final emailRegex = RegExp(
                 r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
               );
               if (!emailRegex.hasMatch(value)) {
-                return 'Please enter a valid email address';
+                return context.l10n.enterValidEmailAddressErr;
               }
               return null;
             },
@@ -756,10 +756,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter password';
+                return context.l10n.enterPasswordErr;
               }
               if (value.length < 6) {
-                return 'Password must be at least 6 characters';
+                return context.l10n.password6CharsErr;
               }
               return null;
             },
