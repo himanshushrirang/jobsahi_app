@@ -837,10 +837,75 @@ class _ProfileBuilderStep2View extends StatefulWidget {
 }
 
 class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
+  final TextEditingController _companyController = TextEditingController();
+  final TextEditingController _designationController = TextEditingController();
+  final TextEditingController _fromDateController = TextEditingController();
+
   @override
   void initState() {
     super.initState();
-    context.read<ProfileBloc>().add(const InitializeProfileBuilderEvent());
+    final bloc = context.read<ProfileBloc>();
+    bloc.add(const InitializeProfileBuilderEvent());
+    final current = bloc.state;
+    final initialCompany = current is ProfileBuilderState
+        ? (current.companyName ?? '')
+        : '';
+    final initialDesignation = current is ProfileBuilderState
+        ? (current.jobTitle ?? '')
+        : '';
+    final initialFromDate = current is ProfileBuilderState
+        ? (current.yearsOfExperience ?? '')
+        : '';
+    _companyController.text = initialCompany;
+    _designationController.text = initialDesignation;
+    _fromDateController.text = initialFromDate;
+  }
+
+  @override
+  void dispose() {
+    _companyController.dispose();
+    _designationController.dispose();
+    _fromDateController.dispose();
+    super.dispose();
+  }
+
+  void _emitWorkExperienceUpdate() {
+    context.read<ProfileBloc>().add(
+      UpdateProfileBuilderWorkExperienceEvent(
+        companyName: _companyController.text,
+        jobTitle: _designationController.text,
+        yearsOfExperience: _fromDateController.text,
+      ),
+    );
+  }
+
+  Future<void> _pickFromDate(BuildContext context) async {
+    final now = DateTime.now();
+    DateTime initialDate = now;
+    final raw = _fromDateController.text.trim();
+    if (raw.isNotEmpty) {
+      final parts = raw.split('-');
+      if (parts.length == 3) {
+        final y = int.tryParse(parts[0]);
+        final m = int.tryParse(parts[1]);
+        final d = int.tryParse(parts[2]);
+        if (y != null && m != null && d != null) {
+          initialDate = DateTime(y, m, d);
+        }
+      }
+    }
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: DateTime(1970, 1, 1),
+      lastDate: now,
+    );
+    if (picked != null && context.mounted) {
+      final formatted =
+          '${picked.year.toString().padLeft(4, '0')}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+      _fromDateController.text = formatted;
+      _emitWorkExperienceUpdate();
+    }
   }
 
   Future<void> _pickResume(BuildContext context) async {
@@ -899,31 +964,56 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProfileBloc, ProfileState>(
+    return BlocConsumer<ProfileBloc, ProfileState>(
+      listenWhen: (previous, current) => current is ProfileBuilderState,
+      listener: (context, state) {
+        if (state is! ProfileBuilderState) return;
+        final nextCompany = state.companyName ?? '';
+        final nextDesignation = state.jobTitle ?? '';
+        final nextFromDate = state.yearsOfExperience ?? '';
+        if (_companyController.text != nextCompany) {
+          _companyController.value = TextEditingValue(
+            text: nextCompany,
+            selection: TextSelection.collapsed(offset: nextCompany.length),
+          );
+        }
+        if (_designationController.text != nextDesignation) {
+          _designationController.value = TextEditingValue(
+            text: nextDesignation,
+            selection: TextSelection.collapsed(offset: nextDesignation.length),
+          );
+        }
+        if (_fromDateController.text != nextFromDate) {
+          _fromDateController.value = TextEditingValue(
+            text: nextFromDate,
+            selection: TextSelection.collapsed(offset: nextFromDate.length),
+          );
+        }
+      },
       builder: (context, state) {
         final builderState = state is ProfileBuilderState
             ? state
             : const ProfileBuilderState();
         final exp = builderState.experienceLevel;
         final roles = builderState.selectedRoles;
-        final companyType = builderState.companyType;
+        final companyName = (builderState.companyName ?? '').trim();
+        final designation = (builderState.jobTitle ?? '').trim();
+        final fromDate = (builderState.yearsOfExperience ?? '').trim();
 
-        final isExperienced = exp == 'Experienced';
+        final isExperienced = exp == 'Experienced' || exp == 'अनुभवी';
         final title = exp == null
             ? 'Select experience'
-            : (isExperienced ? 'Select role' : 'Select your interest');
+            : (isExperienced ? 'Work experience details' : 'Select your interest');
 
         final subtitle = exp == null
             ? 'Choose your experience first'
             : (isExperienced
-                  ? 'Pick roles and company type'
+                  ? 'Add company, designation and from date'
                   : 'Pick roles you are interested in');
 
-        final canContinue =
-            // roles.isNotEmpty && (!isExperienced || companyType != null);
-            exp != null &&
-            roles.isNotEmpty &&
-            (exp != "Experienced" || companyType != null);
+        final canContinue = exp != null && (isExperienced
+            ? companyName.isNotEmpty && designation.isNotEmpty && fromDate.isNotEmpty
+            : roles.isNotEmpty);
         return WillPopScope(
           onWillPop: () async {
             context.pop();
@@ -1036,15 +1126,14 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
 
                                 const SizedBox(height: 20),
                                 // const SizedBox(height: 10),
-                                Text(
-                                  'भूमिका चुनें',
-                                  style: AppConstants.headingStyle.copyWith(
-                                    fontSize: 16,
+                                if (!isExperienced) ...[
+                                  Text(
+                                    'भूमिका चुनें',
+                                    style: AppConstants.headingStyle.copyWith(
+                                      fontSize: 16,
+                                    ),
                                   ),
-                                ),
-                                const SizedBox(height: 10),
-                                // ✅ 2. ROLES
-                                if (exp != null) ...[
+                                  const SizedBox(height: 10),
                                   Wrap(
                                     spacing: 10,
                                     runSpacing: 10,
@@ -1057,6 +1146,62 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                           ),
                                         )
                                         .toList(),
+                                  ),
+                                ],
+                                if (isExperienced) ...[
+                                  const SizedBox(height: 4),
+                                  TextField(
+                                    controller: _companyController,
+                                    textCapitalization: TextCapitalization.words,
+                                    decoration: InputDecoration(
+                                      labelText: 'Company Name',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConstants.smallBorderRadius,
+                                        ),
+                                      ),
+                                    ),
+                                    onChanged: (_) => _emitWorkExperienceUpdate(),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _designationController,
+                                    textCapitalization: TextCapitalization.words,
+                                    decoration: InputDecoration(
+                                      labelText: 'Designation',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConstants.smallBorderRadius,
+                                        ),
+                                      ),
+                                    ),
+                                    onChanged: (_) => _emitWorkExperienceUpdate(),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  InkWell(
+                                    onTap: () => _pickFromDate(context),
+                                    child: InputDecorator(
+                                      decoration: InputDecoration(
+                                        labelText: 'From Date',
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.smallBorderRadius,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        _fromDateController.text.trim().isEmpty
+                                            ? 'Select from date'
+                                            : _fromDateController.text.trim(),
+                                        style: TextStyle(
+                                          color:
+                                              _fromDateController.text.trim().isEmpty
+                                              ? AppConstants.textSecondaryColor
+                                              : AppConstants.textPrimaryColor,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ],
 

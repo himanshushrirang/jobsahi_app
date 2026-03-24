@@ -2007,7 +2007,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final roles = _normalizeStringList(tradeRaw);
 
     final firstExp = details.experience.isNotEmpty ? details.experience.first : null;
-    final years = _extractYearsOfExperience(firstExp?['description']);
+    final firstExpStartDate = (firstExp != null ? firstExp['startDate'] : null)
+        ?.toString()
+        .trim();
+    final years = (firstExpStartDate ?? '').isNotEmpty
+        ? firstExpStartDate
+        : _extractYearsOfExperience(firstExp != null ? firstExp['description'] : null);
 
     return ProfileBuilderState(
       name: (userProfile['name']?.toString() ?? '').trim(),
@@ -2075,7 +2080,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final firstExp = profile.professionalInfo.experience.isNotEmpty
         ? profile.professionalInfo.experience.first
         : null;
-    final years = _extractYearsOfExperience(firstExp?.description);
+    final years = firstExp?.startDate.trim().isNotEmpty == true
+        ? firstExp?.startDate
+        : _extractYearsOfExperience(firstExp?.description);
 
     return ProfileBuilderState(
       name: profile.personalInfo.userName.trim(),
@@ -2140,8 +2147,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       return 'Experience level is required';
     }
 
-    if (state.selectedRoles.isEmpty) {
+    final isExperienced = (state.experienceLevel ?? '').trim().toLowerCase() ==
+            'experienced' ||
+        state.experienceLevel == 'अनुभवी';
+    if (!isExperienced && state.selectedRoles.isEmpty) {
       return 'Please select at least one role';
+    }
+    if (isExperienced) {
+      if ((state.companyName ?? '').trim().isEmpty) {
+        return 'Company name is required';
+      }
+      if ((state.jobTitle ?? '').trim().isEmpty) {
+        return 'Designation is required';
+      }
+      if ((state.yearsOfExperience ?? '').trim().isEmpty) {
+        return 'From date is required';
+      }
     }
 
     if ((state.preferredCity ?? '').trim().isEmpty) {
@@ -2190,52 +2211,117 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       personalInfo['date_of_birth'] = dob;
     }
 
-    final educationPayload = <Map<String, dynamic>>[
-      {
-        'qualification': state.education ?? '',
+    final profileResponse = await _apiService.getStudentProfile();
+    final existingProfile = profileResponse.data.profiles.isNotEmpty
+        ? profileResponse.data.profiles.first
+        : null;
+
+    final educationPayload = <Map<String, dynamic>>[];
+    if (existingProfile != null &&
+        existingProfile.professionalInfo.education.isNotEmpty) {
+      for (final edu in existingProfile.professionalInfo.education) {
+        educationPayload.add({
+          'qualification': edu.qualification,
+          'institute': edu.institute,
+          'start_year': edu.startYear,
+          'end_year': edu.endYear,
+          'is_pursuing': edu.isPursuing,
+          'pursuing_year': edu.pursuingYear,
+          'cgpa': edu.cgpa,
+        });
+      }
+    }
+    if (educationPayload.isEmpty) {
+      educationPayload.add({
+        'qualification': '',
         'institute': '',
         'start_year': '',
         'end_year': '',
         'is_pursuing': false,
         'pursuing_year': null,
         'cgpa': null,
-      },
-    ];
+      });
+    }
+    educationPayload[0]['qualification'] = (state.education ?? '').trim();
 
     final experiencePayload = <Map<String, dynamic>>[];
-    final isExperienced =
-        (state.experienceLevel ?? '').toLowerCase() == 'experienced';
+    if (existingProfile != null &&
+        existingProfile.professionalInfo.experience.isNotEmpty) {
+      for (final exp in existingProfile.professionalInfo.experience) {
+        experiencePayload.add({
+          'company_name': exp.companyName,
+          'position': exp.position,
+          'start_date': exp.startDate,
+          'end_date': exp.endDate,
+          'company_location': exp.companyLocation,
+          'description': exp.description,
+        });
+      }
+    }
 
+    final normalizedExperience = (state.experienceLevel ?? '').trim().toLowerCase();
+    final isExperienced =
+        normalizedExperience == 'experienced' || state.experienceLevel == 'अनुभवी';
     if (isExperienced &&
         ((state.companyName ?? '').trim().isNotEmpty ||
             (state.jobTitle ?? '').trim().isNotEmpty ||
             (state.yearsOfExperience ?? '').trim().isNotEmpty)) {
-      experiencePayload.add({
+      final updatedExperience = {
         'company_name': (state.companyName ?? '').trim(),
         'position': (state.jobTitle ?? '').trim(),
-        'start_date': '',
+        'start_date': (state.yearsOfExperience ?? '').trim(),
         'end_date': '',
         'company_location': '',
-        'description':
-            'Years of experience: ${(state.yearsOfExperience ?? '').trim()}',
-      });
+        'description': '',
+      };
+      if (experiencePayload.isNotEmpty) {
+        experiencePayload[0] = updatedExperience;
+      } else {
+        experiencePayload.add(updatedExperience);
+      }
     }
+
+    final existingLanguages =
+        existingProfile?.professionalInfo.languages ?? const <String>[];
+    final languagesToSend = state.languages.isNotEmpty
+        ? state.languages
+        : (existingLanguages.isNotEmpty
+              ? existingLanguages
+              : const ['Hindi', 'English']);
+    final jobTypeToSend =
+        (state.experienceLevel ?? '').trim().isNotEmpty
+        ? state.experienceLevel
+        : (existingProfile?.professionalInfo.jobType ?? '');
 
     final professionalInfo = <String, dynamic>{
       'skills': state.skills,
       'education': educationPayload,
       'experience': experiencePayload,
-      'languages': state.languages,
-      'trade': state.selectedRoles.join(', '),
-      'job_type': state.experienceLevel ?? '',
+      'languages': languagesToSend,
+      'trade': state.selectedRoles.isNotEmpty
+          ? state.selectedRoles.join(', ')
+          : (existingProfile?.professionalInfo.trade ?? ''),
+      'job_type': jobTypeToSend,
     };
+
+    final socialLinksPayload = <Map<String, dynamic>>[];
+    if (existingProfile != null && existingProfile.socialLinks.isNotEmpty) {
+      for (final link in existingProfile.socialLinks) {
+        final title = link.title.trim();
+        final url = link.profileUrl.trim();
+        if (title.isNotEmpty && url.isNotEmpty) {
+          socialLinksPayload.add({'title': title, 'profile_url': url});
+        }
+      }
+    }
 
     final payload = <String, dynamic>{
       'personal_info': personalInfo,
       'professional_info': professionalInfo,
-      'social_links': [],
+      // Keep existing social links when profile builder runs.
+      'social_links': socialLinksPayload,
       'additional_info': {
-        'bio': '',
+        'bio': existingProfile?.additionalInfo.bio ?? '',
         'preferred_roles': state.selectedRoles,
         'preferred_city': state.preferredCity ?? '',
         'preferred_locality': state.preferredLocality ?? '',
@@ -2243,8 +2329,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       },
     };
 
-    if (resumeUrl != null && resumeUrl.trim().isNotEmpty) {
-      payload['documents'] = {'resume': resumeUrl.trim()};
+    final effectiveResumeUrl =
+        (resumeUrl ?? existingProfile?.documents.resume ?? '').trim();
+    if (effectiveResumeUrl.isNotEmpty) {
+      payload['documents'] = {'resume': effectiveResumeUrl};
     }
 
     return payload;

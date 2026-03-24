@@ -176,10 +176,11 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
-          final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
-            appPrefs,
-          );
-          return isBuilderComplete ? AppRoutes.home : AppRoutes.profileBuilderStep1;
+          final isBuilderComplete =
+              await _isProfileBuilderCompleteForCurrentUser(appPrefs);
+          return isBuilderComplete
+              ? AppRoutes.home
+              : AppRoutes.profileBuilderStep1;
         }
 
         return null;
@@ -307,7 +308,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.loginVerifiedPopup,
         name: 'loginVerifiedPopup',
-        builder: (context, state) => SuccessPopupScreen.fromRoute(context, state),
+        builder: (context, state) =>
+            SuccessPopupScreen.fromRoute(context, state),
       ),
 
       GoRoute(
@@ -388,7 +390,9 @@ class AppRouter {
             builder: (context, state) {
               final fromProfile =
                   state.uri.queryParameters['fromProfile'] == 'true';
-              final tabIndex = int.tryParse(state.uri.queryParameters['tabIndex'] ?? '0') ?? 0;
+              final tabIndex =
+                  int.tryParse(state.uri.queryParameters['tabIndex'] ?? '0') ??
+                  0;
               return ApplicationTrackerScreen(
                 isFromProfile: fromProfile,
                 initialTabIndex: tabIndex,
@@ -465,7 +469,6 @@ class AppRouter {
         name: 'profileBuilderComplete',
         builder: (context, state) => const ProfileBuilderCompleteScreen(),
       ),
-
 
       // ==================== JOBS ROUTES ====================
       GoRoute(
@@ -665,10 +668,7 @@ class AppRouter {
             }
           }
 
-          return ApplicationDetailsScreen(
-            applicationId: id,
-            driveId: driveId,
-          );
+          return ApplicationDetailsScreen(applicationId: id, driveId: driveId);
         },
       ),
 
@@ -853,7 +853,8 @@ class AppRouter {
   static Future<bool> _isProfileBuilderCompleteForCurrentUser(
     AppPreferences appPrefs,
   ) async {
-    final completedLocal = await appPrefs.isProfileBuilderCompletedForCurrentUser();
+    final completedLocal = await appPrefs
+        .isProfileBuilderCompletedForCurrentUser();
     if (completedLocal) return true;
 
     // Fallback: infer completion from server profile for returning users.
@@ -868,6 +869,7 @@ class AppRouter {
       final hasGender = profile.personalInfo.gender.trim().isNotEmpty;
       final hasEducation = profile.professionalInfo.education.isNotEmpty;
       final hasRoles = profile.professionalInfo.trade.trim().isNotEmpty;
+      final hasExperience = profile.professionalInfo.experience.isNotEmpty;
       final locationParts = profile.personalInfo.location
           .split(',')
           .map((e) => e.trim())
@@ -876,7 +878,12 @@ class AppRouter {
       final hasLocation = locationParts.length >= 2;
 
       final completed =
-          hasName && hasPhone && hasGender && hasEducation && hasRoles && hasLocation;
+          hasName &&
+          hasPhone &&
+          hasGender &&
+          hasEducation &&
+          (hasRoles || hasExperience) &&
+          hasLocation;
 
       if (completed) {
         await appPrefs.setProfileBuilderCompleted(true);
