@@ -176,10 +176,12 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
-          final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
-            tokenStorage,
-          );
-          return isBuilderComplete ? AppRoutes.home : AppRoutes.profileBuilderStep1;
+          // TEMP: keep profile builder flow visible after login for all users.
+          // final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
+          //   tokenStorage,
+          // );
+          // return isBuilderComplete ? AppRoutes.home : AppRoutes.profileBuilderStep1;
+          return AppRoutes.profileBuilderStep1;
         }
 
         return null;
@@ -196,12 +198,14 @@ class AppRouter {
         AppRoutes.profileBuilderComplete,
       };
       if (builderPaths.contains(path)) {
-        final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
-          tokenStorage,
-        );
-        if (isBuilderComplete) {
-          return AppRoutes.home;
-        }
+        // TEMP: disabled redirect-to-home so completed users can still access
+        // profile builder steps after login.
+        // final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
+        //   tokenStorage,
+        // );
+        // if (isBuilderComplete) {
+        //   return AppRoutes.home;
+        // }
       }
 
       // For now, enforce the onboarding flow after splash:
