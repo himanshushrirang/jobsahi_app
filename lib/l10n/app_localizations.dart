@@ -170,6 +170,24 @@ abstract class AppLocalizations {
   /// **'No Skills Added'**
   String get noSkillsAdded;
 
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @genderLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender'**
+  String get genderLabel;
+
+  /// No description provided for @dobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Date of Birth'**
+  String get dobLabel;
+
   /// No description provided for @passwordChange.
   ///
   /// In en, this message translates to:
@@ -491,8 +509,8 @@ abstract class AppLocalizations {
   /// No description provided for @resumeBuilderLockMsg.
   ///
   /// In en, this message translates to:
-  /// **'Complete 80% of your profile to use Resume Builder ({percent}% complete)'**
-  String resumeBuilderLockMsg(int percent);
+  /// **'Please fill {fields} to use Resume Builder'**
+  String resumeBuilderLockMsg(String fields);
 
   /// No description provided for @downloadResume.
   ///

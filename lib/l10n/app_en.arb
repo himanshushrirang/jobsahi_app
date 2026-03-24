@@ -12,6 +12,9 @@
   "education": "Education",
   "aboutMe": "About me",
   "noSkillsAdded": "No Skills Added",
+  "nameLabel": "Name",
+  "genderLabel": "Gender",
+  "dobLabel": "Date of Birth",
   "passwordChange": "Password Change",
   "notificationSettings": "Notification Settings",
   "privacyPolicy": "Privacy Policy",
@@ -89,11 +92,11 @@
   },
   "locationNotProvided": "Location not provided",
   "resumeBuilder": "Resume Builder",
-  "resumeBuilderLockMsg": "Complete 80% of your profile to use Resume Builder ({percent}% complete)",
+  "resumeBuilderLockMsg": "Please fill {fields} to use Resume Builder",
   "@resumeBuilderLockMsg": {
     "placeholders": {
-      "percent": {
-        "type": "int"
+      "fields": {
+        "type": "String"
       }
     }
   },
@@ -154,6 +157,11 @@
   },
   "appliedSuccessTitle": "Successfully Applied!",
   "appliedSuccessMsg": "Your application for this campus drive has been submitted successfully. Good luck!",
+  "jobApplicationTitle": "Job Application / नौकरी आवेदन",
+  "coverLetterOptional": "Cover Letter (Optional) / कवर लेटर (वैकल्पिक)",
+  "coverLetterHint": "Introduce yourself, highlight your strengths, and explain how you can add value. / अपना परिचय दें, अपनी ताकत बताएं और बताएं कि आप कैसे योगदान दे सकते हैं।",
+  "directApply": "Direct apply / डायरेक्ट आवेदन",
+  "submitAndApply": "Submit and apply / जमा करें और आवेदन करें",
   "driveDetails": "Drive Details",
   "organizer": "Organizer",
   "venue": "Venue",

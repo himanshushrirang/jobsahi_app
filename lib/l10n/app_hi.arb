@@ -12,6 +12,9 @@
   "education": "शिक्षा",
   "aboutMe": "मेरे बारे में",
   "noSkillsAdded": "कोई कौशल नहीं जोड़ा गया",
+  "nameLabel": "नाम",
+  "genderLabel": "लिंग",
+  "dobLabel": "जन्म तिथि",
   "passwordChange": "पासवर्ड बदलें",
   "notificationSettings": "नोटिफिकेशन सेटिंग्स",
   "privacyPolicy": "गोपनीयता नीति",
@@ -89,11 +92,11 @@
   },
   "locationNotProvided": "लोकेशन नहीं दी गई",
   "resumeBuilder": "रेज़्यूमे मेकर",
-  "resumeBuilderLockMsg": "रेज़्यूमे मेकर का उपयोग करने के लिए अपना 80% प्रोफ़ाइल पूरा करें ({percent}% पूरा)",
+  "resumeBuilderLockMsg": "रेज़्यूमे मेकर का उपयोग करने के लिए कृपया {fields} भरें",
   "@resumeBuilderLockMsg": {
     "placeholders": {
-      "percent": {
-        "type": "int"
+      "fields": {
+        "type": "String"
       }
     }
   },
@@ -154,6 +157,11 @@
   },
   "appliedSuccessTitle": "सफलतापूर्वक आवेदन किया गया!",
   "appliedSuccessMsg": "इस कैंपस ड्राइव के लिए आपका आवेदन सफलतापूर्वक सबमिट कर दिया गया है। शुभकामनाएं!",
+  "jobApplicationTitle": "Job Application / नौकरी आवेदन",
+  "coverLetterOptional": "Cover Letter (Optional) / कवर लेटर (वैकल्पिक)",
+  "coverLetterHint": "Introduce yourself, highlight your strengths, and explain how you can add value. / अपना परिचय दें, अपनी ताकत बताएं और बताएं कि आप कैसे योगदान दे सकते हैं।",
+  "directApply": "Direct apply / डायरेक्ट आवेदन",
+  "submitAndApply": "Submit and apply / जमा करें और आवेदन करें",
   "driveDetails": "ड्राइव विवरण",
   "organizer": "आयोजक",
   "venue": "स्थान",

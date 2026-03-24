@@ -45,6 +45,15 @@ class AppLocalizationsHi extends AppLocalizations {
   String get noSkillsAdded => 'कोई कौशल नहीं जोड़ा गया';
 
   @override
+  String get nameLabel => 'नाम';
+
+  @override
+  String get genderLabel => 'लिंग';
+
+  @override
+  String get dobLabel => 'जन्म तिथि';
+
+  @override
   String get passwordChange => 'पासवर्ड बदलें';
 
   @override
@@ -212,8 +221,8 @@ class AppLocalizationsHi extends AppLocalizations {
   String get resumeBuilder => 'रेज़्यूमे मेकर';
 
   @override
-  String resumeBuilderLockMsg(int percent) {
-    return 'रेज़्यूमे मेकर का उपयोग करने के लिए अपना 80% प्रोफ़ाइल पूरा करें ($percent% पूरा)';
+  String resumeBuilderLockMsg(String fields) {
+    return 'रेज़्यूमे मेकर का उपयोग करने के लिए कृपया $fields भरें';
   }
 
   @override

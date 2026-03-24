@@ -45,6 +45,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noSkillsAdded => 'No Skills Added';
 
   @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get genderLabel => 'Gender';
+
+  @override
+  String get dobLabel => 'Date of Birth';
+
+  @override
   String get passwordChange => 'Password Change';
 
   @override
@@ -210,8 +219,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get resumeBuilder => 'Resume Builder';
 
   @override
-  String resumeBuilderLockMsg(int percent) {
-    return 'Complete 80% of your profile to use Resume Builder ($percent% complete)';
+  String resumeBuilderLockMsg(String fields) {
+    return 'Please fill $fields to use Resume Builder';
   }
 
   @override

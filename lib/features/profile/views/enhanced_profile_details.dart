@@ -382,7 +382,6 @@ class _EnhancedProfileDetailsViewState
     final completionPercent = completionPercentage.round().clamp(0, 100);
     final bool isLowCompletion = completionPercent < 50;
     final Color completionColor = isLowCompletion ? Colors.red : Colors.green;
-
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
@@ -658,25 +657,73 @@ class _EnhancedProfileDetailsViewState
     );
   }
 
-  /// Download Resume Button - Enabled only when profile completion >= 80%
-  Widget _buildDownloadResumeButton(BuildContext context, ProfileDetailsLoaded state) {
-    final completionPercentage =
-        ProfileCompletionService.calculateCompletionPercentage(
-      userProfile: state.userProfile,
-      skills: state.skills,
-      education: state.education,
-      experience: state.experience,
-      certificates: state.certificates,
-      resumeFileName: state.resumeFileName,
-      profileImagePath: state.profileImagePath,
-    );
+  /// Get list of missing mandatory fields
+  List<String> _getMissingMandatoryFields(BuildContext context, ProfileDetailsLoaded state) {
+    final user = state.userProfile;
+    final List<String> missing = [];
+    
+    if ((user['name'] ?? '').toString().trim().isEmpty) {
+      missing.add('"${context.l10n.nameLabel}"');
+    }
+    if ((user['phone'] ?? '').toString().trim().isEmpty) {
+      missing.add('"${context.l10n.phoneLabel}"');
+    }
+    if ((user['gender'] ?? '').toString().trim().isEmpty) {
+      missing.add('"${context.l10n.genderLabel}"');
+    }
+    if ((user['dateOfBirth'] ?? '').toString().trim().isEmpty) {
+      missing.add('"${context.l10n.dobLabel}"');
+    }
+    if (state.skills.isEmpty) {
+      missing.add('"${context.l10n.skills}"');
+    }
+    
+    final hasEducation = state.education.any((edu) {
+      final qualification = (edu['qualification'] ?? '').toString().trim();
+      final institute = (edu['institute'] ?? '').toString().trim();
+      return qualification.isNotEmpty || institute.isNotEmpty;
+    });
+    if (!hasEducation) {
+      missing.add('"${context.l10n.education}"');
+    }
+    
+    return missing;
+  }
 
-    final isEnabled = completionPercentage >= 80;
+  /// Check if Resume Builder is unlocked based on mandatory fields
+  bool _isResumeBuilderUnlocked(ProfileDetailsLoaded state) {
+    final user = state.userProfile;
+    final name = (user['name'] ?? '').toString().trim();
+    final phone = (user['phone'] ?? '').toString().trim();
+    final gender = (user['gender'] ?? '').toString().trim();
+    final dob = (user['dateOfBirth'] ?? '').toString().trim();
+    
+    // Check if education has at least one entry with either qualification or institute
+    final hasEducation = state.education.any((edu) {
+      final qualification = (edu['qualification'] ?? '').toString().trim();
+      final institute = (edu['institute'] ?? '').toString().trim();
+      return qualification.isNotEmpty || institute.isNotEmpty;
+    });
+
+    return name.isNotEmpty &&
+           phone.isNotEmpty &&
+           gender.isNotEmpty &&
+           dob.isNotEmpty &&
+           state.skills.isNotEmpty &&
+           hasEducation;
+  }
+
+  /// Download Resume Button - Enabled only when mandatory fields are filled
+  Widget _buildDownloadResumeButton(BuildContext context, ProfileDetailsLoaded state) {
+    final isEnabled = _isResumeBuilderUnlocked(state);
+
+    final missingFields = _getMissingMandatoryFields(context, state);
+    final lockMsg = context.l10n.resumeBuilderLockMsg(missingFields.join(', '));
 
     return Tooltip(
       message: isEnabled
           ? context.l10n.downloadResume
-          : context.l10n.resumeBuilderLockMsg(completionPercentage.round()),
+          : lockMsg,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -685,7 +732,7 @@ class _EnhancedProfileDetailsViewState
               : () {
                   TopSnackBar.showInfo(
                     context,
-                    message: context.l10n.resumeBuilderLockMsg(completionPercentage.round()),
+                    message: lockMsg,
                   );
                 },
           borderRadius: BorderRadius.circular(8),
@@ -3882,14 +3929,7 @@ class _EnhancedProfileDetailsViewState
     String? lastUpdated,
     String? downloadUrl,
   }) {
-    final completionPercentage = ProfileCompletionService.calculateCompletionPercentage(
-      userProfile: state.userProfile,
-      skills: state.skills,
-      education: state.education,
-      experience: state.experience,
-      certificates: state.certificates,
-    );
-    final isEnabled = completionPercentage >= 80;
+    final isEnabled = _isResumeBuilderUnlocked(state);
     bool isSyncingInModal = false;
     return StatefulBuilder(
       builder: (context, setModalState) {
@@ -4020,7 +4060,9 @@ class _EnhancedProfileDetailsViewState
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                'Complete 80% profile to sync (Current: ${completionPercentage.round()}% )',
+                                context.l10n.resumeBuilderLockMsg(
+                                  _getMissingMandatoryFields(context, state).join(', ')
+                                ),
                                 style: TextStyle(
                                   color: Colors.red.shade700,
                                   fontSize: 12,
