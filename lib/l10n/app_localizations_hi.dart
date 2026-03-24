@@ -305,6 +305,34 @@ class AppLocalizationsHi extends AppLocalizations {
       'इस कैंपस ड्राइव के लिए आपका आवेदन सफलतापूर्वक सबमिट कर दिया गया है। शुभकामनाएं!';
 
   @override
+  String get jobApplicationTitle => 'नौकरी आवेदन';
+
+  @override
+  String get coverLetterOptional => 'कवर लेटर (वैकल्पिक)';
+
+  @override
+  String get coverLetterHint =>
+      'अपना परिचय दें, अपनी ताकत बताएं और बताएं कि आप कैसे योगदान दे सकते हैं।';
+
+  @override
+  String get directApply => 'डायरेक्ट आवेदन';
+
+  @override
+  String get submitAndApply => 'जमा करें और आवेदन करें';
+
+  @override
+  String get invalidJobInfo =>
+      'अमान्य नौकरी की जानकारी। कृपया बाद में प्रयास करें।';
+
+  @override
+  String get profileErrorLogAgain =>
+      'प्रोफ़ाइल की पहचान नहीं हो सकी। कृपया फिर से लॉग इन करें।';
+
+  @override
+  String get submitFailedTryAgain =>
+      'आवेदन सबमिट करने में विफल। कृपया फिर से प्रयास करें।';
+
+  @override
   String get driveDetails => 'ड्राइव विवरण';
 
   @override

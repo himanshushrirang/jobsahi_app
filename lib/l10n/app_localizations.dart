@@ -644,6 +644,54 @@ abstract class AppLocalizations {
   /// **'Your application for this campus drive has been submitted successfully. Good luck!'**
   String get appliedSuccessMsg;
 
+  /// No description provided for @jobApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Application'**
+  String get jobApplicationTitle;
+
+  /// No description provided for @coverLetterOptional.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover Letter (Optional)'**
+  String get coverLetterOptional;
+
+  /// No description provided for @coverLetterHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Introduce yourself, highlight your strengths, and explain how you can add value.'**
+  String get coverLetterHint;
+
+  /// No description provided for @directApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Direct apply'**
+  String get directApply;
+
+  /// No description provided for @submitAndApply.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit and apply'**
+  String get submitAndApply;
+
+  /// No description provided for @invalidJobInfo.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid job information. Please try again later.'**
+  String get invalidJobInfo;
+
+  /// No description provided for @profileErrorLogAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not determine student profile. Please log in again.'**
+  String get profileErrorLogAgain;
+
+  /// No description provided for @submitFailedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit application. Please try again.'**
+  String get submitFailedTryAgain;
+
   /// No description provided for @driveDetails.
   ///
   /// In en, this message translates to:

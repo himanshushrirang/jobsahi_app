@@ -304,6 +304,34 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your application for this campus drive has been submitted successfully. Good luck!';
 
   @override
+  String get jobApplicationTitle => 'Job Application';
+
+  @override
+  String get coverLetterOptional => 'Cover Letter (Optional)';
+
+  @override
+  String get coverLetterHint =>
+      'Introduce yourself, highlight your strengths, and explain how you can add value.';
+
+  @override
+  String get directApply => 'Direct apply';
+
+  @override
+  String get submitAndApply => 'Submit and apply';
+
+  @override
+  String get invalidJobInfo =>
+      'Invalid job information. Please try again later.';
+
+  @override
+  String get profileErrorLogAgain =>
+      'Could not determine student profile. Please log in again.';
+
+  @override
+  String get submitFailedTryAgain =>
+      'Failed to submit application. Please try again.';
+
+  @override
   String get driveDetails => 'Drive Details';
 
   @override
