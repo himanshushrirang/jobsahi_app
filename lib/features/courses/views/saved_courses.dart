@@ -12,6 +12,7 @@ import '../bloc/courses_bloc.dart';
 import '../bloc/courses_event.dart';
 import '../bloc/courses_state.dart';
 import '../../../core/di/injection_container.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class SavedCoursesPage extends StatelessWidget {
   final VoidCallback? onBrowseAll;
@@ -61,19 +62,19 @@ class _SavedCoursesPageView extends StatelessWidget {
               color: AppConstants.textSecondaryColor.withValues(alpha: 0.5),
             ),
             const SizedBox(height: AppConstants.defaultPadding),
-            const Text(
-              'No Saved Courses',
-              style: TextStyle(
+            Text(
+              context.l10n.noSavedCoursesFound,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppConstants.textPrimaryColor,
               ),
             ),
             const SizedBox(height: AppConstants.smallPadding),
-            const Text(
-              'You haven\'t saved any courses yet.\nBrowse courses and save the ones you\'re interested in.',
+            Text(
+              context.l10n.noSavedCoursesFound + '\n' + context.l10n.adjustSearchFilters,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: AppConstants.textSecondaryColor,
                 height: 1.5,
@@ -103,9 +104,9 @@ class _SavedCoursesPageView extends StatelessWidget {
                   vertical: AppConstants.defaultPadding,
                 ),
               ),
-              child: const Text(
-                'Browse Courses',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              child: Text(
+                context.l10n.browseCourses,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],
@@ -193,9 +194,9 @@ class _SavedCoursesScreenView extends StatelessWidget {
           appBar: AppBar(
             backgroundColor: AppConstants.cardBackgroundColor,
             elevation: 0,
-            title: const Text(
-              'Saved Courses',
-              style: TextStyle(
+            title: Text(
+              context.l10n.savedCourses,
+              style: const TextStyle(
                 color: AppConstants.primaryColor,
                 fontSize: 18,
                 fontWeight: FontWeight.w600,
@@ -230,19 +231,19 @@ class _SavedCoursesScreenView extends StatelessWidget {
               color: AppConstants.textSecondaryColor.withValues(alpha: 0.5),
             ),
             const SizedBox(height: AppConstants.defaultPadding),
-            const Text(
-              'No Saved Courses',
-              style: TextStyle(
+            Text(
+              context.l10n.noSavedCoursesFound,
+              style: const TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.bold,
                 color: AppConstants.textPrimaryColor,
               ),
             ),
             const SizedBox(height: AppConstants.smallPadding),
-            const Text(
-              'You haven\'t saved any courses yet.\nBrowse courses and save the ones you\'re interested in.',
+            Text(
+              context.l10n.noSavedCoursesFound + '\n' + context.l10n.adjustSearchFilters,
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 fontSize: 16,
                 color: AppConstants.textSecondaryColor,
                 height: 1.5,
@@ -266,9 +267,9 @@ class _SavedCoursesScreenView extends StatelessWidget {
                   vertical: AppConstants.defaultPadding,
                 ),
               ),
-              child: const Text(
-                'Browse Courses',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              child: Text(
+                context.l10n.browseCourses,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ],

@@ -6,7 +6,7 @@ import '../../features/courses/models/course.dart';
 import '../../features/profile/models/student_profile.dart';
 import '../../features/jobs/models/job_details_api_models.dart';
 import '../../features/profile/models/profile_update_response.dart';
-import 'token_storage.dart';
+import 'app_preferences.dart';
 import '../../features/jobs/models/job_application_response.dart';
 
 /// API Service for making HTTP requests
@@ -57,9 +57,9 @@ class ApiService {
   /// Restore authentication token from storage
   Future<void> _restoreAuthToken() async {
     try {
-      final tokenStorage = TokenStorage.instance;
-      final isLoggedIn = await tokenStorage.isLoggedIn();
-      final token = await tokenStorage.getToken();
+      final appPrefs = AppPreferences.instance;
+      final isLoggedIn = await appPrefs.isLoggedIn();
+      final token = await appPrefs.getToken();
 
       if (isLoggedIn && token != null && token.isNotEmpty) {
         setAuthToken(token);
@@ -85,9 +85,9 @@ class ApiService {
   /// Check if user is logged in (has auth token)
   Future<bool> isLoggedIn() async {
     try {
-      // Import TokenStorage to check if user is logged in
-      final tokenStorage = TokenStorage.instance;
-      return await tokenStorage.isLoggedIn();
+      // Import AppPreferences to check if user is logged in
+      final appPrefs = AppPreferences.instance;
+      return await appPrefs.isLoggedIn();
     } catch (e) {
       debugPrint('Error checking login status: $e');
       return false;

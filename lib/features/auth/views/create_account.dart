@@ -9,6 +9,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class CreateAccountScreen extends StatelessWidget {
   const CreateAccountScreen({super.key});
@@ -79,7 +80,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           });
           _showErrorSnackBar(
             context,
-            'Email already exists. Please use a different email or try signing in.',
+            context.l10n.emailAlreadyExists,
           );
           // Clear email field
           _emailController.clear();
@@ -89,7 +90,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           });
           _showErrorSnackBar(
             context,
-            'Phone number already exists. Please use a different phone number or try signing in.',
+            context.l10n.phoneAlreadyExists,
           );
           // Clear phone field
           _phoneController.clear();
@@ -181,18 +182,18 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                                       ),
                                     ),
                                     const SizedBox(height: 6),
-                                    const Text(
-                                      "Create your account",
-                                      style: TextStyle(
+                                    Text(
+                                      context.l10n.createAccountTitle,
+                                      style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
                                         color: AppConstants.textPrimaryColor,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
-                                    const Text(
-                                      "अपना Jobsahi account बनाएं",
-                                      style: TextStyle(
+                                    Text(
+                                      context.l10n.createAccountSubtitle,
+                                      style: const TextStyle(
                                         fontSize: 14,
                                         color: Color(0xFF4F789B),
                                       ),
@@ -241,7 +242,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                                       horizontal: 16,
                                     ),
                                     child: Text(
-                                      "Or Sign up with",
+                                      context.l10n.orSignUpWith,
                                       style: const TextStyle(
                                         color: Color(0xFF58B248),
                                         fontSize: 14,
@@ -307,23 +308,23 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Full Name
         _buildFormField(
           controller: _fullNameController,
-          label: "Full Name*",
-          hint: "पूरा नाम",
+          label: context.l10n.fullNameLabel,
+          hint: context.l10n.fullNameHint,
           prefixIcon: Icons.person,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return 'Full name is required';
+              return context.l10n.fullNameRequired;
             }
             final trimmedValue = value.trim();
             // Check if name contains at least 2 words
             final nameParts = trimmedValue.split(RegExp(r'\s+'));
             if (nameParts.length < 2) {
-              return 'Please enter your full name with at least 2 words';
+              return context.l10n.fullNameTwoWords;
             }
             // Check if each word has at least 3 letters
             for (String part in nameParts) {
               if (part.length < 3) {
-                return 'Each word must be at least 3 letters long';
+                return context.l10n.fullNameLetters;
               }
             }
             return null;
@@ -334,16 +335,16 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Email
         _buildFormField(
           controller: _emailController,
-          label: "Email Address*",
-          hint: "ईमेल पता",
+          label: context.l10n.emailLabel,
+          hint: context.l10n.emailHint,
           prefixIcon: Icons.email,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.emailRequired;
+              return context.l10n.emailRequired;
             }
             if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-              return AppConstants.invalidEmail;
+              return context.l10n.invalidEmail;
             }
             return null;
           },
@@ -353,8 +354,8 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Phone Number
         _buildFormField(
           controller: _phoneController,
-          label: "Phone Number*",
-          hint: "मोबाइल नंबर",
+          label: context.l10n.phoneLabel,
+          hint: context.l10n.phoneHint,
           prefixIcon: Icons.phone,
           keyboardType: TextInputType.number,
           inputFormatters: [
@@ -363,13 +364,13 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           ],
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.phoneRequired;
+              return context.l10n.phoneRequired;
             }
             if (value.length != 10) {
-              return 'Phone number must be exactly 10 digits';
+              return context.l10n.phoneDigits;
             }
             if (!RegExp(r'^[0-9]{10}$').hasMatch(value)) {
-              return 'Phone number must contain only numbers';
+              return context.l10n.phoneNumbersOnly;
             }
             return null;
           },
@@ -379,8 +380,8 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Password
         _buildFormField(
           controller: _passwordController,
-          label: "Password*",
-          hint: "पासवर्ड",
+          label: context.l10n.passwordLabel,
+          hint: context.l10n.passwordHint,
           prefixIcon: Icons.lock,
           isPassword: true,
           passwordVisible: isPasswordVisible,
@@ -394,10 +395,10 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.passwordRequired;
+              return context.l10n.enterPasswordErr;
             }
             if (value.length < 6) {
-              return AppConstants.passwordTooShort;
+              return context.l10n.passwordTooShort;
             }
             // Enforce complexity: uppercase, lowercase, digit, special char
             final hasUppercase = RegExp(r'[A-Z]').hasMatch(value);
@@ -405,7 +406,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
             final hasDigit = RegExp(r'[0-9]').hasMatch(value);
             final hasSpecial = RegExp(r'[^A-Za-z0-9]').hasMatch(value);
             if (!hasUppercase || !hasLowercase || !hasDigit || !hasSpecial) {
-              return 'Password must include uppercase, lowercase, number, and special character';
+              return context.l10n.passwordComplexity;
             }
             return null;
           },
@@ -415,8 +416,8 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Confirm Password
         _buildFormField(
           controller: _confirmPasswordController,
-          label: "Confirm Password*",
-          hint: "पासवर्ड की पुष्टि करें",
+          label: context.l10n.confirmPasswordLabel,
+          hint: context.l10n.confirmPasswordHint,
           prefixIcon: Icons.lock,
           isPassword: true,
           passwordVisible: isConfirmPasswordVisible,
@@ -430,10 +431,10 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           },
           validator: (value) {
             if (value == null || value.isEmpty) {
-              return AppConstants.passwordRequired;
+              return context.l10n.enterPasswordErr;
             }
             if (value != _passwordController.text) {
-              return AppConstants.passwordsDoNotMatch;
+              return context.l10n.passwordsDoNotMatch;
             }
             return null;
           },
@@ -458,9 +459,9 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                   ToggleTermsAcceptanceEvent(isAccepted: !isTermsAccepted),
                 );
               },
-              child: const Text(
-                'मैं नियम, प्राइवेसी और शुल्क से सहमत हूँ',
-                style: TextStyle(
+              child: Text(
+                context.l10n.acceptTerms,
+                style: const TextStyle(
                   fontSize: 14,
                   color: Color(0xFF144B75),
                   fontWeight: FontWeight.normal,
@@ -572,9 +573,9 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                "Sign Up",
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.signUpBtn,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );
@@ -586,7 +587,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
       children: [
         SignInButton(
           logoPath: AppConstants.googleLogoAsset,
-          text: 'Continue with Google',
+          text: context.l10n.continueWithGoogle,
           onPressed: _isLocallySubmitting
               ? () {} // Empty function when submitting
               : () {
@@ -602,7 +603,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         const SizedBox(height: 16),
         SignInButton(
           logoPath: AppConstants.linkedinLogoAsset,
-          text: 'Continue with LinkedIn',
+          text: context.l10n.continueWithLinkedIn,
           onPressed: _isLocallySubmitting
               ? () {} // Empty function when submitting
               : () {
@@ -624,7 +625,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("Already have an account? "),
+        Text(context.l10n.alreadyHaveAccount),
         InkWell(
           onTap: () {
             context.go(AppRoutes.loginOtpEmail);
@@ -632,9 +633,9 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: const Text(
-              "Sign In",
-              style: TextStyle(
+            child: Text(
+              context.l10n.signInLink,
+              style: const TextStyle(
                 color: Color(0xFF58B248),
                 fontWeight: FontWeight.bold,
               ),
@@ -663,7 +664,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
       if (!isTermsAccepted) {
         TopSnackBar.showError(
           context,
-          message: 'कृपया नियम, प्राइवेसी और शुल्क से सहमत हों',
+          message: context.l10n.pleaseAcceptTerms,
         );
         return;
       }

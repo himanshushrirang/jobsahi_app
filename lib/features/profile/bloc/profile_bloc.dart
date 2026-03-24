@@ -6,7 +6,7 @@ import 'profile_state.dart';
 import '../../../shared/data/user_data.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/location_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/profile_cache_service.dart';
 import '../../../shared/services/file_upload_service.dart';
 import '../../../shared/utils/file_picker_helper.dart';
@@ -18,7 +18,7 @@ import '../models/student_profile.dart';
 /// Handles all profile-related business logic with proper caching
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ApiService _apiService = ApiService();
-  final TokenStorage _tokenStorage = TokenStorage.instance;
+  final AppPreferences _appPreferences = AppPreferences.instance;
   final LocationService _locationService = LocationService.instance;
   final ProfileCacheService _cacheService = ProfileCacheService.instance;
   int _statusMessageCounter = 0;
@@ -398,22 +398,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
               ? profileImagePath.split('/').last
               : null;
 
-          // ✅ Get name and email from API, fallback to TokenStorage if empty
+          // ✅ Get name and email from API, fallback to AppPreferences if empty
           // This ensures Google/LinkedIn login data is always displayed
           String? apiName = profile.personalInfo.userName.trim();
           String? apiEmail = profile.personalInfo.email.trim();
 
-          // Fallback to TokenStorage if API doesn't provide name/email
+          // Fallback to AppPreferences if API doesn't provide name/email
           if (apiName.isEmpty) {
-            apiName = await _tokenStorage.getUserName();
+            apiName = await _appPreferences.getUserName();
             debugPrint(
-              '⚠️ [ProfileBloc] Name empty in API, using TokenStorage: $apiName',
+              '⚠️ [ProfileBloc] Name empty in API, using AppPreferences: $apiName',
             );
           }
           if (apiEmail.isEmpty) {
-            apiEmail = await _tokenStorage.getUserEmail();
+            apiEmail = await _appPreferences.getUserEmail();
             debugPrint(
-              '⚠️ [ProfileBloc] Email empty in API, using TokenStorage: $apiEmail',
+              '⚠️ [ProfileBloc] Email empty in API, using AppPreferences: $apiEmail',
             );
           }
 
@@ -521,17 +521,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       userProfile.putIfAbsent('longitude', () => 0.0);
       userProfile.putIfAbsent('projects', () => <Map<String, dynamic>>[]);
 
-      // ✅ Final fallback to TokenStorage for name and email if they're missing or empty
+      // ✅ Final fallback to AppPreferences for name and email if they're missing or empty
       // This ensures Google/LinkedIn login data is always displayed even if API fails
-      final storedName = await _tokenStorage.getUserName();
-      final storedEmail = await _tokenStorage.getUserEmail();
+      final storedName = await _appPreferences.getUserName();
+      final storedEmail = await _appPreferences.getUserEmail();
 
       if ((userProfile['name'] == null ||
               (userProfile['name'] as String).isEmpty) &&
           storedName != null &&
           storedName.isNotEmpty) {
         userProfile['name'] = storedName;
-        debugPrint('✅ [ProfileBloc] Using name from TokenStorage: $storedName');
+        debugPrint('✅ [ProfileBloc] Using name from AppPreferences: $storedName');
       }
 
       if ((userProfile['email'] == null ||
@@ -540,7 +540,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           storedEmail.isNotEmpty) {
         userProfile['email'] = storedEmail;
         debugPrint(
-          '✅ [ProfileBloc] Using email from TokenStorage: $storedEmail',
+          '✅ [ProfileBloc] Using email from AppPreferences: $storedEmail',
         );
       }
 
@@ -1426,13 +1426,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   }
 
   Future<int?> _resolveUserId(Map<String, dynamic> userProfile) async {
-    final storedId = await _tokenStorage.getUserId();
+    final storedId = await _appPreferences.getUserId();
     final parsedStoredId = _parseInt(storedId);
     if (parsedStoredId != null) {
       return parsedStoredId;
     }
 
-    final token = await _tokenStorage.getToken();
+    final token = await _appPreferences.getToken();
     if (token != null && token.isNotEmpty) {
       final decodedToken = _decodeJwt(token);
       final tokenUserId = decodedToken?['user_id'] ?? decodedToken?['id'];
@@ -2007,7 +2007,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final roles = _normalizeStringList(tradeRaw);
 
     final firstExp = details.experience.isNotEmpty ? details.experience.first : null;
-    final years = _extractYearsOfExperience(firstExp?['description']);
+    final firstExpStartDate = (firstExp != null ? firstExp['startDate'] : null)
+        ?.toString()
+        .trim();
+    final years = (firstExpStartDate ?? '').isNotEmpty
+        ? firstExpStartDate
+        : _extractYearsOfExperience(firstExp != null ? firstExp['description'] : null);
 
     return ProfileBuilderState(
       name: (userProfile['name']?.toString() ?? '').trim(),
@@ -2075,7 +2080,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final firstExp = profile.professionalInfo.experience.isNotEmpty
         ? profile.professionalInfo.experience.first
         : null;
-    final years = _extractYearsOfExperience(firstExp?.description);
+    final years = firstExp?.startDate.trim().isNotEmpty == true
+        ? firstExp?.startDate
+        : _extractYearsOfExperience(firstExp?.description);
 
     return ProfileBuilderState(
       name: profile.personalInfo.userName.trim(),
@@ -2140,8 +2147,22 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       return 'Experience level is required';
     }
 
-    if (state.selectedRoles.isEmpty) {
+    final isExperienced = (state.experienceLevel ?? '').trim().toLowerCase() ==
+            'experienced' ||
+        state.experienceLevel == 'अनुभवी';
+    if (!isExperienced && state.selectedRoles.isEmpty) {
       return 'Please select at least one role';
+    }
+    if (isExperienced) {
+      if ((state.companyName ?? '').trim().isEmpty) {
+        return 'Company name is required';
+      }
+      if ((state.jobTitle ?? '').trim().isEmpty) {
+        return 'Designation is required';
+      }
+      if ((state.yearsOfExperience ?? '').trim().isEmpty) {
+        return 'From date is required';
+      }
     }
 
     if ((state.preferredCity ?? '').trim().isEmpty) {
@@ -2190,52 +2211,117 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       personalInfo['date_of_birth'] = dob;
     }
 
-    final educationPayload = <Map<String, dynamic>>[
-      {
-        'qualification': state.education ?? '',
+    final profileResponse = await _apiService.getStudentProfile();
+    final existingProfile = profileResponse.data.profiles.isNotEmpty
+        ? profileResponse.data.profiles.first
+        : null;
+
+    final educationPayload = <Map<String, dynamic>>[];
+    if (existingProfile != null &&
+        existingProfile.professionalInfo.education.isNotEmpty) {
+      for (final edu in existingProfile.professionalInfo.education) {
+        educationPayload.add({
+          'qualification': edu.qualification,
+          'institute': edu.institute,
+          'start_year': edu.startYear,
+          'end_year': edu.endYear,
+          'is_pursuing': edu.isPursuing,
+          'pursuing_year': edu.pursuingYear,
+          'cgpa': edu.cgpa,
+        });
+      }
+    }
+    if (educationPayload.isEmpty) {
+      educationPayload.add({
+        'qualification': '',
         'institute': '',
         'start_year': '',
         'end_year': '',
         'is_pursuing': false,
         'pursuing_year': null,
         'cgpa': null,
-      },
-    ];
+      });
+    }
+    educationPayload[0]['qualification'] = (state.education ?? '').trim();
 
     final experiencePayload = <Map<String, dynamic>>[];
-    final isExperienced =
-        (state.experienceLevel ?? '').toLowerCase() == 'experienced';
+    if (existingProfile != null &&
+        existingProfile.professionalInfo.experience.isNotEmpty) {
+      for (final exp in existingProfile.professionalInfo.experience) {
+        experiencePayload.add({
+          'company_name': exp.companyName,
+          'position': exp.position,
+          'start_date': exp.startDate,
+          'end_date': exp.endDate,
+          'company_location': exp.companyLocation,
+          'description': exp.description,
+        });
+      }
+    }
 
+    final normalizedExperience = (state.experienceLevel ?? '').trim().toLowerCase();
+    final isExperienced =
+        normalizedExperience == 'experienced' || state.experienceLevel == 'अनुभवी';
     if (isExperienced &&
         ((state.companyName ?? '').trim().isNotEmpty ||
             (state.jobTitle ?? '').trim().isNotEmpty ||
             (state.yearsOfExperience ?? '').trim().isNotEmpty)) {
-      experiencePayload.add({
+      final updatedExperience = {
         'company_name': (state.companyName ?? '').trim(),
         'position': (state.jobTitle ?? '').trim(),
-        'start_date': '',
+        'start_date': (state.yearsOfExperience ?? '').trim(),
         'end_date': '',
         'company_location': '',
-        'description':
-            'Years of experience: ${(state.yearsOfExperience ?? '').trim()}',
-      });
+        'description': '',
+      };
+      if (experiencePayload.isNotEmpty) {
+        experiencePayload[0] = updatedExperience;
+      } else {
+        experiencePayload.add(updatedExperience);
+      }
     }
+
+    final existingLanguages =
+        existingProfile?.professionalInfo.languages ?? const <String>[];
+    final languagesToSend = state.languages.isNotEmpty
+        ? state.languages
+        : (existingLanguages.isNotEmpty
+              ? existingLanguages
+              : const ['Hindi', 'English']);
+    final jobTypeToSend =
+        (state.experienceLevel ?? '').trim().isNotEmpty
+        ? state.experienceLevel
+        : (existingProfile?.professionalInfo.jobType ?? '');
 
     final professionalInfo = <String, dynamic>{
       'skills': state.skills,
       'education': educationPayload,
       'experience': experiencePayload,
-      'languages': state.languages,
-      'trade': state.selectedRoles.join(', '),
-      'job_type': state.experienceLevel ?? '',
+      'languages': languagesToSend,
+      'trade': state.selectedRoles.isNotEmpty
+          ? state.selectedRoles.join(', ')
+          : (existingProfile?.professionalInfo.trade ?? ''),
+      'job_type': jobTypeToSend,
     };
+
+    final socialLinksPayload = <Map<String, dynamic>>[];
+    if (existingProfile != null && existingProfile.socialLinks.isNotEmpty) {
+      for (final link in existingProfile.socialLinks) {
+        final title = link.title.trim();
+        final url = link.profileUrl.trim();
+        if (title.isNotEmpty && url.isNotEmpty) {
+          socialLinksPayload.add({'title': title, 'profile_url': url});
+        }
+      }
+    }
 
     final payload = <String, dynamic>{
       'personal_info': personalInfo,
       'professional_info': professionalInfo,
-      'social_links': [],
+      // Keep existing social links when profile builder runs.
+      'social_links': socialLinksPayload,
       'additional_info': {
-        'bio': '',
+        'bio': existingProfile?.additionalInfo.bio ?? '',
         'preferred_roles': state.selectedRoles,
         'preferred_city': state.preferredCity ?? '',
         'preferred_locality': state.preferredLocality ?? '',
@@ -2243,8 +2329,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       },
     };
 
-    if (resumeUrl != null && resumeUrl.trim().isNotEmpty) {
-      payload['documents'] = {'resume': resumeUrl.trim()};
+    final effectiveResumeUrl =
+        (resumeUrl ?? existingProfile?.documents.resume ?? '').trim();
+    if (effectiveResumeUrl.isNotEmpty) {
+      payload['documents'] = {'resume': effectiveResumeUrl};
     }
 
     return payload;
@@ -2312,7 +2400,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       final response = await _apiService.updateStudentProfile(payload);
 
       if (response.isSuccessful) {
-        await _tokenStorage.setProfileBuilderCompleted(true);
+        await _appPreferences.setProfileBuilderCompleted(true);
         emit(
           current.copyWith(
             isSubmitting: false,

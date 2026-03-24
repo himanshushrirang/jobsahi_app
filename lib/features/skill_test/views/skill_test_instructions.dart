@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/app_constants.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../bloc/skill_test_bloc.dart';
@@ -52,8 +53,8 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
       },
       child: Scaffold(
         backgroundColor: AppConstants.cardBackgroundColor,
-        appBar: const SimpleAppBar(
-          title: 'Skills Test Info / स्किल्स टेस्ट जानकारी',
+        appBar: SimpleAppBar(
+          title: context.l10n.skillsTestInfo,
           showBackButton: true,
         ),
         body: SafeArea(
@@ -63,7 +64,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
               Expanded(
                 child: SingleChildScrollView(
                   padding: const EdgeInsets.all(AppConstants.defaultPadding),
-                  child: _buildMainCard(),
+                  child: _buildMainCard(context),
                 ),
               ),
 
@@ -84,7 +85,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
   }
 
   /// Builds the main card containing all content
-  Widget _buildMainCard() {
+  Widget _buildMainCard(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       decoration: BoxDecoration(
@@ -96,7 +97,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Test overview section
-          _buildTestOverviewSection(),
+          _buildTestOverviewSection(context),
 
           // Divider
           Container(
@@ -108,7 +109,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
           ),
 
           // Instructions section
-          _buildInstructionsSection(),
+          _buildInstructionsSection(context),
 
           // Divider
           Container(
@@ -120,7 +121,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
           ),
 
           // Good luck message
-          _buildGoodLuckMessage(),
+          _buildGoodLuckMessage(context),
 
           // Button removed - now fixed at bottom
         ],
@@ -128,8 +129,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
     );
   }
 
-  /// Builds the test overview section
-  Widget _buildTestOverviewSection() {
+  Widget _buildTestOverviewSection(BuildContext context) {
     final title = test['title']?.toString() ??
         job['job_title']?.toString() ??
         job['title']?.toString() ??
@@ -184,7 +184,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
               ),
               const SizedBox(height: 4),
               Text(
-                'By $provider',
+                context.l10n.byProvider(provider),
                 style: const TextStyle(
                   fontSize: 14,
                   color: AppConstants.successColor,
@@ -211,7 +211,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '$time Mins',
+                      context.l10n.mins(time),
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppConstants.successColor,
@@ -233,7 +233,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Text(
-                      '${mcqs > 0 ? mcqs.toString() : 'N/A'} MCQs',
+                      mcqs > 0 ? context.l10n.mcqs(mcqs) : 'N/A',
                       style: const TextStyle(
                         fontSize: 12,
                         color: AppConstants.successColor,
@@ -251,7 +251,7 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
   }
 
   /// Builds the instructions section
-  Widget _buildInstructionsSection() {
+  Widget _buildInstructionsSection(BuildContext context) {
     final instructionsFromTest = test['instructions'];
     List<String> instructions;
     if (instructionsFromTest is List) {
@@ -265,12 +265,12 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
     }
 
     if (instructions.isEmpty) {
-      instructions = const [
-        'प्रत्येक परीक्षा के लिए एक निर्धारित समय सीमा होती है |',
-        'परीक्षा शुरू करने से पहले सुनिश्चित करें कि आपका इंटरनेट कनेक्शन स्थिर हो |',
-        '"Attempt Test" बटन पर क्लिक करने के बाद, आप परीक्षा छोड़ नहीं पाएंगे |',
-        'सभी प्रश्नों को ध्यानपूर्वक पढ़ें और उत्तर सोच-समझकर दें |',
-        'परीक्षा समाप्त होने के बाद परिणाम जल्द ही उपलब्ध कराए जाएंगे |',
+      instructions = [
+        context.l10n.instruction1,
+        context.l10n.instruction2,
+        context.l10n.instruction3,
+        context.l10n.instruction4,
+        context.l10n.instruction5,
       ];
     }
 
@@ -278,9 +278,9 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Header without icon
-        const Text(
-          'Instructions / निर्देश',
-          style: TextStyle(
+        Text(
+          context.l10n.instructionsLabel,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.bold,
             color: AppConstants.textPrimaryColor,
@@ -360,14 +360,14 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
   }
 
   /// Builds the good luck message
-  Widget _buildGoodLuckMessage() {
+  Widget _buildGoodLuckMessage(BuildContext context) {
     return Row(
       children: [
         Icon(Icons.thumb_up, color: AppConstants.successColor, size: 20),
         const SizedBox(width: 8),
-        const Text(
-          'Good luck for test',
-          style: TextStyle(
+        Text(
+          context.l10n.goodLuckTest,
+          style: const TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w600,
             color: AppConstants.textPrimaryColor,
@@ -392,9 +392,9 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
           ),
           elevation: 2,
         ),
-        child: const Text(
-          'Start Test',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          context.l10n.startTest,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
     );
@@ -406,22 +406,22 @@ class _SkillTestInstructionsScreenView extends StatelessWidget {
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Start Test?'),
-        content: const Text(
-          'Are you sure you want to start the test? You won\'t be able to leave once started.',
+        title: Text(context.l10n.startTestConfirmTitle),
+        content: Text(
+          context.l10n.startTestConfirmDesc,
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             style: TextButton.styleFrom(foregroundColor: Colors.grey.shade600),
-            child: const Text('Cancel'),
+            child: Text(context.l10n.cancel),
           ),
           TextButton(
             onPressed: () {
               Navigator.of(context).pop();
               _proceedToTest(context);
             },
-            child: const Text('Start Test'),
+            child: Text(context.l10n.startTest),
           ),
         ],
       ),

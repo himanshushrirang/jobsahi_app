@@ -3,11 +3,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/services/onboarding_service.dart';
+import '../../../core/services/language_service.dart';
+import '../../../shared/widgets/common/language_selection_modal.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// SplashScreen - The initial splash screen that users see when opening the app
 /// Shows the Jobsahi logo with a loading indicator
@@ -125,6 +128,36 @@ class _SplashScreenViewState extends State<_SplashScreenView>
     }
   }
 
+  Future<void> _waitForMinimumSplashDuration() async {
+    final elapsed = DateTime.now().difference(_startTime);
+    const minDuration = Duration(seconds: 2);
+    if (elapsed < minDuration) {
+      await Future.delayed(minDuration - elapsed);
+    }
+  }
+
+  Future<void> _showLanguagePopupAfterLoader(BuildContext context) async {
+    await _waitForMinimumSplashDuration();
+
+    if (!mounted || _hasNavigated) return;
+
+    // Stop loader first, then open language popup.
+    _loaderAnimationController.stop();
+    await _animationController.reverse(from: 1.0);
+
+    if (!mounted || _hasNavigated) return;
+
+    await LanguageSelectionModal.show(
+      context,
+      onLanguageSelected: () async {
+        await LanguageService.instance.setLanguageSelected();
+        if (mounted) {
+          context.go(AppRoutes.onboarding);
+        }
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
@@ -144,8 +177,16 @@ class _SplashScreenViewState extends State<_SplashScreenView>
               '${AppRoutes.loginOtpEmail}?fromSplash=true',
             );
           } else {
-            // First time user, show onboarding
-            await _navigateWithMinimumDelay(context, AppRoutes.onboarding);
+            // First time user, show language selection modal once
+            final hasSelectedLanguage = await LanguageService.instance.hasSelectedLanguage();
+            
+            if (hasSelectedLanguage) {
+              // Already selected, go to onboarding directly
+              await _navigateWithMinimumDelay(context, AppRoutes.onboarding);
+            } else {
+              // Not selected yet, show popup only after loader finishes.
+              await _showLanguagePopupAfterLoader(context);
+            }
           }
         }
       },
@@ -228,12 +269,12 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                                 letterSpacing: 0.3,
                               ),
                               children: [
-                                const TextSpan(
-                                  text: 'Powered by\n',
-                                  style: TextStyle(fontWeight: FontWeight.w500),
+                                TextSpan(
+                                  text: '${context.l10n.poweredBy}\n',
+                                  style: const TextStyle(fontWeight: FontWeight.w500),
                                 ),
                                 TextSpan(
-                                  text: 'Satpuda Group of Education',
+                                  text: context.l10n.satpudaGroup,
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.grey.shade700,

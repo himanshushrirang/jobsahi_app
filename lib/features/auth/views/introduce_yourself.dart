@@ -4,6 +4,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import 'package:flutter/services.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// Simple Introduce Yourself screen.
 /// Currently UI-only (no backend connectivity) with a single required field.
@@ -83,35 +84,35 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
                 const SizedBox(height: 16),
                 _buildTitle(),
                 const SizedBox(height: 28),
-                _buildSectionLabel('Your Name'),
+                _buildSectionLabel(context.l10n.yourName),
                 const SizedBox(height: 8),
-                _buildNameField(),
+                _buildNameField(context),
                 const SizedBox(height: 20),
 
-                _buildSectionLabel('Education'),
-                _buildEducationTabs(),
+                _buildSectionLabel(context.l10n.education),
+                _buildEducationTabs(context),
 
                 if (_education != null) ...[
                   const SizedBox(height: 10),
-                  _buildEducationInput(),
+                  _buildEducationInput(context),
                 ],
 
                 const SizedBox(height: 20),
 
-                _buildSectionLabel('Experience'),
-                _buildExperienceTabs(),
+                _buildSectionLabel(context.l10n.experience),
+                _buildExperienceTabs(context),
 
                 if (_experienceType == 'Experienced') ...[
                   const SizedBox(height: 10),
-                  _buildCompanyInput(),
+                  _buildCompanyInput(context),
                 ],
 
                 const SizedBox(height: 20),
 
-                _buildSectionLabel('Bio (Optional)'),
-                _buildBioInput(),
+                _buildSectionLabel(context.l10n.bioOptional),
+                _buildBioInput(context),
                 const SizedBox(height: 24),
-                _buildNextButton(),
+                _buildNextButton(context),
               ],
             ),
           ),
@@ -153,10 +154,10 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
   }
 
   Widget _buildTitle() {
-    return const Center(
+    return Center(
       child: Text(
-        'Introduce yourself',
-        style: TextStyle(
+        context.l10n.introduceYourself,
+        style: const TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.bold,
           color: Color(0xFF424242),
@@ -176,11 +177,11 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
     );
   }
 
-  Widget _buildNameField() {
+  Widget _buildNameField(BuildContext context) {
     return TextFormField(
       controller: _nameController,
       decoration: InputDecoration(
-        hintText: 'Full Name',
+        hintText: context.l10n.fullNameHint,
         hintStyle: const TextStyle(color: Color(0xFF9E9E9E)),
         filled: true,
         fillColor: Colors.white,
@@ -201,8 +202,8 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
     );
   }
 
-  Widget _buildEducationTabs() {
-    final options = ['10th', '12th', 'Graduate'];
+  Widget _buildEducationTabs(BuildContext context) {
+    final options = [context.l10n.edu10th, context.l10n.edu12th, context.l10n.eduGraduate];
 
     return Wrap(
       spacing: 10,
@@ -220,28 +221,28 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
     );
   }
 
-  Widget _buildEducationInput() {
+  Widget _buildEducationInput(BuildContext context) {
     return TextFormField(
       controller: _educationController,
       decoration: InputDecoration(
-        hintText: 'Enter $_education details',
+        hintText: context.l10n.enterEduDetails(_education ?? ''),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
-  Widget _buildExperienceTabs() {
-    final options = ['Fresher', 'Experienced'];
+  Widget _buildExperienceTabs(BuildContext context) {
+    final options = [context.l10n.expFresher, context.l10n.expExperienced];
 
     return Wrap(
       spacing: 10,
       children: options.map((e) {
         return ChoiceChip(
           label: Text(e),
-          selected: _experienceType == e,
+          selected: _experienceType == e || (_experienceType == 'Experienced' && e == context.l10n.expExperienced),
           onSelected: (_) {
             setState(() {
-              _experienceType = e;
+              _experienceType = e == context.l10n.expExperienced ? 'Experienced' : e;
             });
           },
         );
@@ -249,28 +250,28 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
     );
   }
 
-  Widget _buildCompanyInput() {
+  Widget _buildCompanyInput(BuildContext context) {
     return TextFormField(
       controller: _companyController,
       decoration: InputDecoration(
-        hintText: 'Company Name',
+        hintText: context.l10n.companyName,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
-  Widget _buildBioInput() {
+  Widget _buildBioInput(BuildContext context) {
     return TextFormField(
       controller: _bioController,
       maxLines: 3,
       decoration: InputDecoration(
-        hintText: 'Tell us about yourself',
+        hintText: context.l10n.tellUsAboutYourself,
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
 
-  Widget _buildNextButton() {
+  Widget _buildNextButton(BuildContext context) {
     final enabled = _canProceed;
     return SizedBox(
       width: double.infinity,
@@ -288,9 +289,9 @@ class _IntroduceYourselfScreenState extends State<IntroduceYourselfScreen> {
             borderRadius: BorderRadius.circular(10),
           ),
         ),
-        child: const Text(
-          'Next',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        child: Text(
+          context.l10n.nextBtn,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
         ),
       ),
     );

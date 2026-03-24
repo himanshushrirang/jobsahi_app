@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app_constants.dart';
 import '../../core/di/injection_container.dart';
 import '../../shared/services/api_service.dart';
-import '../../shared/services/token_storage.dart';
+import '../../shared/services/app_preferences.dart';
 import '../../features/profile/bloc/profile_bloc.dart';
 import '../../features/profile/bloc/profile_event.dart';
 import '../../features/profile/bloc/profile_state.dart';
@@ -39,8 +39,8 @@ class ApplicationUtils {
     if (_dashboardPhonePromptShown) return;
 
     // Ensure we are logged in
-    final tokenStorage = sl<TokenStorage>();
-    final isLoggedIn = await tokenStorage.isLoggedIn();
+    final appPrefs = sl<AppPreferences>();
+    final isLoggedIn = await appPrefs.isLoggedIn();
     if (!isLoggedIn) return;
 
     final profileBloc = context.read<ProfileBloc>();

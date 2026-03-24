@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/profile_navigation_app_bar.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
@@ -215,9 +216,9 @@ class _ApplicationTrackerScreenViewState
       child: BlocListener<JobsBloc, JobsState>(
         listener: (context, state) {
           if (state is ApplicationViewed) {
-            TopSnackBar.showSuccess(
+            TopSnackBar.showInfo(
               context,
-              message: 'Viewing application: ${state.applicationId}',
+              message: context.l10n.viewingApplication(state.applicationId),
             );
           } else if (state is ApplyForMoreJobsState) {
             TopSnackBar.showInfo(
@@ -233,7 +234,7 @@ class _ApplicationTrackerScreenViewState
           child: Scaffold(
             backgroundColor: AppConstants.backgroundColor,
             appBar: widget.isFromProfile
-                ? ProfileNavigationAppBar(title: 'Job Status')
+                ? ProfileNavigationAppBar(title: context.l10n.jobStatus)
                 : null,
             body: BlocBuilder<JobsBloc, JobsState>(
               buildWhen: (previous, current) {
@@ -365,10 +366,10 @@ class _ApplicationTrackerScreenViewState
         unselectedLabelColor: AppConstants.textSecondaryColor,
         indicatorColor: AppConstants.primaryColor,
         indicatorWeight: 3,
-        tabs: const [
-          Tab(text: 'Applied'),
-          Tab(text: 'Shortlisted'),
-          Tab(text: 'Hired'),
+        tabs: [
+          Tab(text: context.l10n.applied),
+          Tab(text: context.l10n.shortlisted),
+          Tab(text: context.l10n.hired),
         ],
       ),
     );
@@ -470,9 +471,8 @@ class _ApplicationTrackerScreenViewState
           height: MediaQuery.of(context).size.height * 0.6,
           child: EmptyStateWidget(
             icon: Icons.description_outlined,
-            title: 'No Applied Jobs',
-            subtitle:
-                'You haven\'t applied to any jobs yet.\nBrowse jobs and apply to the ones you\'re interested in.',
+            title: context.l10n.noAppliedJobs,
+            subtitle: context.l10n.noAppliedJobsSub,
             actionButton: ElevatedButton(
               onPressed: () {
                 context.goNamed('home');
@@ -490,8 +490,8 @@ class _ApplicationTrackerScreenViewState
                   ),
                 ),
               ),
-              child: const Text(
-                'Browse Jobs',
+              child: Text(
+                context.l10n.browseJobs,
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
@@ -717,7 +717,7 @@ class _ApplicationTrackerScreenViewState
               borderRadius: BorderRadius.circular(16),
             ),
             child: Text(
-              statusLower == 'selected' ? 'Hired' : status,
+              statusLower == 'selected' ? context.l10n.hired : (statusLower == 'applied' ? context.l10n.applied : (statusLower == 'shortlisted' ? context.l10n.shortlisted : status)),
               style: const TextStyle(
                 color: Colors.white,
                 fontSize: 11,
@@ -789,7 +789,7 @@ class _ApplicationTrackerScreenViewState
       children: [
         // Applied date
         Text(
-          'Applied: $appliedDate',
+          context.l10n.appliedOn(appliedDate),
           style: const TextStyle(
             fontSize: 14,
             color: AppConstants.textPrimaryColor,
@@ -845,9 +845,9 @@ class _ApplicationTrackerScreenViewState
           ),
           padding: const EdgeInsets.symmetric(vertical: 12),
         ),
-        child: const Text(
-          'Application Details',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        child: Text(
+          context.l10n.applicationDetails,
+          style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         ),
       ),
     );
@@ -865,9 +865,8 @@ class _ApplicationTrackerScreenViewState
           height: MediaQuery.of(context).size.height * 0.6,
           child: EmptyStateWidget(
             icon: Icons.star_outline,
-            title: 'No Shortlisted Jobs',
-            subtitle:
-                'You haven\'t been shortlisted for any jobs yet.\nBrowse jobs and apply to the ones you\'re interested in.',
+            title: context.l10n.noShortlistedJobs,
+            subtitle: context.l10n.noShortlistedJobsSub,
             actionButton: ElevatedButton(
               onPressed: () {
                 context.goNamed('home');
@@ -885,9 +884,9 @@ class _ApplicationTrackerScreenViewState
                   ),
                 ),
               ),
-              child: const Text(
-                'Browse Jobs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              child: Text(
+                context.l10n.browseJobs,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -993,9 +992,8 @@ class _ApplicationTrackerScreenViewState
           height: MediaQuery.of(context).size.height * 0.6,
           child: EmptyStateWidget(
             icon: Icons.work_outlined,
-            title: 'No Hired Jobs',
-            subtitle:
-                'You haven\'t been hired for any jobs yet.\nKeep applying and improving your profile!',
+            title: context.l10n.noHiredJobs,
+            subtitle: context.l10n.noHiredJobsSub,
             actionButton: ElevatedButton(
               onPressed: () {
                 context.goNamed('home');
@@ -1013,9 +1011,9 @@ class _ApplicationTrackerScreenViewState
                   ),
                 ),
               ),
-              child: const Text(
-                'Browse Jobs',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              child: Text(
+                context.l10n.browseJobs,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
               ),
             ),
           ),

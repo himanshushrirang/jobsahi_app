@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class SuccessPopupScreen extends StatefulWidget {
   final String title;
@@ -19,16 +20,15 @@ class SuccessPopupScreen extends StatefulWidget {
   });
 
   /// Factory constructor to create from route state
-  factory SuccessPopupScreen.fromRoute(GoRouterState state) {
+  factory SuccessPopupScreen.fromRoute(BuildContext context, GoRouterState state) {
     // For now, always route users into the profile builder flow after login
     // so Step 1/2/3 screens are visible for both new and existing users.
     final navigationRoute = AppRoutes.profileBuilderStep1;
 
     return SuccessPopupScreen(
-      title: 'Login Successful!',
-      description:
-          'Welcome back! You have successfully logged in. Let\'s continue your job search journey.',
-      buttonText: 'Continue to App',
+      title: context.l10n.loginSuccessful,
+      description: context.l10n.loginSuccessDesc,
+      buttonText: context.l10n.continueToApp,
       navigationRoute: navigationRoute,
     );
   }

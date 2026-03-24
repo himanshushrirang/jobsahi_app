@@ -12,6 +12,7 @@ import 'search_filter_bar.dart';
 import '../../../features/courses/bloc/courses_bloc.dart';
 import '../../../features/courses/bloc/courses_event.dart';
 import '../../../features/courses/bloc/courses_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class MainScaffold extends StatefulWidget {
   final Widget child;
@@ -102,8 +103,8 @@ class _MainScaffoldState extends State<MainScaffold> {
         // Campus Drive tab - show hamburger menu like home
         return CustomAppBar(
           showMenuButton: true,
-          customTitle: const Text(
-            'Campus Drive',
+          customTitle: Text(
+            context.l10n.campusDrive,
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w600,
@@ -115,13 +116,13 @@ class _MainScaffoldState extends State<MainScaffold> {
       case 3:
         // Application Tracker tab - show title with back button
         return TabAppBar(
-          title: 'Job Status',
+          title: context.l10n.jobStatus,
           onBackPressed: () => _handleBackPress(context, currentIndex),
         );
       case 4:
         // Profile tab - show title with back button
         return TabAppBar(
-          title: 'Profile Details',
+          title: context.l10n.profileDetails,
           onBackPressed: () => _handleBackPress(context, currentIndex),
         );
       default:
@@ -232,8 +233,8 @@ class _MainScaffoldState extends State<MainScaffold> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Exit App',
+                      Text(
+                        context.l10n.exitApp,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -243,8 +244,8 @@ class _MainScaffoldState extends State<MainScaffold> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Are you sure you want to exit Jobsahi?',
+                      Text(
+                        context.l10n.exitConfirm,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppConstants.textSecondaryColor,
@@ -271,8 +272,8 @@ class _MainScaffoldState extends State<MainScaffold> {
                             ),
                           ),
                         ),
-                        child: const Text(
-                          'Cancel',
+                        child: Text(
+                          context.l10n.cancel,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -309,8 +310,8 @@ class _MainScaffoldState extends State<MainScaffold> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             alignment: Alignment.center,
-                            child: const Text(
-                              'Exit',
+                            child: Text(
+                              context.l10n.exit,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -333,7 +334,7 @@ class _MainScaffoldState extends State<MainScaffold> {
 
   /// Build home app bar title with search and filter
   Widget _buildHomeAppBarTitle(BuildContext context) {
-    return SearchFilterBarWithBloc();
+    return SearchFilterBarWithBloc(searchHint: context.l10n.searchJobs);
   }
 
   /// Build Learning Center app bar with search box and filter button
@@ -508,13 +509,13 @@ class _LearningCenterSearchBoxState extends State<_LearningCenterSearchBox> {
               color: AppConstants.textPrimaryColor,
               fontSize: 14, // Same as jobs section
             ),
-            decoration: const InputDecoration(
-              hintText: 'कोर्स खोजें',
-              hintStyle: TextStyle(
+            decoration: InputDecoration(
+              hintText: context.l10n.searchCourses,
+              hintStyle: const TextStyle(
                 color: AppConstants.textSecondaryColor,
                 fontSize: 14, // Same as jobs section
               ),
-              prefixIcon: Icon(
+              prefixIcon: const Icon(
                 Icons.search,
                 color: AppConstants.textSecondaryColor,
                 size: 20,
@@ -522,7 +523,7 @@ class _LearningCenterSearchBoxState extends State<_LearningCenterSearchBox> {
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
-              contentPadding: EdgeInsets.symmetric(
+              contentPadding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 12, // Same as jobs section
               ),

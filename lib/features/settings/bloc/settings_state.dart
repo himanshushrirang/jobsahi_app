@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
 /// Settings states
 abstract class SettingsState extends Equatable {
@@ -24,7 +25,7 @@ class SettingsLoading extends SettingsState {
 /// Settings loaded state
 class SettingsLoaded extends SettingsState {
   final Map<String, bool> notificationPreferences;
-  final String language;
+  final Locale? locale; // null = system default
   final String theme;
   final Map<String, bool> privacySettings;
   final String cacheSize;
@@ -32,7 +33,7 @@ class SettingsLoaded extends SettingsState {
 
   const SettingsLoaded({
     required this.notificationPreferences,
-    required this.language,
+    this.locale,
     required this.theme,
     required this.privacySettings,
     required this.cacheSize,
@@ -42,7 +43,7 @@ class SettingsLoaded extends SettingsState {
   @override
   List<Object?> get props => [
     notificationPreferences,
-    language,
+    locale,
     theme,
     privacySettings,
     cacheSize,
@@ -52,7 +53,8 @@ class SettingsLoaded extends SettingsState {
   /// Copy with method for immutable state updates
   SettingsLoaded copyWith({
     Map<String, bool>? notificationPreferences,
-    String? language,
+    Locale? locale,
+    bool clearLocale = false,
     String? theme,
     Map<String, bool>? privacySettings,
     String? cacheSize,
@@ -61,7 +63,7 @@ class SettingsLoaded extends SettingsState {
     return SettingsLoaded(
       notificationPreferences:
           notificationPreferences ?? this.notificationPreferences,
-      language: language ?? this.language,
+      locale: clearLocale ? null : (locale ?? this.locale),
       theme: theme ?? this.theme,
       privacySettings: privacySettings ?? this.privacySettings,
       cacheSize: cacheSize ?? this.cacheSize,
@@ -92,12 +94,12 @@ class NotificationPreferencesUpdatedState extends SettingsState {
 
 /// Language updated state
 class LanguageUpdatedState extends SettingsState {
-  final String language;
+  final Locale? locale;
 
-  const LanguageUpdatedState({required this.language});
+  const LanguageUpdatedState({this.locale});
 
   @override
-  List<Object?> get props => [language];
+  List<Object?> get props => [locale];
 }
 
 /// Theme updated state

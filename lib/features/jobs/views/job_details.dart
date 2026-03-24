@@ -18,6 +18,7 @@ import '../bloc/jobs_state.dart';
 import 'about_company.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/job_sharing_service.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class JobDetailsScreen extends StatefulWidget {
   /// Job data to display
@@ -284,8 +285,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           },
           child: Scaffold(
             backgroundColor: AppConstants.cardBackgroundColor,
-            appBar: const SimpleAppBar(
-              title: 'Job Details',
+            appBar: SimpleAppBar(
+              title: context.l10n.jobDetails,
               showBackButton: true,
             ),
             bottomNavigationBar: isLoading
@@ -507,7 +508,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Share',
+                                context.l10n.shareLabel,
                                 style: TextStyle(
                                   fontSize: 10,
                                   color: Colors.grey.shade600,
@@ -599,15 +600,15 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           bottom: BorderSide(color: Colors.grey.shade200),
         ),
       ),
-      child: const TabBar(
+      child: TabBar(
         labelColor: AppConstants.textPrimaryColor,
         unselectedLabelColor: AppConstants.textSecondaryColor,
         indicatorColor: AppConstants.primaryColor,
         indicatorWeight: 3,
-        labelStyle: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+        labelStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         tabs: [
-          Tab(text: 'About'),
-          Tab(text: 'Company'),
+          Tab(text: context.l10n.aboutTab),
+          Tab(text: context.l10n.companyTab),
         ],
       ),
     );
@@ -654,9 +655,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'About the role',
-                  style: TextStyle(
+                Text(
+                  context.l10n.aboutRole,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
@@ -690,9 +691,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text(
-                  'Job Information',
-                  style: TextStyle(
+                Text(
+                  context.l10n.jobInformation,
+                  style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
                     color: AppConstants.textPrimaryColor,
@@ -723,9 +724,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Key Requirements',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.keyRequirements,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppConstants.textPrimaryColor,
@@ -744,10 +745,10 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
   /// Builds simple job information section with icons
   Widget _buildSimpleJobInformation(Map<String, dynamic> currentJob) {
-    final jobName = currentJob['title']?.toString() ?? 'Job Name';
-    final salary = currentJob['salary']?.toString() ?? 'Salary not specified';
+    final jobName = currentJob['title']?.toString() ?? context.l10n.jobNameLabel;
+    final salary = currentJob['salary']?.toString() ?? context.l10n.notSpecified;
     final location =
-        currentJob['location']?.toString() ?? 'Location not specified';
+        currentJob['location']?.toString() ?? context.l10n.notSpecified;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -757,7 +758,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _buildInfoItemWithIcon(
             Icons.work,
-            'Job Name',
+            context.l10n.jobNameLabel,
             jobName,
             maxLines: 2,
           ),
@@ -766,7 +767,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         // Salary
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: _buildInfoItemWithIcon(Icons.currency_rupee, 'Salary', salary),
+          child: _buildInfoItemWithIcon(Icons.currency_rupee, context.l10n.salary, salary),
         ),
 
         // Location
@@ -774,7 +775,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           padding: const EdgeInsets.only(bottom: 12),
           child: _buildInfoItemWithIcon(
             Icons.location_on,
-            'Location',
+            context.l10n.location,
             location,
             maxLines: 2,
           ),
@@ -787,7 +788,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.trending_up,
-              'Experience Required',
+              context.l10n.expRequired,
               currentJob['experience_required'].toString(),
             ),
           ),
@@ -799,7 +800,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.work_outline,
-              'Job Type',
+              context.l10n.jobType,
               currentJob['job_type'].toString(),
             ),
           ),
@@ -811,7 +812,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.people_outline,
-              'Number of Vacancies',
+              context.l10n.noOfVacancies,
               currentJob['no_of_vacancies'].toString(),
             ),
           ),
@@ -823,7 +824,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             padding: const EdgeInsets.only(bottom: 12),
             child: _buildInfoItemWithIcon(
               Icons.calendar_today,
-              'Application Deadline',
+              context.l10n.appDeadline,
               _formatSimpleDeadline(currentJob['application_deadline']),
             ),
           ),
@@ -832,7 +833,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
         if (currentJob['views'] != null && currentJob['views'] > 0)
           _buildInfoItemWithIcon(
             Icons.visibility_outlined,
-            'Total Views',
+            context.l10n.totalViews,
             currentJob['views'].toString(),
           ),
       ],
@@ -1021,9 +1022,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'About Company',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.aboutCompany,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppConstants.textPrimaryColor,
@@ -1061,9 +1062,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text(
-                    'Company Information',
-                    style: TextStyle(
+                  Text(
+                    context.l10n.companyInfo,
+                    style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
                       color: AppConstants.textPrimaryColor,
@@ -1076,7 +1077,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       companyInfo['company_name'].toString().isNotEmpty) ...[
                     _buildInfoItemWithIcon(
                       Icons.business,
-                      'Company Name',
+                      context.l10n.companyTab,
                       companyInfo['company_name'].toString(),
                       maxLines: 2,
                     ),
@@ -1085,7 +1086,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   if (website != null && website.isNotEmpty) ...[
                     _buildInfoItemWithIcon(
                       Icons.public,
-                      'Website',
+                      'Website', // Website can be left as is, or use l10n. Let's use website directly here since it's universally understood
                       website,
                       isClickable: true,
                       maxLines: 1,
@@ -1095,7 +1096,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   if (headquarters != null && headquarters.isNotEmpty) ...[
                     _buildInfoItemWithIcon(
                       Icons.location_on_outlined,
-                      'Headquarters',
+                      context.l10n.headquarters,
                       headquarters,
                       maxLines: 2,
                     ),
@@ -1104,7 +1105,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   if (industry != null && industry.isNotEmpty) ...[
                     _buildInfoItemWithIcon(
                       Icons.business,
-                      'Industry',
+                      context.l10n.industry,
                       industry,
                     ),
                     const SizedBox(height: 12),
@@ -1112,19 +1113,19 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   if (founded != null && founded.isNotEmpty) ...[
                     _buildInfoItemWithIcon(
                       Icons.event_outlined,
-                      'Founded',
+                      context.l10n.founded,
                       founded,
                     ),
                     const SizedBox(height: 12),
                   ],
                   if (size != null && size.isNotEmpty) ...[
-                    _buildInfoItemWithIcon(Icons.group_outlined, 'Size', size),
+                    _buildInfoItemWithIcon(Icons.group_outlined, context.l10n.sizeLabel, size),
                     const SizedBox(height: 12),
                   ],
                   if (revenue != null && revenue.isNotEmpty)
                     _buildInfoItemWithIcon(
                       Icons.attach_money,
-                      'Revenue',
+                      context.l10n.revenue,
                       revenue,
                     ),
                 ],
@@ -1141,12 +1142,12 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                 borderRadius: BorderRadius.circular(AppConstants.borderRadius),
                 border: Border.all(color: Colors.grey.shade200),
               ),
-              child: const Center(
+              child: Center(
                 child: Padding(
-                  padding: EdgeInsets.all(32.0),
+                  padding: const EdgeInsets.all(32.0),
                   child: Text(
-                    'No company information available',
-                    style: TextStyle(
+                    context.l10n.noCompanyInfo,
+                    style: const TextStyle(
                       fontSize: 14,
                       color: AppConstants.textSecondaryColor,
                     ),
@@ -1181,9 +1182,9 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(color: Colors.grey.shade200),
         ),
-        child: const Text(
-          'Details will be provided during the interview process.',
-          style: TextStyle(
+        child: Text(
+          context.l10n.detailsProvidedInInterview,
+          style: const TextStyle(
             color: AppConstants.textSecondaryColor,
             fontSize: 14,
           ),
@@ -1317,8 +1318,8 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                   },
             child: Text(
               isJobClosed
-                  ? 'Closed'
-                  : (hasApplied ? 'Track Application' : 'Continue to apply'),
+                  ? context.l10n.closed
+                  : (hasApplied ? context.l10n.trackAppBtn : context.l10n.continueToApply),
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.bold,

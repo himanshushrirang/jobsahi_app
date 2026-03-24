@@ -6,6 +6,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
@@ -95,7 +96,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           });
           TopSnackBar.showSuccess(
             context,
-            message: 'OTP sent successfully',
+            message: context.l10n.otpSentSuccess,
             duration: const Duration(seconds: 2),
           );
           // Navigate to set password code screen (reused for phone login)
@@ -197,8 +198,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 6),
-                                      const Text(
-                                        "Sign in with",
+                                      Text(
+                                        context.l10n.signInWith,
                                         style: TextStyle(
                                           fontSize: 22,
                                           fontWeight: FontWeight.bold,
@@ -234,9 +235,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                                 const SizedBox(height: 20),
 
                                 /// Hindi welcome text
-                                const Center(
-                                  child: Text(
-                                    "अपने सपनों की नौकरी तक पहुंचने के लिए लॉग इन करें",
+                                  Center(
+                                    child: Text(
+                                      context.l10n.signInWelcome,
                                     style: TextStyle(
                                       fontSize: 14,
                                       color: Color(0xFF4F789B),
@@ -277,8 +278,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 16,
                                     ),
-                                    child: const Text(
-                                      "Or Login with",
+                                    child: Text(
+                                      context.l10n.orLoginWith,
                                       style: TextStyle(
                                         color: Color(0xFF58B248),
                                         fontSize: 14,
@@ -355,8 +356,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         ),
                       ),
                       const SizedBox(height: 16),
-                      const Text(
-                        'Exit App',
+                      Text(
+                        context.l10n.exitApp,
                         style: TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
@@ -366,8 +367,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: 12),
-                      const Text(
-                        'Are you sure you want to exit Jobsahi?',
+                      Text(
+                        context.l10n.exitConfirm,
                         style: TextStyle(
                           fontSize: 15,
                           color: AppConstants.textSecondaryColor,
@@ -394,8 +395,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                             ),
                           ),
                         ),
-                        child: const Text(
-                          'Cancel',
+                        child: Text(
+                          context.l10n.cancel,
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w600,
@@ -432,8 +433,8 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(vertical: 16),
                             alignment: Alignment.center,
-                            child: const Text(
-                              'Exit',
+                            child: Text(
+                              context.l10n.exit,
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.w600,
@@ -516,13 +517,13 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           RichText(
-            text: const TextSpan(
-              text: 'Phone Number',
-              style: TextStyle(
+            text: TextSpan(
+              text: context.l10n.mobileNumberLabel,
+              style: const TextStyle(
                 fontSize: 14,
                 color: AppConstants.textPrimaryColor,
               ),
-              children: [
+              children: const [
                 TextSpan(
                   text: ' *',
                   style: TextStyle(color: Colors.red),
@@ -534,7 +535,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _mobileController,
             decoration: InputDecoration(
-              hintText: "मोबाइल नंबर",
+              hintText: context.l10n.mobileNumberHint,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFE7EDF4),
@@ -573,10 +574,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             ],
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter mobile number';
+                return context.l10n.enterMobileNumberErr;
               }
               if (value.length != 10) {
-                return 'Mobile number must be 10 digits';
+                return context.l10n.mobileNumber10DigitsErr;
               }
               return null;
             },
@@ -620,9 +621,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      "Send OTP",
-                      style: TextStyle(
+                  : Text(
+                      context.l10n.sendOtpBtn,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -645,10 +646,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: RichText(
-              text: const TextSpan(
-                text: 'Email Address',
-                style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
-                children: [
+              text: TextSpan(
+                text: context.l10n.emailAddress,
+                style: const TextStyle(fontSize: 14, color: Color(0xFF144B75)),
+                children: const [
                   TextSpan(
                     text: ' *',
                     style: TextStyle(color: Colors.red),
@@ -661,7 +662,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _emailController,
             decoration: InputDecoration(
-              hintText: "ईमेल पता",
+              hintText: context.l10n.emailAddress,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -685,14 +686,14 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             keyboardType: TextInputType.emailAddress,
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter email address';
+                return context.l10n.enterEmailAddressErr;
               }
               // Email validation regex
               final emailRegex = RegExp(
                 r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
               );
               if (!emailRegex.hasMatch(value)) {
-                return 'Please enter a valid email address';
+                return context.l10n.enterValidEmailAddressErr;
               }
               return null;
             },
@@ -704,10 +705,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: RichText(
-              text: const TextSpan(
-                text: 'Password',
-                style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
-                children: [
+              text: TextSpan(
+                text: context.l10n.password,
+                style: const TextStyle(fontSize: 14, color: Color(0xFF144B75)),
+                children: const [
                   TextSpan(
                     text: ' *',
                     style: TextStyle(color: Colors.red),
@@ -721,7 +722,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             controller: _passwordController,
             obscureText: !_isPasswordVisible,
             decoration: InputDecoration(
-              hintText: "पासवर्ड",
+              hintText: context.l10n.password,
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -755,10 +756,10 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             ),
             validator: (value) {
               if (value == null || value.isEmpty) {
-                return 'Please enter password';
+                return context.l10n.enterPasswordErr;
               }
               if (value.length < 6) {
-                return 'Password must be at least 6 characters';
+                return context.l10n.password6CharsErr;
               }
               return null;
             },
@@ -776,9 +777,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
               borderRadius: BorderRadius.circular(4),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: const Text(
-                  "Forgot Password?",
-                  style: TextStyle(color: Color(0xFF144B75)),
+                child: Text(
+                  context.l10n.forgotPassword,
+                  style: const TextStyle(color: Color(0xFF144B75)),
                 ),
               ),
             ),
@@ -824,9 +825,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                         valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                       ),
                     )
-                  : const Text(
-                      AppConstants.loginText,
-                      style: TextStyle(
+                  : Text(
+                      context.l10n.signIn,
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                       ),
@@ -844,7 +845,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
       children: [
         SignInButton(
           logoPath: AppConstants.googleLogoAsset,
-          text: 'Continue with Google',
+          text: context.l10n.continueWithGoogle,
           onPressed: _isSubmitting
               ? () {} // Empty function when submitting
               : () {
@@ -860,7 +861,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
         const SizedBox(height: 16),
         SignInButton(
           logoPath: AppConstants.linkedinLogoAsset,
-          text: 'Continue with LinkedIn',
+          text: context.l10n.continueWithLinkedIn,
           onPressed: _isSubmitting
               ? () {} // Empty function when submitting
               : () {
@@ -882,7 +883,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text("Not a member? "),
+        Text(context.l10n.notAMember + " "),
         InkWell(
           onTap: () {
             context.go(AppRoutes.createAccount);
@@ -890,9 +891,9 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           borderRadius: BorderRadius.circular(4),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-            child: const Text(
-              "Create an account",
-              style: TextStyle(
+            child: Text(
+              context.l10n.createAnAccount,
+              style: const TextStyle(
                 color: Color(0xFF58B248),
                 fontWeight: FontWeight.bold,
               ),

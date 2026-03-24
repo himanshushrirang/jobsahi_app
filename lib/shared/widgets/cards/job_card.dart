@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// Helper class for deadline information
 class DeadlineInfo {
@@ -227,7 +228,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
                         ),
                         const SizedBox(width: 4),
                         Text(
-                          'Featured by JobSahi',
+                          context.l10n.featuredByJobsahi,
                           style: TextStyle(
                             fontSize: 10,
                             fontWeight: FontWeight.w700,
@@ -428,7 +429,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
         _buildDetailChip(
           isRemote ? Icons.wifi : Icons.business,
           '',
-          isRemote ? 'Remote' : 'On-site',
+          isRemote ? context.l10n.remote : context.l10n.onSite,
           AppConstants.textSecondaryColor,
         ),
       ],
@@ -452,14 +453,14 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
         if (hasPostedDate)
           _buildDetailChip(
             Icons.calendar_today,
-            'Posted',
+            context.l10n.posted,
             _formatDate(job['created_at']),
             AppConstants.textSecondaryColor,
           ),
         if (hasDeadline)
           _buildDetailChip(
             Icons.schedule,
-            'Deadline',
+            context.l10n.deadline,
             _formatDate(job['application_deadline']),
             AppConstants.textSecondaryColor,
           ),
@@ -536,9 +537,9 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
               ),
               padding: const EdgeInsets.symmetric(vertical: 12),
             ),
-            child: const Text(
-              'View Job Details',
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
+            child: Text(
+              context.l10n.viewJobDetails,
+              style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
             ),
           ),
         ),
@@ -555,24 +556,25 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
               highlightColor: Colors.grey.shade200,
               radius: 20,
               child: Container(
-                width: 50,
-                height: 50,
+                width: 48,
+                height: 48,
                 alignment: Alignment.center,
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
+                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Icon(
                       widget.isSaved ? Icons.bookmark : Icons.bookmark_border,
                       color: widget.isSaved
                           ? AppConstants.primaryColor
                           : Colors.grey.shade700,
-                      size: 20,
+                      size: 18,
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 1),
                     Text(
-                      AppConstants.saveText,
+                      widget.isSaved ? context.l10n.saved : context.l10n.save,
                       style: TextStyle(
-                        fontSize: 10,
+                        fontSize: 9,
                         color: widget.isSaved
                             ? AppConstants.primaryColor
                             : Colors.grey.shade700,
@@ -731,7 +733,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
               border: Border.all(color: const Color(0xFFE2E8F0)),
             ),
             child: Text(
-              '+${skills.length - 3} more',
+              '+${skills.length - 3} ${context.l10n.more}',
               style: TextStyle(
                 fontSize: 11,
                 color: AppConstants.textSecondaryColor,
@@ -753,7 +755,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
       detailWidgets.add(
         _buildDetailChip(
           Icons.work_outline,
-          'Experience',
+          context.l10n.experienceRequired,
           job['experience_required'].toString(),
           AppConstants.textSecondaryColor,
         ),
@@ -765,7 +767,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
       detailWidgets.add(
         _buildDetailChip(
           Icons.people_alt_outlined,
-          'Vacancies',
+          context.l10n.vacancies,
           job['no_of_vacancies'].toString(),
           AppConstants.textSecondaryColor,
         ),
@@ -777,7 +779,7 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
       detailWidgets.add(
         _buildDetailChip(
           Icons.info_outline_rounded,
-          'Status',
+          context.l10n.status,
           job['status'].toString(),
           _getStatusColor(job['status'].toString()),
         ),
@@ -899,23 +901,23 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
 
       if (difference.isNegative) {
         // Expired - show "Closed" in grey
-        displayText = 'Closed';
+        displayText = context.l10n.closed;
         badgeColor = Colors.grey;
       } else if (difference.inDays == 0) {
         // Today
-        displayText = 'Today';
+        displayText = context.l10n.today;
         badgeColor = Colors.red;
       } else if (difference.inDays <= 3) {
         // 1-3 days left - Red
-        displayText = '${difference.inDays} days left';
+        displayText = context.l10n.daysLeft(difference.inDays);
         badgeColor = Colors.red;
       } else if (difference.inDays <= 7) {
         // 4-7 days left - Orange
-        displayText = '${difference.inDays} days left';
+        displayText = context.l10n.daysLeft(difference.inDays);
         badgeColor = Colors.orange;
       } else {
         // More than 7 days left - Green
-        displayText = '${difference.inDays} days left';
+        displayText = context.l10n.daysLeft(difference.inDays);
         badgeColor = AppConstants.successColor;
       }
 
@@ -942,9 +944,9 @@ class _JobCardState extends State<JobCard> with SingleTickerProviderStateMixin {
           color: AppConstants.successColor,
           borderRadius: BorderRadius.circular(20),
         ),
-        child: const Text(
-          'Deadline',
-          style: TextStyle(
+        child: Text(
+          context.l10n.deadline,
+          style: const TextStyle(
             fontSize: 11,
             fontWeight: FontWeight.w700,
             color: Colors.white,

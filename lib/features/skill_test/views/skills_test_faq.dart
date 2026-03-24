@@ -8,6 +8,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
@@ -155,7 +156,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
 
       TopSnackBar.showInfo(
         context,
-        message: 'Time is up! Test submitted automatically.',
+        message: context.l10n.timeIsUp,
         duration: const Duration(seconds: 2),
       );
 
@@ -193,8 +194,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
         final remaining = totalQuestions - answeredCount;
         TopSnackBar.showInfo(
           context,
-          message:
-              'Please answer all questions before submitting. $remaining question${remaining > 1 ? 's' : ''} remaining.',
+          message: context.l10n.answerAllQuestions(remaining),
           duration: const Duration(seconds: 3),
         );
         return;
@@ -305,9 +305,9 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                 icon: const Icon(Icons.arrow_back, color: Colors.black),
                 onPressed: () => Navigator.of(context).pop(),
               ),
-              title: const Text(
-                'Skills Test/टेस्ट FAQ',
-                style: TextStyle(
+              title: Text(
+                context.l10n.skillsTestFaqHeader,
+                style: const TextStyle(
                   color: Colors.black,
                   fontSize: 18,
                   fontWeight: FontWeight.w600,
@@ -345,10 +345,10 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                             Container(
                               padding: const EdgeInsets.all(32),
                               alignment: Alignment.center,
-                              child: const Text(
-                                'No questions available for this skill test yet.',
+                              child: Text(
+                                context.l10n.noQuestionsAvailable,
                                 textAlign: TextAlign.center,
-                                style: TextStyle(fontSize: 16),
+                                style: const TextStyle(fontSize: 16),
                               ),
                             )
                           else
@@ -406,7 +406,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Progress: $answeredCount/$totalQuestions',
+                '${context.l10n.progressLabel}: $answeredCount/$totalQuestions',
                 style: const TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.w600,
@@ -464,7 +464,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: timerColor.withOpacity(0.3), width: 1.5),
+        border: Border.all(color: timerColor.withValues(alpha: 0.3), width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -545,7 +545,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'By $provider',
+                  context.l10n.byProvider(provider),
                   style: const TextStyle(
                     fontSize: 14,
                     color: Colors.green,
@@ -554,7 +554,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Progress: $answeredQuestions/$totalQuestions',
+                  '${context.l10n.progressLabel}: $answeredQuestions/$totalQuestions',
                   style: const TextStyle(fontSize: 13, color: Colors.black54),
                 ),
               ],
@@ -627,7 +627,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                       ),
                       const SizedBox(width: 4),
                       Text(
-                        'Answered',
+                        context.l10n.answeredStatus,
                         style: TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
@@ -756,8 +756,8 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
           ),
           child: Text(
             allQuestionsAnswered
-                ? 'Submit Test'
-                : 'Answer All Questions ($remaining remaining)',
+                ? context.l10n.submitTest
+                : context.l10n.remainingQuestions(remaining),
             style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
         ),
@@ -840,7 +840,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                           Container(
                             padding: const EdgeInsets.all(14),
                             decoration: BoxDecoration(
-                              color: scoreColor.withOpacity(0.12),
+                              color: scoreColor.withValues(alpha: 0.12),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -854,9 +854,9 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text(
-                                  'Skill Test Summary',
-                                  style: TextStyle(
+                                Text(
+                                  context.l10n.testResults,
+                                  style: const TextStyle(
                                     fontSize: 20,
                                     fontWeight: FontWeight.w700,
                                     color: AppConstants.textPrimaryColor,
@@ -903,9 +903,9 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
-                        'Overall Score',
-                        style: TextStyle(
+                      Text(
+                        context.l10n.scoreLabel,
+                        style: const TextStyle(
                           fontSize: 14,
                           color: AppConstants.textSecondaryColor,
                         ),
@@ -920,32 +920,32 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
                     // Build result cards list
                     final resultCards = <Widget>[
                       _buildResultRow(
-                        label: 'Attempted Questions',
+                        label: context.l10n.questionsRequired,
                         value: '$attemptedQuestions / $totalQuestions',
                         icon: Icons.task_alt,
                         color: AppConstants.successColor,
                       ),
                       _buildResultRow(
-                        label: 'Correct Answers',
+                        label: context.l10n.correctLabel,
                         value: '${result.correctAnswers}',
                         icon: Icons.check_circle_outline,
                         color: const Color(0xFF1A73E8),
                       ),
                       _buildResultRow(
-                        label: 'Incorrect Answers',
+                        label: context.l10n.incorrectLabel,
                         value: '${result.wrongAnswers}',
                         icon: Icons.close_rounded,
                         color: Colors.redAccent,
                       ),
                       if (unAttempted > 0)
                         _buildResultRow(
-                          label: 'Unattempted',
+                          label: context.l10n.unanswered,
                           value: '$unAttempted',
                           icon: Icons.help_outline,
                           color: AppConstants.warningColor,
                         ),
                       _buildResultRow(
-                        label: 'Time Taken',
+                        label: context.l10n.timeSpentLabel,
                         value: '${minutes}m ${seconds}s',
                         icon: Icons.schedule,
                         color: AppConstants.primaryColor,
@@ -1003,7 +1003,9 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
         );
       },
     ).whenComplete(() {
-      _navigateToJobDetails(context);
+      if (mounted) {
+        _navigateToJobDetails(context);
+      }
     });
   }
 
@@ -1025,7 +1027,7 @@ class _SkillsTestFAQScreenViewState extends State<_SkillsTestFAQScreenView> {
           Container(
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.12),
+              color: color.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(icon, color: color, size: 20),

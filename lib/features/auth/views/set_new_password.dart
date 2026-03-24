@@ -8,6 +8,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class SetNewPasswordScreen extends StatefulWidget {
   const SetNewPasswordScreen({super.key});
@@ -112,18 +113,18 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "Enter New Password",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.enterNewPassword,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: AppConstants.textPrimaryColor,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "आपका नया पासवर्ड पहले वाले से अलग होना चाहिए",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.newPasswordMustBeDifferent,
+                            style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF4F789B),
                             ),
@@ -162,8 +163,8 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   Widget _buildPasswordInput() {
     return _buildFormField(
       controller: _passwordController,
-      label: "New Password*",
-      hint: "पासवर्ड",
+      label: context.l10n.newPasswordLabel,
+      hint: context.l10n.newPasswordHint,
       prefixIcon: Icons.lock,
       isPassword: true,
       passwordVisible: _isPasswordVisible,
@@ -174,10 +175,10 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       },
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return AppConstants.passwordRequired;
+          return context.l10n.passwordRequired;
         }
         if (value.length < 6) {
-          return AppConstants.passwordTooShort;
+          return context.l10n.passwordTooShort;
         }
         return null;
       },
@@ -188,8 +189,8 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
   Widget _buildConfirmPasswordInput() {
     return _buildFormField(
       controller: _confirmPasswordController,
-      label: "Confirm New Password*",
-      hint: "पासवर्ड दोबारा दर्ज करें",
+      label: context.l10n.confirmNewPasswordLabel,
+      hint: context.l10n.reEnterPasswordHint,
       prefixIcon: Icons.lock,
       isPassword: true,
       passwordVisible: _isConfirmPasswordVisible,
@@ -200,10 +201,10 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
       },
       validator: (value) {
         if (value == null || value.isEmpty) {
-          return AppConstants.passwordRequired;
+          return context.l10n.passwordRequired;
         }
         if (value != _passwordController.text) {
-          return AppConstants.passwordsDoNotMatch;
+          return context.l10n.passwordsDoNotMatch;
         }
         return null;
       },
@@ -305,9 +306,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                 child: const Icon(Icons.info, size: 16, color: Colors.white),
               ),
               const SizedBox(width: 8),
-              const Text(
-                'Password Requirements',
-                style: TextStyle(
+              Text(
+                context.l10n.passwordRequirementsTitle,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF144B75),
@@ -317,13 +318,13 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
           ),
           const SizedBox(height: 16),
           // Requirements list
-          _buildRequirementItem('At least 6 characters long'),
+          _buildRequirementItem(context.l10n.pwdReq1),
           const SizedBox(height: 12),
-          _buildRequirementItem('Include uppercase and lowercase letters'),
+          _buildRequirementItem(context.l10n.pwdReq2),
           const SizedBox(height: 12),
-          _buildRequirementItem('Include numbers and special characters'),
+          _buildRequirementItem(context.l10n.pwdReq3),
           const SizedBox(height: 12),
-          _buildRequirementItem('Avoid common passwords'),
+          _buildRequirementItem(context.l10n.pwdReq4),
         ],
       ),
     );
@@ -382,9 +383,9 @@ class _SetNewPasswordScreenState extends State<SetNewPasswordScreen> {
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               )
-            : const Text(
-                'Login',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            : Text(
+                context.l10n.loginBtn,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
       ),
     );

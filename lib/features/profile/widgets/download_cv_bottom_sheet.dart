@@ -1,9 +1,16 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:file_picker/file_picker.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../services/cv_generator_service.dart';
+import '../../../shared/services/file_upload_service.dart';
+import '../bloc/profile_bloc.dart';
+import '../bloc/profile_event.dart';
+import '../../../core/extensions/localization_extension.dart';
 
-class DownloadCVBottomSheet extends StatefulWidget {
+class DownloadResumeBottomSheet extends StatefulWidget {
   final Map<String, dynamic> userProfile;
   final List<String> skills;
   final List<Map<String, dynamic>> education;
@@ -11,7 +18,7 @@ class DownloadCVBottomSheet extends StatefulWidget {
   final List<Map<String, dynamic>> socialLinks;
   final String? profileImagePath;
 
-  const DownloadCVBottomSheet({
+  const DownloadResumeBottomSheet({
     super.key,
     required this.userProfile,
     required this.skills,
@@ -22,19 +29,34 @@ class DownloadCVBottomSheet extends StatefulWidget {
   });
 
   @override
-  State<DownloadCVBottomSheet> createState() => _DownloadCVBottomSheetState();
+  State<DownloadResumeBottomSheet> createState() => _DownloadResumeBottomSheetState();
 }
 
-class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
-  bool _isGenerating = false;
-  final CVGeneratorService _cvService = CVGeneratorService.instance;
+class _DownloadResumeBottomSheetState extends State<DownloadResumeBottomSheet> {
+  String? _loadingType; // null, 'custom', 'all', 'sync'
+  final ResumeGeneratorService _cvService = ResumeGeneratorService.instance;
+
+  final Map<String, bool> _selectedSections = {
+    'showImage': true,
+    'showGeneralInfo': true,
+    'showBio': true,
+    'showEducation': true,
+    'showExperience': true,
+    'showSkills': true,
+    'showLanguages': true,
+    'showSocialLinks': true,
+  };
 
   @override
   Widget build(BuildContext context) {
     return Container(
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.8,
+      ),
       decoration: const BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(25)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -42,7 +64,7 @@ class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
           Container(
             width: 40,
             height: 4,
-            margin: const EdgeInsets.only(top: 12),
+            margin: const EdgeInsets.only(top: 16), // Increased spacing from top
             decoration: BoxDecoration(
               color: Colors.grey[300],
               borderRadius: BorderRadius.circular(2),
@@ -51,7 +73,7 @@ class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
           const SizedBox(height: 20),
 
           // Header
-          Container(
+          Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Row(
               children: [
@@ -62,27 +84,27 @@ class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
-                    Icons.description_rounded,
+                    Icons.auto_awesome_rounded,
                     color: AppConstants.primaryColor,
                     size: 28,
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Download Your CV',
-                        style: TextStyle(
-                          fontSize: 20,
+                        context.l10n.resumeBuilderTitle,
+                        style: const TextStyle(
+                          fontSize: 22,
                           fontWeight: FontWeight.bold,
                           color: AppConstants.textPrimaryColor,
                         ),
                       ),
                       Text(
-                        'Professional PDF format',
-                        style: TextStyle(
+                        context.l10n.resumeBuilderSubtitle,
+                        style: const TextStyle(
                           fontSize: 13,
                           color: AppConstants.textSecondaryColor,
                         ),
@@ -93,116 +115,184 @@ class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
               ],
             ),
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: 15),
+          const Divider(),
 
-          // Download PDF Button
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: _isGenerating ? null : _generatePDF,
-                borderRadius: BorderRadius.circular(16),
-                child: Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Colors.red.shade400,
-                        Colors.red.shade600,
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.red.withValues(alpha: 0.3),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (_isGenerating)
-                        const SizedBox(
-                          width: 24,
-                          height: 24,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2.5,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(Colors.white),
-                          ),
-                        )
-                      else
-                        const Icon(
-                          Icons.picture_as_pdf_rounded,
-                          color: Colors.white,
-                          size: 28,
-                        ),
-                      const SizedBox(width: 12),
-                      Text(
-                        _isGenerating ? 'Generating CV...' : 'Download as PDF',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-
-          // Info Box
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppConstants.primaryColor.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppConstants.primaryColor.withValues(alpha: 0.2),
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.info_outline_rounded,
-                    color: AppConstants.primaryColor,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Text(
-                      'Your professional CV with clickable social links will be generated',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: AppConstants.primaryColor.withValues(alpha: 0.8),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+          // Field Selection List
+          Flexible(
+            child: ListView(
+              shrinkWrap: true,
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              children: [
+                _buildThemeToggle(context.l10n.rbProfileImage, 'showImage', Icons.image_outlined),
+                _buildThemeToggle(context.l10n.rbGeneralInfo, 'showGeneralInfo', Icons.person_outline_rounded),
+                _buildThemeToggle(context.l10n.rbBio, 'showBio', Icons.badge_outlined),
+                _buildThemeToggle(context.l10n.rbEducation, 'showEducation', Icons.school_outlined),
+                _buildThemeToggle(context.l10n.rbExperience, 'showExperience', Icons.work_outline_rounded),
+                _buildThemeToggle(context.l10n.rbSkills, 'showSkills', Icons.psychology_outlined),
+                _buildThemeToggle(context.l10n.rbLanguages, 'showLanguages', Icons.language_rounded),
+                _buildThemeToggle(context.l10n.rbSocialLinks, 'showSocialLinks', Icons.link_rounded),
+              ],
             ),
           ),
 
-          SizedBox(height: MediaQuery.of(context).padding.bottom + 20),
+          const Divider(),
+          const SizedBox(height: 10),
+
+          // Action Buttons
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Column(
+              children: [
+                // Custom Download Button
+                _buildActionButton(
+                  onPressed: _loadingType != null ? null : () => _generatePDF(config: _selectedSections, type: 'custom'),
+                  label: _loadingType == 'custom' ? context.l10n.rbGenerating : context.l10n.rbDownloadCustom,
+                  isPrimary: true,
+                  isLoading: _loadingType == 'custom',
+                  icon: Icons.file_download_rounded,
+                ),
+                
+                const SizedBox(height: 12),
+                
+                // All Info Button
+                _buildActionButton(
+                  onPressed: _loadingType != null ? null : () => _generatePDF(config: null, type: 'all'),
+                  label: _loadingType == 'all' ? context.l10n.rbGenerating : context.l10n.rbDownloadAll,
+                  isPrimary: false,
+                  isLoading: _loadingType == 'all',
+                  icon: Icons.file_download_rounded,
+                ),
+
+                const SizedBox(height: 12),
+
+                // Sync Button
+                _buildActionButton(
+                  onPressed: _loadingType != null ? null : () => _syncToProfile(),
+                  label: _loadingType == 'sync' ? context.l10n.rbSyncing : context.l10n.rbSyncWithProfile,
+                  isPrimary: false,
+                  isLoading: _loadingType == 'sync',
+                  icon: Icons.cloud_upload_rounded,
+                  description: context.l10n.rbSyncDescription,
+                ),
+                
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+          
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 15),
         ],
       ),
     );
   }
 
-  Future<void> _generatePDF() async {
-    setState(() {
-      _isGenerating = true;
-    });
+  Widget _buildThemeToggle(String title, String key, IconData icon) {
+    return CheckboxListTile(
+      value: _selectedSections[key],
+      onChanged: (val) {
+        setState(() {
+          _selectedSections[key] = val ?? false;
+        });
+      },
+      title: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w500,
+        ),
+      ),
+      secondary: Icon(icon, color: AppConstants.primaryColor, size: 22),
+      activeColor: AppConstants.secondaryColor,
+      checkboxShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+    );
+  }
 
+  Widget _buildActionButton({
+    required VoidCallback? onPressed,
+    required String label,
+    required bool isPrimary,
+    required IconData icon,
+    bool isLoading = false,
+    String? description,
+  }) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+          decoration: BoxDecoration(
+            color: isPrimary ? AppConstants.secondaryColor : Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            border: isPrimary ? null : Border.all(color: AppConstants.secondaryColor, width: 1.5),
+            boxShadow: isPrimary ? [
+              BoxShadow(
+                color: AppConstants.secondaryColor.withValues(alpha: 0.3),
+                blurRadius: 8,
+                offset: const Offset(0, 4),
+              ),
+            ] : null,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  if (isLoading)
+                    SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          isPrimary ? Colors.white : AppConstants.secondaryColor,
+                        ),
+                      ),
+                    )
+                  else
+                    Icon(
+                      icon,
+                      color: isPrimary ? Colors.white : AppConstants.secondaryColor,
+                      size: 20,
+                    ),
+                  const SizedBox(width: 10),
+                  Text(
+                    label,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isPrimary ? Colors.white : AppConstants.secondaryColor,
+                    ),
+                  ),
+                ],
+              ),
+              if (description != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  description,
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: isPrimary 
+                      ? Colors.white.withOpacity(0.9) 
+                      : AppConstants.textSecondaryColor,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _generatePDF({Map<String, bool>? config, required String type}) async {
+    setState(() => _loadingType = type);
     try {
       final file = await _cvService.generatePDF(
         userProfile: widget.userProfile,
@@ -211,43 +301,74 @@ class _DownloadCVBottomSheetState extends State<DownloadCVBottomSheet> {
         experience: widget.experience,
         socialLinks: widget.socialLinks,
         profileImagePath: widget.profileImagePath,
+        config: config,
       );
-
-      if (!mounted) return;
 
       if (file != null) {
-        Navigator.of(context).pop();
-
-        TopSnackBar.showSuccess(
-          context,
-          message: 'CV generated successfully!',
-        );
-
-        await Future.delayed(const Duration(milliseconds: 300));
-        await _cvService.shareFile(file);
+        if (mounted) {
+          TopSnackBar.showSuccess(context, message: context.l10n.rbSuccess);
+          await _cvService.shareFile(file);
+        }
       } else {
-        TopSnackBar.showError(
-          context,
-          message: 'Failed to generate CV. Please try again.',
-        );
+        throw Exception('Failed to generate Resume');
       }
     } catch (e) {
-      if (!mounted) return;
-      TopSnackBar.showError(
-        context,
-        message: 'Error: ${e.toString()}',
-      );
-    } finally {
       if (mounted) {
-        setState(() {
-          _isGenerating = false;
-        });
+        TopSnackBar.showError(context, message: context.l10n.rbError(e.toString()));
       }
+    } finally {
+      if (mounted) setState(() => _loadingType = null);
+    }
+  }
+
+  Future<void> _syncToProfile() async {
+    setState(() => _loadingType = 'sync');
+    try {
+      final file = await _cvService.generatePDF(
+        userProfile: widget.userProfile,
+        skills: widget.skills,
+        education: widget.education,
+        experience: widget.experience,
+        socialLinks: widget.socialLinks,
+        profileImagePath: widget.profileImagePath,
+        config: null, // Full Resume for sync
+      );
+
+      if (file == null) {
+        throw Exception('Failed to generate Resume PDF');
+      }
+
+      final fileUploadService = FileUploadService();
+      final bytes = await file.readAsBytes();
+      
+      final platformFile = PlatformFile(
+        path: file.path,
+        name: file.path.split(Platform.pathSeparator).last,
+        size: await file.length(),
+        bytes: bytes,
+      );
+
+      final result = await fileUploadService.uploadResume(platformFile);
+      
+      if (result['success'] == true) {
+        if (mounted) {
+          context.read<ProfileBloc>().add(RefreshProfileDataEvent());
+          TopSnackBar.showSuccess(context, message: context.l10n.rbSyncSuccess);
+        }
+      } else {
+        throw Exception(result['message'] ?? 'Sync failed');
+      }
+    } catch (e) {
+      if (mounted) {
+        TopSnackBar.showError(context, message: context.l10n.rbSyncError(e.toString()));
+      }
+    } finally {
+      if (mounted) setState(() => _loadingType = null);
     }
   }
 }
 
-void showDownloadCVBottomSheet({
+void showDownloadResumeBottomSheet({
   required BuildContext context,
   required Map<String, dynamic> userProfile,
   required List<String> skills,
@@ -260,7 +381,7 @@ void showDownloadCVBottomSheet({
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (context) => DownloadCVBottomSheet(
+    builder: (context) => DownloadResumeBottomSheet(
       userProfile: userProfile,
       skills: skills,
       education: education,

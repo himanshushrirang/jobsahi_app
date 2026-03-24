@@ -3,7 +3,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/utils/app_constants.dart';
 import '../../core/router/app_router.dart';
 import '../../core/constants/app_routes.dart';
-import 'token_storage.dart';
+import 'app_preferences.dart';
 
 /// Service to handle user inactivity and token expiry
 /// Implements 30-day inactivity token expiry on the frontend
@@ -16,24 +16,24 @@ class InactivityService {
   InactivityService._internal();
 
   SharedPreferences? _prefs;
-  TokenStorage? _tokenStorage;
+  AppPreferences? _appPreferences;
 
   /// Initialize the inactivity service
   Future<void> initialize() async {
     _prefs = await SharedPreferences.getInstance();
-    _tokenStorage = TokenStorage.instance;
-    await _tokenStorage!.initialize();
+    _appPreferences = AppPreferences.instance;
+    await _appPreferences!.initialize();
   }
 
   /// Update the last active timestamp to current time
   /// Call this on any user activity (app open, screen visit, interaction)
   Future<void> updateLastActive() async {
     if (_prefs == null) await initialize();
-    if (_tokenStorage == null) await initialize();
+    if (_appPreferences == null) await initialize();
 
     // Only update timestamp if user is logged in
-    final isLoggedIn = await _tokenStorage!.isLoggedIn();
-    final hasToken = await _tokenStorage!.hasToken();
+    final isLoggedIn = await _appPreferences!.isLoggedIn();
+    final hasToken = await _appPreferences!.hasToken();
 
     if (!isLoggedIn || !hasToken) {
       // User is not logged in, no need to track activity
@@ -56,11 +56,11 @@ class InactivityService {
   /// Returns true if token should be expired
   Future<bool> isTokenExpired() async {
     if (_prefs == null) await initialize();
-    if (_tokenStorage == null) await initialize();
+    if (_appPreferences == null) await initialize();
 
     // Check if user is logged in first
-    final isLoggedIn = await _tokenStorage!.isLoggedIn();
-    final hasToken = await _tokenStorage!.hasToken();
+    final isLoggedIn = await _appPreferences!.isLoggedIn();
+    final hasToken = await _appPreferences!.hasToken();
 
     if (!isLoggedIn || !hasToken) {
       // User is not logged in, no need to check inactivity
@@ -118,14 +118,14 @@ class InactivityService {
 
   /// Handle token expiry by clearing user data and redirecting to login
   Future<void> handleTokenExpiry(BuildContext context) async {
-    if (_tokenStorage == null) await initialize();
+    if (_appPreferences == null) await initialize();
 
     debugPrint(
       '🔴 InactivityService: Token expired due to inactivity. Logging out user.',
     );
 
     // Clear all user data and tokens
-    await _tokenStorage!.clearAll();
+    await _appPreferences!.clearAll();
 
     // Clear the last active timestamp
     if (_prefs == null) await initialize();
@@ -154,9 +154,9 @@ class InactivityService {
   /// Returns null if no activity recorded or user not logged in
   Future<int?> getRemainingDaysUntilExpiry() async {
     if (_prefs == null) await initialize();
-    if (_tokenStorage == null) await initialize();
+    if (_appPreferences == null) await initialize();
 
-    final isLoggedIn = await _tokenStorage!.isLoggedIn();
+    final isLoggedIn = await _appPreferences!.isLoggedIn();
     if (!isLoggedIn) return null;
 
     final lastActiveTimestamp = await _getLastActiveTimestamp();

@@ -1,0 +1,928 @@
+{
+  "@@locale": "en",
+  "settings": "Settings",
+  "profile": "Profile",
+  "language": "Language",
+  "systemDefault": "System Default",
+  "english": "English",
+  "hindi": "Hindi",
+  "resume": "Resume",
+  "skills": "Skills",
+  "experience": "Experience",
+  "education": "Education",
+  "aboutMe": "About me",
+  "noSkillsAdded": "No Skills Added",
+  "nameLabel": "Name",
+  "genderLabel": "Gender",
+  "dobLabel": "Date of Birth",
+  "passwordChange": "Password Change",
+  "notificationSettings": "Notification Settings",
+  "privacyPolicy": "Privacy Policy",
+  "termsAndConditions": "Terms & Conditions",
+  "signInWith": "Sign in with",
+  "signInWelcome": "Log in to reach your dream job",
+  "emailAddress": "Email Address",
+  "password": "Password",
+  "forgotPassword": "Forgot Password?",
+  "signIn": "Sign In",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithLinkedIn": "Continue with LinkedIn",
+  "notAMember": "Not a member?",
+  "createAnAccount": "Create an account",
+  "emailLabel": "Email Address",
+  "emailHint": "Enter your email address",
+  "phoneLabel": "Phone Number",
+  "phoneHint": "Enter your 10-digit mobile number",
+  "passwordLabel": "Password",
+  "passwordHint": "Enter your password",
+  "orLoginWith": "Or Login with",
+  "dontHaveAccount": "Don't have an account?",
+  "createAccount": "Create Account",
+  "allJobs": "All Jobs",
+  "savedJobs": "Saved Jobs",
+  "noJobsFound": "No jobs found",
+  "adjustSearchFilters": "Try adjusting your search or filters",
+  "clearAll": "Clear All",
+  "pageInfo": "Page {current} of {total}",
+  "@pageInfo": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "salary": "Salary",
+  "location": "Location",
+  "jobType": "Job Type",
+  "workMode": "Work Mode",
+  "retry": "Retry",
+  "exitApp": "Exit App",
+  "exitConfirm": "Are you sure you want to exit Jobsahi?",
+  "cancel": "Cancel",
+  "exit": "Exit",
+  "searchJobs": "Search Jobs",
+  "searchCourses": "Search Courses",
+  "campusDrive": "Campus Drive",
+  "jobStatus": "Job Status",
+  "profileDetails": "Profile Details",
+  "home": "Home",
+  "courses": "Courses",
+  "tracker": "Tracker",
+  "resumeSyncSuccess": "Resume synced successfully to your profile!",
+  "syncFailed": "Sync failed: {error}",
+  "@syncFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "profileImageRemoved": "Profile image removed successfully!",
+  "profileImageUpdated": "Profile image updated successfully!",
+  "uploading": "Uploading {fileName}...",
+  "@uploading": {
+    "placeholders": {
+      "fileName": {
+        "type": "String"
+      }
+    }
+  },
+  "locationNotProvided": "Location not provided",
+  "resumeBuilder": "Resume Builder",
+  "resumeBuilderLockMsg": "Please fill {fields} to use Resume Builder",
+  "@resumeBuilderLockMsg": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
+  "downloadResume": "Download your Resume",
+  "allDrives": "All Drives",
+  "myApplications": "My Applications",
+  "failedLoadCampus": "Failed to load campus drives. Please check your connection.",
+  "noCampusAvailable": "No Campus Drives Available",
+  "noCampusSub": "There are no campus drives available at the moment.",
+  "lastDate": "Last Date: {date}",
+  "@lastDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "lastDateLabel": "Last Date",
+  "companiesCount": "{count} Companies",
+  "@companiesCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "applicantsCount": "{count} Applicants",
+  "@applicantsCount": {
+    "placeholders": {
+      "count": {
+        "type": "Object"
+      }
+    }
+  },
+  "closed": "Closed",
+  "applyNow": "Apply Now",
+  "applied": "Applied",
+  "shortlisted": "Shortlisted",
+  "hired": "Hired",
+  "noAppliedJobs": "No Applied Jobs",
+  "noAppliedJobsSub": "You haven't applied to any jobs yet.\nBrowse jobs and apply to the ones you're interested in.",
+  "browseJobs": "Browse Jobs",
+  "appliedOn": "Applied: {date}",
+  "@appliedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "viewingApplication": "Viewing application: {id}",
+  "@viewingApplication": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "appliedSuccessTitle": "Successfully Applied!",
+  "appliedSuccessMsg": "Your application for this campus drive has been submitted successfully. Good luck!",
+  "jobApplicationTitle": "Job Application",
+  "coverLetterOptional": "Cover Letter (Optional)",
+  "coverLetterHint": "Introduce yourself, highlight your strengths, and explain how you can add value.",
+  "directApply": "Direct apply",
+  "submitAndApply": "Submit and apply",
+  "invalidJobInfo": "Invalid job information. Please try again later.",
+  "profileErrorLogAgain": "Could not determine student profile. Please log in again.",
+  "submitFailedTryAgain": "Failed to submit application. Please try again.",
+  "driveDetails": "Drive Details",
+  "organizer": "Organizer",
+  "venue": "Venue",
+  "searchHintCampus": "Search companies, roles, location...",
+  "companiesCountHeader": "Companies ({count})",
+  "@companiesCountHeader": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noCompanies": "No Companies",
+  "noResultsFound": "No Results Found",
+  "noCompaniesSub": "No companies have been added to this drive yet.",
+  "adjustSearch": "Try adjusting your search.",
+  "applyNowCount": "Apply Now ({current}/{total})",
+  "@applyNowCount": {
+    "placeholders": {
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "applyNowSelected": "Apply Now ({count} selected)",
+  "@applyNowSelected": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "appLimitReached": "Application Limit Reached ({max} Max)",
+  "@appLimitReached": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "driveClosed": "This drive is closed",
+  "invalidDriveLink": "Invalid campus drive link",
+  "appliedAtPref": "Applied at {pref} Preference",
+  "@appliedAtPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "selectedAsPref": "Selected as {pref} Preference",
+  "@selectedAsPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "addAsPref": "Add as {pref} Preference",
+  "@addAsPref": {
+    "placeholders": {
+      "pref": {
+        "type": "String"
+      }
+    }
+  },
+  "addPreference": "Add Preference",
+  "ordinalFirst": "{number}st",
+  "ordinalSecond": "{number}nd",
+  "ordinalThird": "{number}rd",
+  "ordinalOther": "{number}th",
+  "menu": "Menu",
+  "loadingProfile": "Loading profile...",
+  "userNameLabel": "User Name",
+  "trackApplication": "Track Application",
+  "faqs": "FAQs",
+  "aboutUs": "About",
+  "contactUs": "Contact Us",
+  "feedback": "Feedback",
+  "logout": "Logout",
+  "logoutConfirm": "Are you sure you want to logout?",
+  "loggingOut": "Logging out",
+  "jobDetails": "Job Details",
+  "aboutTab": "About",
+  "companyTab": "Company",
+  "aboutRole": "About the role",
+  "jobInformation": "Job Information",
+  "keyRequirements": "Key Requirements",
+  "jobNameLabel": "Job Name",
+  "expRequired": "Experience Required",
+  "shareLabel": "Share",
+  "notSpecified": "Not specified",
+  "alreadyApplied": "Already Applied",
+  "viewApplication": "View Application",
+  "noOfVacancies": "Number of Vacancies",
+  "appDeadline": "Application Deadline",
+  "totalViews": "Total Views",
+  "aboutCompany": "About Company",
+  "companyInfo": "Company Information",
+  "headquarters": "Headquarters",
+  "industry": "Industry",
+  "founded": "Founded",
+  "sizeLabel": "Size",
+  "revenue": "Revenue",
+  "noCompanyInfo": "No company information available",
+  "detailsProvidedInInterview": "Details will be provided during the interview process.",
+  "continueToApply": "Continue to apply",
+  "trackAppBtn": "Track Application",
+  "applicationSubmittedTitle": "Application Submitted!",
+  "applicationSubmittedMessage": "Your application has been successfully sent to {company} for the {job} position.",
+  "@applicationSubmittedMessage": {
+    "placeholders": {
+      "company": {
+        "type": "String"
+      },
+      "job": {
+        "type": "String"
+      }
+    }
+  },
+  "takeTestBtn": "Take Test",
+  "skillTestNotAvailable": "The skill test is not available or required. Once available, it will appear in your application tracking details.",
+  "skillTestReady": "Skill Test Ready",
+  "skillTestCreated": "Skill Test Created",
+  "hiredJobDetails": "Hired Job Details",
+  "applicationDetail": "Application Detail",
+  "failedToLoadAppDetail": "Failed to load application detail.",
+  "retry": "Retry",
+  "applicationInformation": "Application Information",
+  "appStatusLabel": "Application Status",
+  "appliedOn": "Applied On",
+  "coverLetterLabel": "Your Cover Letter",
+  "skillTestLabel": "Skill Test",
+  "takeSkillTest": "Take Skill Test",
+  "completedOn": "Completed on {date}",
+  "@completedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "notStarted": "Not started",
+  "skillsRequired": "Skills Required",
+  "experience": "Experience",
+  "createAccountTitle": "Create your account",
+  "createAccountSubtitle": "Create your Jobsahi account",
+  "orSignUpWith": "Or Sign up with",
+  "fullNameLabel": "Full Name*",
+  "fullNameHint": "Full Name",
+  "fullNameRequired": "Full name is required",
+  "fullNameTwoWords": "Please enter your full name with at least 2 words",
+  "fullNameLetters": "Each word must be at least 3 letters long",
+  "emailHint": "Email address",
+  "phoneHint": "Mobile number",
+  "phoneDigits": "Phone number must be exactly 10 digits",
+  "phoneNumbersOnly": "Phone number must contain only numbers",
+  "passwordComplexity": "Password must include uppercase, lowercase, number, and special character",
+  "confirmPasswordLabel": "Confirm Password*",
+  "confirmPasswordHint": "Confirm Password",
+  "acceptTerms": "I agree to the terms, privacy policy, and fees",
+  "signUpBtn": "Sign Up",
+  "continueWithGoogle": "Continue with Google",
+  "continueWithLinkedIn": "Continue with LinkedIn",
+  "alreadyHaveAccount": "Already have an account? ",
+  "signInLink": "Sign In",
+  "pleaseAcceptTerms": "Please agree to the terms, privacy policy, and fees",
+  "emailAlreadyExists": "Email already exists. Please use a different email or try signing in.",
+  "phoneAlreadyExists": "Phone number already exists. Please use a different phone number or try signing in.",
+  "introduceYourself": "Introduce yourself",
+  "yourName": "Your Name",
+  "education": "Education",
+  "bioOptional": "Bio (Optional)",
+  "edu10th": "10th",
+  "edu12th": "12th",
+  "eduGraduate": "Graduate",
+  "enterEduDetails": "Enter {edu} details",
+  "@enterEduDetails": {
+    "placeholders": {
+      "edu": {
+        "type": "String"
+      }
+    }
+  },
+  "expFresher": "Fresher",
+  "expExperienced": "Experienced",
+  "companyName": "Company Name",
+  "tellUsAboutYourself": "Tell us about yourself",
+  "nextBtn": "Next",
+  "forgotPassword": "Forgot Password",
+  "forgotPasswordDesc": "Enter your email to reset your password",
+  "sendResetCode": "Send Reset Code",
+  "rememberPassword": "Remember your password? ",
+  "enterNewPassword": "Enter New Password",
+  "newPasswordMustBeDifferent": "Your new password must be different from previous used passwords",
+  "newPasswordLabel": "New Password*",
+  "newPasswordHint": "New Password",
+  "confirmNewPasswordLabel": "Confirm New Password*",
+  "reEnterPasswordHint": "Re-enter password",
+  "passwordRequirementsTitle": "Password Requirements",
+  "pwdReq1": "At least 6 characters long",
+  "pwdReq2": "Include uppercase and lowercase letters",
+  "pwdReq3": "Include numbers and special characters",
+  "pwdReq4": "Avoid common passwords",
+  "loginBtn": "Login",
+  "enterVerificationCode": "Enter Verification Code",
+  "otpSentToMobile": "We have sent a 4-digit OTP to your mobile",
+  "otpSentToEmail": "We have sent a 4-digit verification code to your email",
+  "verifyCode": "Verify Code",
+  "didntGetCode": "Didn’t get the verification code? ",
+  "resendBtn": "Resend",
+  "selectLanguage": "Select Language",
+  "choosePreferredLanguage": "Choose your preferred language",
+  "english": "English",
+  "hindiLabel": "Hindi",
+  "systemDefault": "System Default",
+  "autoDetect": "Auto-detect",
+  "defaultLabel": "Default",
+  "otpVerified": "OTP verified successfully",
+  "otpSent": "OTP sent successfully",
+  "enterValid4DigitCode": "Please enter a valid 4-digit code",
+  "phoneNotFoundErr": "Phone number not found. Please go back and check.",
+  "loginSuccessful": "Login Successful!",
+  "loginSuccessDesc": "Welcome back! You have successfully logged in. Let's continue your job search journey.",
+  "continueToApp": "Continue",
+  "otpSentSuccess": "OTP sent successfully",
+  "mobileNumberLabel": "Phone Number",
+  "mobileNumberHint": "Mobile Number",
+  "enterMobileNumberErr": "Please enter mobile number",
+  "mobileNumber10DigitsErr": "Mobile number must be 10 digits",
+  "sendOtpBtn": "Send OTP",
+  "enterEmailAddressErr": "Please enter email address",
+  "enterValidEmailAddressErr": "Please enter a valid email address",
+  "enterPasswordErr": "Please enter password",
+  "password6CharsErr": "Password must be at least 6 characters",
+  "userIdNotFound": "User ID not found. Please try again.",
+  "phoneNotAvailable": "Phone number not available for resending OTP",
+  "emailNotAvailable": "Email not available for resending OTP",
+  "passwordRequired": "Password is required",
+  "changeYourPassword": "Change your password",
+  "changePasswordDesc": "Keep your password safe and change it regularly",
+  "currentPasswordLabel": "Current Password*",
+  "currentPasswordHint": "Current Password",
+  "currentPasswordRequired": "Current password is required",
+  "newPasswordRequired": "New password is required",
+  "passwordTooShort": "Password must be at least 6 characters",
+  "confirmPasswordLabel": "Confirm Password*",
+  "confirmPasswordHint": "Confirm Password",
+  "pleaseConfirmPassword": "Please confirm your password",
+  "passwordsDoNotMatch": "Passwords do not match",
+  "changePasswordBtn": "Change Password",
+  "successTitle": "Success",
+  "passwordChangedSuccess": "Your password has been changed successfully!",
+  "okBtn": "OK",
+  "errorTitle": "Error",
+  "failedToChangePassword": "Failed to change password",
+  "failedToChangePasswordErr": "Failed to change password: {error}",
+  "@failedToChangePasswordErr": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "onboardingTitle1": "Your Skills Deserve the Right Opportunity",
+  "onboardingSub1": "Bridge the gap between your talent and the right job",
+  "onboardingTitle2": "Built for Graduates, Backed by Industry",
+  "onboardingSub2": "Start your career with ease",
+  "onboardingTitle3": "Smarter Job Matching. Better Results.",
+  "onboardingSub3": "No need to search repeatedly, jobs will find you automatically",
+  "skipBtn": "SKIP",
+  "letsGetStartedBtn": "Let's Get Started",
+  "onboardingTagCivil": "#Civil",
+  "onboardingTagDieselMech": "#Diesel Mechanic",
+  "onboardingTagMechanical": "#Mechanical",
+  "onboardingTagElectrician": "#Electrician",
+  "onboardingTagFitter": "#Fitter",
+  "onboardingTagElectrical": "#Electrical",
+  "onboardingTagMining": "#Mining",
+  "onboardingTagCopa": "#COPA",
+  "interviewDetails": "Interview Details",
+  "retryBtn": "Retry",
+  "failedToParseInterviewDetails": "Failed to parse interview details: {error}",
+  "@failedToParseInterviewDetails": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "interviewInformation": "Interview Information",
+  "dateAndTime": "Date & Time",
+  "modeLabel": "Mode",
+  "onlineInterview": "Online Interview",
+  "onsiteInterview": "On-site Interview",
+  "locationLabel2": "Location",
+  "interviewInfoInfo": "Interview Info",
+  "jobInformation2": "Job Information",
+  "jobType2": "Job Type",
+  "salaryLabel2": "Salary",
+  "experienceReq": "Experience",
+  "skillsRequired2": "Skills Required",
+  "vacanciesLabel2": "Vacancies",
+  "companyInformation2": "Company Information",
+  "companyName2": "Company Name",
+  "addressLabel2": "Address",
+  "interviewPanel": "Interview Panel",
+  "applicationInfo2": "Application Information",
+  "applicationStatus2": "Application Status",
+  "appliedOn2": "Applied On",
+  "yourCoverLetter": "Your Cover Letter",
+  "platformLabel": "Platform",
+  "joinMeetingBtn": "Join Meeting",
+  "couldNotOpenUrl": "Could not open: {url}",
+  "@couldNotOpenUrl": {
+    "placeholders": {
+      "url": { "type": "String" }
+    }
+  },
+  "errorOpeningLink": "Error opening link: {error}",
+  "@errorOpeningLink": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "courseDetailsTitle": "Course Details",
+  "shareBtn": "Share",
+  "courseId": "Course ID: {id}",
+  "@courseId": {
+    "placeholders": {
+      "id": { "type": "String" }
+    }
+  },
+  "aboutTab": "About",
+  "instituteTab": "Institute",
+  "aboutTheCourse": "About the course",
+  "noDescAvailable": "No description available.",
+  "courseInformation": "Course Information",
+  "courseName": "Course Name",
+  "feeLabel": "Fee",
+  "feeNotSpecified": "Fee not specified",
+  "durationLabel": "Duration",
+  "durationNotSpecified": "Duration not specified",
+  "modeNotSpecified": "Mode not specified",
+  "categoryLabel": "Category",
+  "categoryNotSpecified": "Category not specified",
+  "instructorLabel": "Instructor",
+  "batchLimitLabel": "Batch Limit",
+  "certificationLabel": "Certification",
+  "certProvided": "Certificate provided",
+  "skillsCovered": "Skills Covered",
+  "noSkillsInfo": "No skills information available.",
+  "instituteInformation": "Institute Information",
+  "instituteNameLabel": "Institute Name",
+  "instituteIdLabel": "Institute ID",
+  "enrollNow": "Enroll Now",
+  "enrollmentComingSoon": "Enrollment functionality coming soon",
+  "unableToShareCourse": "Unable to share course. Course ID not found.",
+  "failedToShareCourse": "Failed to share course: {error}",
+  "@failedToShareCourse": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "poweredBy": "Powered by",
+  "satpudaGroup": "Satpuda Group of Education",
+  "skillsTestInfo": "Skills Test Info",
+  "byProvider": "By {provider}",
+  "@byProvider": {
+    "placeholders": {
+      "provider": { "type": "String" }
+    }
+  },
+  "mins": "{count} Mins",
+  "@mins": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "mcqs": "{count} MCQs",
+  "@mcqs": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "instructionsLabel": "Instructions",
+  "goodLuckTest": "Good luck for test",
+  "startTest": "Start Test",
+  "startTestConfirmTitle": "Start Test?",
+  "startTestConfirmDesc": "Are you sure you want to start the test? You won't be able to leave once started.",
+  "instruction1": "Each test has a fixed time limit.",
+  "instruction2": "Ensure a stable internet connection before starting.",
+  "instruction3": "You cannot leave the test after clicking 'Attempt Test'.",
+  "instruction4": "Read all questions carefully and answer thoughtfully.",
+  "instruction5": "Results will be available shortly after the test ends.",
+  "timeIsUp": "Time is up! Test submitted automatically.",
+  "answerAllQuestions": "Please answer all questions before submitting. {count} remaining.",
+  "@answerAllQuestions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "skillsTestFaqHeader": "Skills Test FAQ",
+  "noQuestionsAvailable": "No questions available for this skill test yet.",
+  "answeredStatus": "Answered",
+  "submitTest": "Submit Test",
+  "remainingQuestions": "Answer All Questions ({count} remaining)",
+  "@remainingQuestions": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "progressLabel": "Progress",
+  "testResults": "Test Results",
+  "scoreLabel": "Score",
+  "timeSpentLabel": "Time Spent",
+  "questionsAnswered": "Questions Answered",
+  "questionsRequired": "Attempted Questions",
+  "correctLabel": "Correct Answers",
+  "incorrectLabel": "Incorrect Answers",
+  "unanswered": "Unanswered",
+  "applicationDetails": "Application Details",
+  "noShortlistedJobs": "No Shortlisted Jobs",
+  "noShortlistedJobsSub": "You haven't been shortlisted for any jobs yet.\nBrowse jobs and apply to the ones you're interested in.",
+  "noHiredJobs": "No Hired Jobs",
+  "noHiredJobsSub": "You haven't been hired for any jobs yet.\nKeep applying and improving your profile!",
+  "profileImage": "Profile Image",
+  "fileSizeError": "File size should be less than 5MB",
+  "changeProfileImage": "Change Profile Image",
+  "addProfileImage": "Add Profile Image",
+  "delete": "Delete",
+  "fullName": "Full Name *",
+  "nameRequired": "Name is required",
+  "emailLabelShort": "Email *",
+  "emailRequired": "Email is required",
+  "invalidEmail": "Enter a valid email address",
+  "phoneLabelShort": "Phone *",
+  "phoneRequired": "Phone is required",
+  "phoneDigitsOnly": "Phone number must contain only digits",
+  "phoneLengthError": "Phone number must be exactly 10 digits",
+  "cityAndState": "City and State",
+  "gettingLocation": "Getting location...",
+  "locationUpdateSuccess": "Location updated successfully",
+  "locationFetchError": "Failed to get location",
+  "gpsDisabled": "GPS is disabled. Please enable it.",
+  "save": "Save",
+  "generalInfo": "General Information",
+  "skillsExpertise": "Skills & Expertise",
+  "workExperienceLabel": "Work Experience",
+  "socials": "Socials",
+  "resumeLabel": "Resume",
+  "noInformationAdded": "No Information Added",
+  "addGeneralInfoSubtitle": "Add your general information to complete your profile",
+  "gender": "Gender",
+  "dateOfBirth": "Date of Birth",
+  "aadharNumber": "Aadhar Number",
+  "noSkillsSubtitle": "Add your skills to showcase your expertise",
+  "noExperienceAdded": "No Experience Added",
+  "addExperienceSubtitle": "Add your work experience to build your profile",
+  "noEducationAdded": "No Education Added",
+  "addEducationSubtitle": "Add your educational background",
+  "noResumeUploaded": "No Resume Uploaded",
+  "addResumeSubtitle": "Upload your resume to apply for jobs",
+  "noCertificatesAdded": "No Certificates Added",
+  "addCertificatesSubtitle": "Showcase your certifications",
+  "male": "Male",
+  "female": "Female",
+  "other": "Other",
+  "qualification": "Qualification",
+  "institute": "Institute",
+  "startYear": "Start Year",
+  "endYear": "End Year",
+  "resumeBuilderTitle": "Resume Builder",
+  "resumeBuilderSubtitle": "Select fields to include in your PDF",
+  "rbProfileImage": "Profile Image",
+  "rbGeneralInfo": "General Information",
+  "rbBio": "About Me / Bio",
+  "rbEducation": "Education",
+  "rbExperience": "Work Experience",
+  "rbSkills": "Skills",
+  "rbLanguages": "Languages",
+  "rbSocialLinks": "Social Links",
+  "rbGenerating": "Generating...",
+  "rbDownloadCustom": "Download Custom Resume",
+  "rbDownloadAll": "Download Resume with All Info",
+  "rbSyncing": "Syncing...",
+  "rbSyncWithProfile": "Sync Resume with Profile",
+  "rbSyncDescription": "Directly upload your generated resume to your Jobsahi profile for faster job applications.",
+  "rbSuccess": "Resume generated successfully!",
+  "rbError": "Error generating Resume: {error}",
+  "@rbError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "rbSyncSuccess": "Resume synced successfully to your Jobsahi profile!",
+  "rbSyncError": "Sync failed: {error}",
+  "pdfContact": "CONTACT",
+  "pdfPersonal": "PERSONAL",
+  "pdfLanguages": "LANGUAGES",
+  "pdfSocials": "SOCIAL LINKS",
+  "pdfAboutMe": "ABOUT ME",
+  "pdfEducation": "EDUCATION",
+  "pdfExperience": "WORK EXPERIENCE",
+  "pdfSkills": "SKILLS",
+  "pdfPresent": "Present",
+  "pdfScoreLabel": "Score/CGPA",
+  "pdfCreditLabel": "Generated by Jobsahi (Satpuda Group)",
+  "resumeUrlNotAvailable": "Resume URL not available",
+  "documentUrlNotAvailable": "Document URL not available",
+  "profileCompletion": "Profile Completion",
+  "completionMsgEx": "Excellent! Your profile is almost complete",
+  "completionMsgHalf": "You're halfway there!",
+  "completionMsgStarted": "Getting started! Add more details",
+  "completionMsgNotice": "Complete your profile to get noticed",
+  "completionBreakdown": "Completion Breakdown"
+,
+  "@rbSyncError": {
+    "placeholders": {
+      "error": { "type": "String" }
+    }
+  },
+  "cgpa": "CGPA/Percentage",
+  "jobTitle": "Job Title",
+  "company": "Company",
+  "startDate": "Start Date",
+  "endDate": "End Date",
+  "description": "Description",
+  "currentlyWorking": "Currently Working",
+  "isPursuing": "Currently Pursuing",
+  "addLanguage": "Add Language",
+  "selectDate": "Select date",
+  "languages": "Languages",
+  "aadharLengthError": "Aadhar number must be 12 digits",
+  "aadharDigitsOnly": "Aadhar number must contain only digits",
+  "add": "Add",
+  "fillExperienceError": "Please fill company, position, and start date for each experience.",
+  "fillEducationError": "Qualification and institute are required.",
+  "fileSizeError10MB": "File size should be less than 10MB",
+  "uploadResume": "Upload Resume",
+  "updateResume": "Update Resume",
+  "noImageSelected": "No image selected",
+  "uploadImage": "Upload Image",
+  "close": "Close",
+  "unsavedChanges": "Unsaved Changes",
+  "discard": "Discard",
+  "saveChanges": "Save Changes",
+  "addExperience": "Add Experience",
+  "currentlyPursuing": "Currently Pursuing",
+  "year1": "1st Year",
+  "year2": "2nd Year",
+  "year3": "3rd Year",
+  "year4": "4th Year",
+  "addEducation": "Add Education",
+  "noFileSelected": "No file selected",
+  "uploadCertificate": "Upload Certificate",
+  "addSocialLink": "Add Social Link",
+  "preview": "Preview",
+  "download": "Download",
+  "failedToLoadImage": "Failed to load image",
+  "unsavedChangesMsg": "You have unsaved changes. What would you like to do?",
+  "allCourses": "All Courses",
+  "savedCourses": "Saved Courses",
+  "noCoursesFound": "No courses found",
+  "noSavedCoursesFound": "No saved courses found",
+  "selectFilter": "Select {filter}",
+  "@selectFilter": {
+    "placeholders": {
+      "filter": { "type": "String" }
+    }
+  },
+  "courseView": "Course View",
+  "levelsLabel": "Levels",
+  "browseCourses": "Browse Courses",
+  "online": "Online",
+  "offline": "Offline",
+  "saved": "Saved",
+  "email": "Email",
+  "phone": "Phone",
+  "address": "Address",
+  "aboutJobsahi": "About JOBSAHI",
+  "ourMission": "Our Mission",
+  "companyInformation": "Company Information",
+  "founded": "Founded",
+  "industry": "Industry",
+  "headquarter": "Headquarter",
+  "specialization": "Specialization",
+  "weAreHereToHelp": "We’re here to help",
+  "contactInformation": "Contact Information",
+  "website": "Website",
+  "visitWebsite": "Visit Website",
+  "quickLinks": "Quick Links",
+  "openWhatsapp": "Open WhatsApp",
+  "visitFacebook": "Visit Facebook Page",
+  "visitInstagram": "Visit Instagram Profile",
+  "visitYoutube": "Visit Youtube Channel",
+  "tellUsImprove": "Tell us what you like and how we can improve",
+  "sendFeedback": "Send Feedback",
+  "subject": "Subject",
+  "hintFeedback": "Enter your feedback here...",
+  "submitFeedback": "Submit Feedback",
+  "minCharsRequired": "Minimum {count} characters required",
+  "@minCharsRequired": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  },
+  "charsCount": "Chars: {count}/{total}",
+  "@charsCount": {
+    "placeholders": {
+      "count": { "type": "int" },
+      "total": { "type": "int" }
+    }
+  },
+  "privacyPolicy": "Privacy Policy",
+  "termsConditions": "Terms & Conditions",
+  "consent": "Consent",
+  "infoWeCollect": "Information We Collect",
+  "locationInfo": "Location Information (optional)",
+  "weDoNotCollect": "We do NOT collect",
+  "howWeUseInfo": "How We Use Your Information",
+  "infoSharing": "Information Sharing",
+  "dataRetention": "Data Retention",
+  "dataControlDeletion": "Data Control and Deletion",
+  "childrensPrivacy": "Children's Privacy",
+  "changesToPolicy": "Changes to Policy",
+  "acceptanceOfTerms": "Acceptance of Terms",
+  "descriptionOfServices": "Description of Services",
+  "userAccounts": "User Accounts",
+  "userContent": "User Content",
+  "jobApplications": "Job Applications",
+  "limitationOfLiability": "Limitation of Liability",
+  "termination": "Termination",
+  "governingLaw": "Governing Law",
+  "changesToTerms": "Changes to Terms",
+  "dataDeletion": "Data Deletion",
+  "consentContent": "By using JobSahi, you agree to this Privacy Policy.",
+  "infoWeCollectContent": "2.1 Information provided directly by the user: Name, Email address, Mobile number, City/State, Educational qualifications, Work experience, Skills, Job preferences, Resume/CV, Profile image, Achievement certificates.",
+  "locationInfoContent": "2.2 JobSahi may access your location only in the following condition: when you give permission for location access, to detect current location using GPS, only if you don't want to manually enter your address/location.",
+  "weDoNotCollectContent": "2.3 We do NOT collect: IP tracking data, device identification for tracking, browser history, app usage analytics logs, pages viewed history.",
+  "howWeUseInfoContent": "3. To create and manage your account, to help you apply for jobs, to show nearby or relevant jobs, to share your profile with recruiters when you apply.",
+  "infoSharingContent": "4. Recruiters when you apply for jobs, authorities when required by law. We do not sell your personal data.",
+  "dataRetentionContent": "5. Your information is stored as long as your account is active or until you request deletion.",
+  "dataControlDeletionContent": "6. You can manage your data in your account. To permanently delete your account and all data: Email: Info@jobsahi.com, Phone: 6262604110.",
+  "childrensPrivacyContent": "JobSahi is not intended for users under 16 years of age.",
+  "changesToPolicyContent": "This policy may be updated from time to time.",
+  "contact": "Contact",
+  "contactContent": "For any questions, contact us: Email: Info@jobsahi.com, Phone: 6262604110",
+  "acceptanceOfTermsContent": "By accessing or using JobSahi, you agree to be bound by these Terms and Conditions.",
+  "descriptionOfServicesContent": "JobSahi provides a job portal platform including: job search and applications, resume upload and profile creation, and core recruiter communication.",
+  "userAccountsContent": "You must provide accurate details, minimum age must be 16 years. You are responsible for your account activity and confidentiality.",
+  "locationPermissionContent": "Location is used only when you allow GPS access, it is used only to detect current location for jobs near you.",
+  "userContentContent": "Resume/CV, profile image, achievement certificates, education and experience information. You retain ownership of uploaded content.",
+  "jobApplicationsContent": "JobSahi does not guarantee employment. Recruiters are responsible for hiring decisions.",
+  "privacyTermsContent": "Your information is handled according to our Privacy Policy.",
+  "dataDeletionTermsContent": "You may delete data from your profile or request full account deletion. Email: Info@jobsahi.com, Phone: 6262604110",
+  "limitationOfLiabilityContent": "The platform is provided 'as is' without warranties.",
+  "terminationContent": "Your account may be terminated for policy violations or misuse.",
+  "governingLawContent": "These Terms are governed by the laws of India.",
+  "changesToTermsContent": "Terms may be updated from time to time.",
+  "optionAll": "All",
+  "optionFullTime": "Full-Time",
+  "optionPartTime": "Part-Time",
+  "optionInternship": "Internship",
+  "optionRemote": "Remote",
+  "optionOnSite": "On-site",
+  "salaryRange1": "₹0 - ₹10K",
+  "salaryRange2": "₹10K - ₹15K",
+  "salaryRange3": "₹15K - ₹20K",
+  "salaryRange4": "₹20K - ₹30K",
+  "salaryRange5": "Above ₹30K",
+  "catElectrical": "Electrical",
+  "catMechanical": "Mechanical",
+  "catWelding": "Welding",
+  "catMachining": "Machining",
+  "catTurning": "Turning",
+  "catWoodwork": "Woodwork",
+  "catPlumbing": "Plumbing",
+  "catDrafting": "Drafting",
+  "levelBeginner": "Beginner",
+  "levelIntermediate": "Intermediate",
+  "levelAdvanced": "Advanced",
+  "dur1Month": "1 Month",
+  "dur2Months": "2 Months",
+  "dur3Months": "3 Months",
+  "dur4Months": "4 Months",
+  "dur5Months": "5 Months",
+  "dur6Months": "6 Months",
+  "dur8Months": "8 Months",
+  "dur10Months": "10 Months",
+  "dur12Months": "12 Months",
+  "selectOption": "Select {label}",
+  "cityPune": "Pune",
+  "cityNagpur": "Nagpur",
+  "cityMumbai": "Mumbai",
+  "cityDelhi": "Delhi",
+  "cityNoida": "Noida",
+  "cityGurgaon": "Gurgaon",
+  "cityBengaluru": "Bengaluru",
+  "cityHyderabad": "Hyderabad",
+  "cityChennai": "Chennai",
+  "cityKolkata": "Kolkata",
+  "cityAhmedabad": "Ahmedabad",
+  "citySurat": "Surat",
+  "cityIndore": "Indore",
+  "cityJaipur": "Jaipur",
+  "@selectOption": {
+    "placeholders": {
+      "label": { "type": "String" }
+    }
+  },
+  "editSkills": "Edit Skills",
+  "editEducation": "Edit Education",
+  "editWorkExperience": "Edit Work Experience",
+  "editGeneralInformation": "Edit General Information",
+  "editSocialLinks": "Edit Social Links",
+  "editProfileInfo": "Edit Profile Info",
+  "editContactDetails": "Edit Contact Details",
+  "editSection": "Edit Section",
+  "noSkillsAddedYet": "No skills added yet. Add your skills to improve your profile.",
+  "skillLabel": "Skill",
+  "addSkill": "Add Skill",
+  "skillAlreadyExists": "Skill already exists.",
+  "companyAndPositionRequired": "Company and position are required.",
+  "qualificationAndInstituteRequired": "Qualification and institute are required.",
+  "startDateLabel": "Start Date",
+  "endDateLabel": "End Date",
+  "descriptionLabel": "Description",
+  "cgpaPercentageLabel": "CGPA / Percentage",
+  "experienceLabel": "Experience",
+  "deleteExperience": "Delete experience",
+  "deleteEducation": "Delete education",
+  "deleteSkill": "Delete skill",
+  "educationLabel": "Education",
+  "positionLabel": "Position",
+  "companyLabel": "Company",
+  "linkLabel": "Link",
+  "titleLabel": "Title",
+  "urlLabel": "URL",
+  "titleHint": "Title * (e.g., Portfolio, LinkedIn, GitHub)",
+  "certificates": "Certificates",
+  "viewJobDetails": "View Job Details",
+  "featuredByJobsahi": "Featured by JobSahi",
+  "closed": "Closed",
+  "today": "Today",
+  "daysLeft": "{days} days left",
+  "@daysLeft": {
+    "placeholders": {
+      "days": { "type": "int" }
+    }
+  },
+  "deadline": "Deadline",
+  "remote": "Remote",
+  "onSite": "On-site",
+  "posted": "Posted",
+  "experienceRequired": "Experience",
+  "vacancies": "Vacancies",
+  "status": "Status",
+  "more": "more"
+}

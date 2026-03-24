@@ -15,6 +15,7 @@ import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../bloc/courses_bloc.dart';
 import '../bloc/courses_event.dart';
 import '../bloc/courses_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class LearningCenterPage extends StatefulWidget {
   const LearningCenterPage({super.key});
@@ -81,9 +82,9 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                         child: Builder(
                           builder: (innerContext) {
                             return CustomTabStructure(
-                              tabs: const [
-                                TabConfig(title: 'All Courses'),
-                                TabConfig(title: 'Saved Courses'),
+                              tabs: [
+                                TabConfig(title: context.l10n.allCourses),
+                                TabConfig(title: context.l10n.savedCourses),
                               ],
                               tabContents: [
                                 _buildLearningCenterTab(innerContext, state),
@@ -236,8 +237,8 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
             height: MediaQuery.of(context).size.height * 0.6,
             child: EmptyStateWidget(
               icon: Icons.school_outlined,
-              title: 'No courses found',
-              subtitle: 'Try adjusting your search or filters',
+              title: context.l10n.noCoursesFound,
+              subtitle: context.l10n.adjustSearchFilters,
               actionButton: hasActiveFilters
                   ? ElevatedButton(
                       onPressed: () {
@@ -258,7 +259,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           ),
                         ),
                       ),
-                      child: const Text('Clear All'),
+                      child: Text(context.l10n.clearAll),
                     )
                   : null,
             ),
@@ -379,12 +380,12 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                   // Category Chip
                   _buildFilterChip(
                     context: context,
-                    label: 'Category',
+                    label: context.l10n.categoryLabel,
                     icon: Icons.category_outlined,
                     isActive: currentState.selectedCategory != 'All',
                     onTap: () => _showFilterBottomSheet(
                       context,
-                      'Category',
+                      context.l10n.categoryLabel,
                       AppConstants.courseCategories,
                       currentState.selectedCategory,
                       (value) => context.read<CoursesBloc>().add(
@@ -397,7 +398,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedCategory != 'All'
-                        ? currentState.selectedCategory
+                        ? _getTranslatedOption(context, currentState.selectedCategory)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -405,12 +406,12 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                   // Level Chip
                   _buildFilterChip(
                     context: context,
-                    label: 'Levels',
+                    label: context.l10n.levelsLabel,
                     icon: Icons.trending_up_outlined,
                     isActive: currentState.selectedLevel != 'All',
                     onTap: () => _showFilterBottomSheet(
                       context,
-                      'Levels',
+                      context.l10n.levelsLabel,
                       AppConstants.courseLevels,
                       currentState.selectedLevel,
                       (value) => context.read<CoursesBloc>().add(
@@ -423,7 +424,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedLevel != 'All'
-                        ? currentState.selectedLevel
+                        ? _getTranslatedOption(context, currentState.selectedLevel)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -431,12 +432,12 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                   // Duration Chip
                   _buildFilterChip(
                     context: context,
-                    label: 'Duration',
+                    label: context.l10n.durationLabel,
                     icon: Icons.schedule_outlined,
                     isActive: currentState.selectedDuration != 'All',
                     onTap: () => _showFilterBottomSheet(
                       context,
-                      'Duration',
+                      context.l10n.durationLabel,
                       AppConstants.courseDurations,
                       currentState.selectedDuration,
                       (value) => context.read<CoursesBloc>().add(
@@ -449,7 +450,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedDuration != 'All'
-                        ? currentState.selectedDuration
+                        ? _getTranslatedOption(context, currentState.selectedDuration)
                         : null,
                   ),
                   const SizedBox(width: 12),
@@ -457,12 +458,12 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                   // Institute Chip
                   _buildFilterChip(
                     context: context,
-                    label: 'Institute',
+                    label: context.l10n.institute,
                     icon: Icons.school_outlined,
                     isActive: currentState.selectedInstitute != 'All',
                     onTap: () => _showFilterBottomSheet(
                       context,
-                      'Institute',
+                      context.l10n.institute,
                       AppConstants.courseInstitutes,
                       currentState.selectedInstitute,
                       (value) => context.read<CoursesBloc>().add(
@@ -475,7 +476,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           )
                         : null,
                     activeValue: currentState.selectedInstitute != 'All'
-                        ? currentState.selectedInstitute
+                        ? currentState.selectedInstitute // Institutes not translated for now
                         : null,
                   ),
                   SizedBox(width: AppConstants.defaultPadding),
@@ -601,7 +602,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
               ),
               const SizedBox(height: 20),
               Text(
-                'Select $title',
+                context.l10n.selectOption(title),
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -650,7 +651,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                             const SizedBox(width: 16),
                             Expanded(
                               child: Text(
-                                option,
+                                _getTranslatedOption(context, option),
                                 style: TextStyle(
                                   fontSize: 16,
                                   color: isSelected
@@ -818,8 +819,8 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
             height: MediaQuery.of(context).size.height * 0.6,
             child: EmptyStateWidget(
               icon: Icons.school_outlined,
-              title: 'No saved courses found',
-              subtitle: 'Try adjusting your search or filters',
+              title: context.l10n.noSavedCoursesFound,
+              subtitle: context.l10n.adjustSearchFilters,
               actionButton: hasActiveFilters
                   ? ElevatedButton(
                       onPressed: () {
@@ -840,7 +841,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
                           ),
                         ),
                       ),
-                      child: const Text('Clear All'),
+                      child: Text(context.l10n.clearAll),
                     )
                   : null,
             ),
@@ -919,5 +920,58 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
         ),
       ],
     );
+  }
+
+  String _getTranslatedOption(BuildContext context, String option) {
+    final l10n = context.l10n;
+    switch (option) {
+      case 'All':
+        return l10n.optionAll;
+      // Categories
+      case 'Electrical':
+        return l10n.catElectrical;
+      case 'Mechanical':
+        return l10n.catMechanical;
+      case 'Welding':
+        return l10n.catWelding;
+      case 'Machining':
+        return l10n.catMachining;
+      case 'Turning':
+        return l10n.catTurning;
+      case 'Woodwork':
+        return l10n.catWoodwork;
+      case 'Plumbing':
+        return l10n.catPlumbing;
+      case 'Drafting':
+        return l10n.catDrafting;
+      // Levels
+      case 'Beginner':
+        return l10n.levelBeginner;
+      case 'Intermediate':
+        return l10n.levelIntermediate;
+      case 'Advanced':
+        return l10n.levelAdvanced;
+      // Durations
+      case '1 Month':
+        return l10n.dur1Month;
+      case '2 Months':
+        return l10n.dur2Months;
+      case '3 Months':
+        return l10n.dur3Months;
+      case '4 Months':
+        return l10n.dur4Months;
+      case '5 Months':
+        return l10n.dur5Months;
+      case '6 Months':
+        return l10n.dur6Months;
+      case '8 Months':
+        return l10n.dur8Months;
+      case '10 Months':
+        return l10n.dur10Months;
+      case '12 Months':
+        return l10n.dur12Months;
+      default:
+        return option;
+    }
   }
 }

@@ -1,7 +1,7 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
-/// Token storage service using SharedPreferences
-class TokenStorage {
+/// Application preferences service using SharedPreferences
+class AppPreferences {
   static const String _tokenKey = 'auth_token';
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userDataKey = 'user_data';
@@ -11,13 +11,15 @@ class TokenStorage {
   static const String _userNameKey = 'user_name';
   static const String _userPhoneKey = 'user_phone';
   static const String _userRoleKey = 'user_role';
+  static const String _languageKey = 'app_language';
+  static const String _hasSelectedLanguageKey = 'has_selected_language';
+
+  static AppPreferences? _instance;
+  static AppPreferences get instance => _instance ??= AppPreferences._internal();
+  AppPreferences._internal();
   static const String _profileBuilderCompletedKey = 'profile_builder_completed';
   static const String _profileBuilderCompletedUserIdKey =
       'profile_builder_completed_user_id';
-
-  static TokenStorage? _instance;
-  static TokenStorage get instance => _instance ??= TokenStorage._internal();
-  TokenStorage._internal();
 
   SharedPreferences? _prefs;
 
@@ -48,6 +50,33 @@ class TokenStorage {
   Future<String?> getRefreshToken() async {
     if (_prefs == null) await initialize();
     return _prefs!.getString(_refreshTokenKey);
+  }
+
+  /// Store preferred language
+  Future<bool> storeLanguage(String? languageCode) async {
+    if (_prefs == null) await initialize();
+    if (languageCode == null) {
+      return await _prefs!.remove(_languageKey);
+    }
+    return await _prefs!.setString(_languageKey, languageCode);
+  }
+
+  /// Get preferred language
+  Future<String?> getLanguage() async {
+    if (_prefs == null) await initialize();
+    return _prefs!.getString(_languageKey);
+  }
+
+  /// Check if language has been selected for the first time
+  Future<bool> hasSelectedLanguage() async {
+    if (_prefs == null) await initialize();
+    return _prefs!.getBool(_hasSelectedLanguageKey) ?? false;
+  }
+
+  /// Set that language has been selected for the first time
+  Future<bool> setLanguageSelected(bool selected) async {
+    if (_prefs == null) await initialize();
+    return await _prefs!.setBool(_hasSelectedLanguageKey, selected);
   }
 
   /// Store user data as JSON string

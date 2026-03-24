@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../constants/app_routes.dart';
 
 // Import services for authentication check
-import '../../shared/services/token_storage.dart';
+import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
 import '../../shared/services/api_service.dart';
 import '../di/injection_container.dart';
@@ -123,9 +123,9 @@ class AppRouter {
       final isPublicRoute = publicPaths.contains(path);
 
       // Get authentication status
-      final tokenStorage = sl<TokenStorage>();
-      final isLoggedIn = await tokenStorage.isLoggedIn();
-      final hasToken = await tokenStorage.hasToken();
+      final appPrefs = sl<AppPreferences>();
+      final isLoggedIn = await appPrefs.isLoggedIn();
+      final hasToken = await appPrefs.hasToken();
 
       // If user is logged in, check for inactivity
       if (isLoggedIn && hasToken) {
@@ -146,7 +146,7 @@ class AppRouter {
       if (!isLoggedIn || !hasToken) {
         // Clear invalid session data
         if (!hasToken && isLoggedIn) {
-          await tokenStorage.clearAll();
+          await appPrefs.clearAll();
         }
 
         // If trying to access a protected route, redirect to login with return path
@@ -176,12 +176,11 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
-          // TEMP: keep profile builder flow visible after login for all users.
-          // final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
-          //   tokenStorage,
-          // );
-          // return isBuilderComplete ? AppRoutes.home : AppRoutes.profileBuilderStep1;
-          return AppRoutes.profileBuilderStep1;
+          final isBuilderComplete =
+              await _isProfileBuilderCompleteForCurrentUser(appPrefs);
+          return isBuilderComplete
+              ? AppRoutes.home
+              : AppRoutes.profileBuilderStep1;
         }
 
         return null;
@@ -198,14 +197,12 @@ class AppRouter {
         AppRoutes.profileBuilderComplete,
       };
       if (builderPaths.contains(path)) {
-        // TEMP: disabled redirect-to-home so completed users can still access
-        // profile builder steps after login.
-        // final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
-        //   tokenStorage,
-        // );
-        // if (isBuilderComplete) {
-        //   return AppRoutes.home;
-        // }
+        final isBuilderComplete = await _isProfileBuilderCompleteForCurrentUser(
+          appPrefs,
+        );
+        if (isBuilderComplete) {
+          return AppRoutes.home;
+        }
       }
 
       // For now, enforce the onboarding flow after splash:
@@ -311,7 +308,8 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.loginVerifiedPopup,
         name: 'loginVerifiedPopup',
-        builder: (context, state) => SuccessPopupScreen.fromRoute(state),
+        builder: (context, state) =>
+            SuccessPopupScreen.fromRoute(context, state),
       ),
 
       GoRoute(
@@ -392,7 +390,9 @@ class AppRouter {
             builder: (context, state) {
               final fromProfile =
                   state.uri.queryParameters['fromProfile'] == 'true';
-              final tabIndex = int.tryParse(state.uri.queryParameters['tabIndex'] ?? '0') ?? 0;
+              final tabIndex =
+                  int.tryParse(state.uri.queryParameters['tabIndex'] ?? '0') ??
+                  0;
               return ApplicationTrackerScreen(
                 isFromProfile: fromProfile,
                 initialTabIndex: tabIndex,
@@ -469,7 +469,6 @@ class AppRouter {
         name: 'profileBuilderComplete',
         builder: (context, state) => const ProfileBuilderCompleteScreen(),
       ),
-
 
       // ==================== JOBS ROUTES ====================
       GoRoute(
@@ -669,10 +668,7 @@ class AppRouter {
             }
           }
 
-          return ApplicationDetailsScreen(
-            applicationId: id,
-            driveId: driveId,
-          );
+          return ApplicationDetailsScreen(applicationId: id, driveId: driveId);
         },
       ),
 
@@ -855,9 +851,10 @@ class AppRouter {
   );
 
   static Future<bool> _isProfileBuilderCompleteForCurrentUser(
-    TokenStorage tokenStorage,
+    AppPreferences appPrefs,
   ) async {
-    final completedLocal = await tokenStorage.isProfileBuilderCompletedForCurrentUser();
+    final completedLocal = await appPrefs
+        .isProfileBuilderCompletedForCurrentUser();
     if (completedLocal) return true;
 
     // Fallback: infer completion from server profile for returning users.
@@ -872,6 +869,7 @@ class AppRouter {
       final hasGender = profile.personalInfo.gender.trim().isNotEmpty;
       final hasEducation = profile.professionalInfo.education.isNotEmpty;
       final hasRoles = profile.professionalInfo.trade.trim().isNotEmpty;
+      final hasExperience = profile.professionalInfo.experience.isNotEmpty;
       final locationParts = profile.personalInfo.location
           .split(',')
           .map((e) => e.trim())
@@ -880,10 +878,15 @@ class AppRouter {
       final hasLocation = locationParts.length >= 2;
 
       final completed =
-          hasName && hasPhone && hasGender && hasEducation && hasRoles && hasLocation;
+          hasName &&
+          hasPhone &&
+          hasGender &&
+          hasEducation &&
+          (hasRoles || hasExperience) &&
+          hasLocation;
 
       if (completed) {
-        await tokenStorage.setProfileBuilderCompleted(true);
+        await appPrefs.setProfileBuilderCompleted(true);
       }
       return completed;
     } catch (_) {

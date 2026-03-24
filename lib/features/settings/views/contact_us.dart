@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 
 class ContactUsPage extends StatelessWidget {
@@ -48,18 +49,18 @@ class ContactUsPage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "Contact Us",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.contactUs,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: AppConstants.textPrimaryColor,
                             ),
                           ),
                           const SizedBox(height: 6),
-                          const Text(
-                            "We’re here to help",
-                            style: TextStyle(
+                          Text(
+                            context.l10n.weAreHereToHelp,
+                            style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF4F789B),
                             ),
@@ -96,28 +97,28 @@ class ContactUsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Contact Information',
-            style: TextStyle(
+            context.l10n.contactInformation,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppConstants.textPrimaryColor,
             ),
           ),
           const SizedBox(height: 16),
-          _buildContactRow(Icons.email_outlined, 'Email', 'info@jobsahi.com'),
+          _buildContactRow(Icons.email_outlined, context.l10n.email, 'info@jobsahi.com'),
           const SizedBox(height: 8),
-          _buildContactRow(Icons.phone_outlined, 'Phone', '+91 6262604110'),
+          _buildContactRow(Icons.phone_outlined, context.l10n.phone, '+91 6262604110'),
           const SizedBox(height: 8),
           _buildContactRow(
             Icons.location_on_outlined,
-            'Address',
+            context.l10n.address,
             'Satpuda Engineering College, Manjhapur, Lalburra Road, Balaghat (MP) 481001, India',
           ),
           const SizedBox(height: 8),
           _buildContactRow(
             Icons.language_outlined,
-            'Website',
-            'Visit Website',
+            context.l10n.website,
+            context.l10n.visitWebsite,
             isClickable: true,
             onTap: () => _openWebsite(context),
           ),
@@ -200,8 +201,8 @@ class ContactUsPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quick Links',
-            style: TextStyle(
+            context.l10n.quickLinks,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: AppConstants.textPrimaryColor,
@@ -211,7 +212,7 @@ class ContactUsPage extends StatelessWidget {
           _buildContactRow(
             Icons.chat,
             'WhatsApp',
-            'Open WhatsApp',
+            context.l10n.openWhatsapp,
             isClickable: true,
             onTap: () => _openWhatsApp(context),
           ),
@@ -219,7 +220,7 @@ class ContactUsPage extends StatelessWidget {
           _buildContactRow(
             Icons.public,
             'Facebook',
-            'Visit Facebook Page',
+            context.l10n.visitFacebook,
             isClickable: true,
             onTap: () => _openFacebook(context),
           ),
@@ -227,7 +228,7 @@ class ContactUsPage extends StatelessWidget {
           _buildContactRow(
             Icons.photo_camera,
             'Instagram',
-            'Visit Instagram Profile',
+            context.l10n.visitInstagram,
             isClickable: true,
             onTap: () => _openInstagram(context),
           ),
@@ -235,7 +236,7 @@ class ContactUsPage extends StatelessWidget {
           _buildContactRow(
             Icons.work,
             'Youtube',
-            'Visit Youtube Channel',
+            context.l10n.visitYoutube,
             isClickable: true,
             onTap: () => _openLinkedIn(context),
           ),

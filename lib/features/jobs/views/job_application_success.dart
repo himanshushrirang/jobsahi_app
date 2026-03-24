@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 /// Job Application Success Screen
 /// Shows confirmation after successful job application submission
@@ -47,8 +48,8 @@ class JobApplicationSuccessScreen extends StatelessWidget {
 
           // Success heading
           Text(
-            'Application Submitted!',
-            style: TextStyle(
+            context.l10n.applicationSubmittedTitle,
+            style: const TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -60,8 +61,11 @@ class JobApplicationSuccessScreen extends StatelessWidget {
 
           // Success message in Hindi
           Text(
-            'आपका आवेदन सफलतापूर्वक ${job['company'] ?? 'Company'} को ${job['title'] ?? 'Job'} पद के लिए भेज दिया गया है |',
-            style: TextStyle(
+            context.l10n.applicationSubmittedMessage(
+              job['company']?.toString() ?? 'Company',
+              job['title']?.toString() ?? 'Job',
+            ),
+            style: const TextStyle(
               fontSize: 16,
               color: AppConstants.textPrimaryColor,
               height: 1.5,
@@ -74,6 +78,7 @@ class JobApplicationSuccessScreen extends StatelessWidget {
           // Skill test status info
           if (job['skill_test_response'] is Map<String, dynamic>) ...[
             _buildSkillTestInfoCard(
+              context,
               job['skill_test_response'] as Map<String, dynamic>,
             ),
             const SizedBox(height: 32),
@@ -81,7 +86,7 @@ class JobApplicationSuccessScreen extends StatelessWidget {
 
           // Skill test not available message
           if (!_hasSkillTest()) ...[
-            _buildSkillTestNotAvailableMessage(),
+            _buildSkillTestNotAvailableMessage(context),
             const SizedBox(height: 32),
           ],
 
@@ -176,9 +181,9 @@ class JobApplicationSuccessScreen extends StatelessWidget {
               ),
               elevation: 2,
             ),
-            child: const Text(
-              'Track Application',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            child: Text(
+              context.l10n.trackAppBtn,
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
             ),
           ),
         ),
@@ -202,9 +207,9 @@ class JobApplicationSuccessScreen extends StatelessWidget {
                 ),
                 elevation: 2,
               ),
-              child: const Text(
-                'Take Test',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              child: Text(
+                context.l10n.takeTestBtn,
+                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
           ),
@@ -304,7 +309,7 @@ class JobApplicationSuccessScreen extends StatelessWidget {
   }
 
   /// Builds message when skill test is not available
-  Widget _buildSkillTestNotAvailableMessage() {
+  Widget _buildSkillTestNotAvailableMessage(BuildContext context) {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -321,8 +326,8 @@ class JobApplicationSuccessScreen extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Text(
-              'The skill test is not available or required. Once available, it will appear in your application tracking details.',
-              style: TextStyle(
+              context.l10n.skillTestNotAvailable,
+              style: const TextStyle(
                 fontSize: 13,
                 color: AppConstants.primaryColor,
                 fontWeight: FontWeight.w500,
@@ -335,7 +340,7 @@ class JobApplicationSuccessScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSkillTestInfoCard(Map<String, dynamic> info) {
+  Widget _buildSkillTestInfoCard(BuildContext context, Map<String, dynamic> info) {
     final message = info['message']?.toString() ?? 'Skill test updated.';
     final alreadyExists = info['already_exists'] == true;
     final testId = info['test_id']?.toString();
@@ -376,7 +381,7 @@ class JobApplicationSuccessScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      alreadyExists ? 'Skill Test Ready' : 'Skill Test Created',
+                      alreadyExists ? context.l10n.skillTestReady : context.l10n.skillTestCreated,
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w700,

@@ -7,6 +7,7 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -32,44 +33,46 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
   final PageController _pageController = PageController();
 
   // Onboarding data
-  final List<OnboardingData> _onboardingPages = [
-    OnboardingData(
-      image: 'assets/images/onboarding/onboarding_img1.png',
-      title: 'Your Skills Deserve the Right Opportunity',
-      subtitle: 'आपकी प्रतिभा और नौकरी के बीच की दूरी को\nकम करें',
-      tags: [
-        OnboardingTag('#Civil', Colors.purple, 0.02, 0.55),
-        OnboardingTag('#Diesel Mechanic', Colors.blue, 0.8, 0.05),
-        OnboardingTag('#Mechanical', Colors.teal, 0.05, 0.85),
-        OnboardingTag('#Electrician', Colors.red, 0.9, 0.8),
-        OnboardingTag('#Fitter', Colors.deepOrange, 0.2, 0.1),
-      ],
-    ),
-    OnboardingData(
-      image: 'assets/images/onboarding/onboarding_img2.png',
-      title: 'Built for Graduates, Backed by Industry',
-      subtitle: 'जब आसानियाँ के साथ करियर की शुरुआत\nकरें',
-      tags: [
-        OnboardingTag('#Civil', Colors.purple, 0.9, 0.85),
-        OnboardingTag('#Diesel Mechanic', Colors.blue, 0.1, 0.15),
-        OnboardingTag('#Electrician', Colors.red, 0.05, 0.85),
-        OnboardingTag('#Mining', Colors.orange, 0.9, 0.30),
-        OnboardingTag('#Mechanical', Colors.teal, 0.8, 0.05),
-      ],
-    ),
-    OnboardingData(
-      image: 'assets/images/onboarding/onboarding_img3.png',
-      title: 'Smarter Job Matching. Better Results.',
-      subtitle: 'जब बार-बार खोजने की जरूरत नहीं, नौकरियाँ खुद\nआपको खोजेंगी',
-      tags: [
-        OnboardingTag('#Civil', Colors.purple, 0.2, 0.1),
-        OnboardingTag('#Electrical', Colors.blue, 0.9, 0.90),
-        OnboardingTag('#Electrician', Colors.red, 0.9, 0.15),
-        OnboardingTag('#COPA', Colors.orange, 0.9, 0.6),
-        OnboardingTag('#Mechanical', Colors.teal, 0.05, 0.90),
-      ],
-    ),
-  ];
+  List<OnboardingData> _getOnboardingPages(BuildContext context) {
+    return [
+      OnboardingData(
+        image: 'assets/images/onboarding/onboarding_img1.png',
+        title: context.l10n.onboardingTitle1,
+        subtitle: context.l10n.onboardingSub1,
+        tags: [
+          OnboardingTag(context.l10n.onboardingTagCivil, Colors.purple, 0.02, 0.55),
+          OnboardingTag(context.l10n.onboardingTagDieselMech, Colors.blue, 0.8, 0.05),
+          OnboardingTag(context.l10n.onboardingTagMechanical, Colors.teal, 0.05, 0.85),
+          OnboardingTag(context.l10n.onboardingTagElectrician, Colors.red, 0.9, 0.8),
+          OnboardingTag(context.l10n.onboardingTagFitter, Colors.deepOrange, 0.2, 0.1),
+        ],
+      ),
+      OnboardingData(
+        image: 'assets/images/onboarding/onboarding_img2.png',
+        title: context.l10n.onboardingTitle2,
+        subtitle: context.l10n.onboardingSub2,
+        tags: [
+          OnboardingTag(context.l10n.onboardingTagCivil, Colors.purple, 0.9, 0.85),
+          OnboardingTag(context.l10n.onboardingTagDieselMech, Colors.blue, 0.1, 0.15),
+          OnboardingTag(context.l10n.onboardingTagElectrician, Colors.red, 0.05, 0.85),
+          OnboardingTag(context.l10n.onboardingTagMining, Colors.orange, 0.9, 0.30),
+          OnboardingTag(context.l10n.onboardingTagMechanical, Colors.teal, 0.8, 0.05),
+        ],
+      ),
+      OnboardingData(
+        image: 'assets/images/onboarding/onboarding_img3.png',
+        title: context.l10n.onboardingTitle3,
+        subtitle: context.l10n.onboardingSub3,
+        tags: [
+          OnboardingTag(context.l10n.onboardingTagCivil, Colors.purple, 0.2, 0.1),
+          OnboardingTag(context.l10n.onboardingTagElectrical, Colors.blue, 0.9, 0.90),
+          OnboardingTag(context.l10n.onboardingTagElectrician, Colors.red, 0.9, 0.15),
+          OnboardingTag(context.l10n.onboardingTagCopa, Colors.orange, 0.9, 0.6),
+          OnboardingTag(context.l10n.onboardingTagMechanical, Colors.teal, 0.05, 0.90),
+        ],
+      ),
+    ];
+  }
 
   @override
   void dispose() {
@@ -79,7 +82,7 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
 
   /// Navigate to the next page or complete onboarding
   void _nextPage(BuildContext context, int currentPage) {
-    if (currentPage < _onboardingPages.length - 1) {
+    if (currentPage < _getOnboardingPages(context).length - 1) {
       _pageController.nextPage(
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
@@ -153,15 +156,15 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
                             OnboardingPageChangeEvent(pageIndex: index),
                           );
                         },
-                        itemCount: _onboardingPages.length,
+                        itemCount: _getOnboardingPages(context).length,
                         itemBuilder: (context, index) {
-                          return _buildOnboardingPage(_onboardingPages[index]);
+                          return _buildOnboardingPage(_getOnboardingPages(context)[index]);
                         },
                       ),
                     ),
 
                     // Bottom section with navigation
-                    _buildBottomSection(context, currentPage),
+                    _buildBottomSection(context, currentPage, _getOnboardingPages(context).length),
                   ],
                 ),
               ),
@@ -188,17 +191,17 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
-              children: const [
+              children: [
                 Text(
-                  "SKIP",
-                  style: TextStyle(
+                  context.l10n.skipBtn,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                   ),
                 ),
-                SizedBox(width: 4),
-                Icon(Icons.arrow_forward, color: Colors.white, size: 16),
+                const SizedBox(width: 4),
+                const Icon(Icons.arrow_forward, color: Colors.white, size: 16),
               ],
             ),
           ),
@@ -285,13 +288,13 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
   }
 
   /// Builds the bottom section with navigation
-  Widget _buildBottomSection(BuildContext context, int currentPage) {
+  Widget _buildBottomSection(BuildContext context, int currentPage, int totalPages) {
     return Padding(
       padding: const EdgeInsets.all(30.0),
       child: Column(
         children: [
           // Page indicators
-          _buildPageIndicators(currentPage),
+          _buildPageIndicators(currentPage, totalPages),
           const SizedBox(height: 30),
 
           // Navigation buttons
@@ -327,7 +330,7 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
           SizedBox(
             width: double.infinity,
             height: 50,
-            child: currentPage == _onboardingPages.length - 1
+            child: currentPage == totalPages - 1
                 ? ElevatedButton(
                     onPressed: () => _completeOnboarding(context),
                     style: ElevatedButton.styleFrom(
@@ -338,9 +341,9 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
                       ),
                       minimumSize: const Size(double.infinity, 50),
                     ),
-                    child: const Text(
-                      "Let's Get Started",
-                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    child: Text(
+                      context.l10n.letsGetStartedBtn,
+                      style: const TextStyle(fontSize: 16, color: Colors.white),
                     ),
                   )
                 : const SizedBox.shrink(),
@@ -351,11 +354,11 @@ class _OnboardingScreenViewState extends State<_OnboardingScreenView> {
   }
 
   /// Builds page indicators
-  Widget _buildPageIndicators(int currentPage) {
+  Widget _buildPageIndicators(int currentPage, int totalPages) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(
-        _onboardingPages.length,
+        totalPages,
         (index) => Container(
           margin: const EdgeInsets.symmetric(horizontal: 4),
           width: currentPage == index ? 24 : 8,

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:flutter/material.dart';
 
 /// Settings events
 abstract class SettingsEvent extends Equatable {
@@ -25,12 +26,12 @@ class UpdateNotificationPreferencesEvent extends SettingsEvent {
 
 /// Update language event
 class UpdateLanguageEvent extends SettingsEvent {
-  final String language;
+  final Locale? locale;
 
-  const UpdateLanguageEvent({required this.language});
+  const UpdateLanguageEvent({this.locale});
 
   @override
-  List<Object?> get props => [language];
+  List<Object?> get props => [locale];
 }
 
 /// Update theme event

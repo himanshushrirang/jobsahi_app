@@ -4,9 +4,11 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/api_service.dart';
-import '../../../shared/services/token_storage.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class JobStepScreen extends StatefulWidget {
   final Map<String, dynamic> job;
@@ -21,7 +23,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
   final _formKey = GlobalKey<FormState>();
   final _coverLetterController = TextEditingController();
   final ApiService _apiService = ApiService();
-  final TokenStorage _tokenStorage = TokenStorage.instance;
+  final AppPreferences _appPreferences = AppPreferences.instance;
   bool _isSubmitting = false;
   bool _hasCoverLetterText = false;
 
@@ -54,7 +56,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
       child: Scaffold(
         backgroundColor: AppConstants.cardBackgroundColor,
         appBar: SimpleAppBar(
-          title: 'Job Application / नौकरी आवेदन',
+          title: context.l10n.jobApplicationTitle,
           showBackButton: true,
           onBack: _navigateBack,
         ),
@@ -101,8 +103,8 @@ class _JobStepScreenState extends State<JobStepScreen> {
                           )
                         : Text(
                             _hasCoverLetterText
-                                ? 'Submit and apply'
-                                : 'Direct apply',
+                                ? context.l10n.submitAndApply
+                                : context.l10n.directApply,
                             style: const TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.bold,
@@ -260,8 +262,8 @@ class _JobStepScreenState extends State<JobStepScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Cover Letter (Optional) / कवर लेटर (वैकल्पिक)',
+        Text(
+          context.l10n.coverLetterOptional,
           style: TextStyle(
             fontSize: 17,
             fontWeight: FontWeight.bold,
@@ -275,8 +277,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
           minLines: 10,
           style: const TextStyle(fontSize: 14),
           decoration: InputDecoration(
-            hintText:
-                'Introduce yourself, highlight your strengths, and explain how you can add value.',
+            hintText: context.l10n.coverLetterHint,
             hintStyle: const TextStyle(color: Colors.grey, fontSize: 13),
             filled: true,
             fillColor: const Color(0xFFF1F5F9),
@@ -313,11 +314,11 @@ class _JobStepScreenState extends State<JobStepScreen> {
     final jobId = _parseId(jobIdValue);
 
     if (jobId == null) {
-      _showErrorSnackBar('Invalid job information. Please try again later.');
+      _showErrorSnackBar(context.l10n.invalidJobInfo);
       return;
     }
 
-    final studentIdString = await _tokenStorage.getUserId();
+    final studentIdString = await _appPreferences.getUserId();
     int? studentId = _parseId(studentIdString);
 
     if (studentId == null) {
@@ -325,9 +326,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
     }
 
     if (studentId == null) {
-      _showErrorSnackBar(
-        'Could not determine student profile. Please log in again.',
-      );
+      _showErrorSnackBar(context.l10n.profileErrorLogAgain);
       return;
     }
 
@@ -382,7 +381,7 @@ class _JobStepScreenState extends State<JobStepScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      String errorMessage = 'Failed to submit application. Please try again.';
+      String errorMessage = context.l10n.submitFailedTryAgain;
 
       final errorString = e.toString();
       if (errorString.startsWith('Exception: ')) {

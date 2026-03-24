@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/extensions/localization_extension.dart';
 import '../../../core/di/injection_container.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../feedback/bloc/feedback_bloc.dart';
@@ -50,8 +51,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
                     const SizedBox(height: 4),
                     Center(
                       child: Column(
-                        children: const [
-                          CircleAvatar(
+                        children: [
+                          const CircleAvatar(
                             radius: 40,
                             backgroundColor: Color(0xFFE0E7EF),
                             child: Icon(
@@ -60,19 +61,19 @@ class _FeedbackPageState extends State<FeedbackPage> {
                               color: AppConstants.textPrimaryColor,
                             ),
                           ),
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           Text(
-                            "Feedback",
-                            style: TextStyle(
+                            context.l10n.feedback,
+                            style: const TextStyle(
                               fontSize: 22,
                               fontWeight: FontWeight.bold,
                               color: AppConstants.textPrimaryColor,
                             ),
                           ),
-                          SizedBox(height: 6),
+                          const SizedBox(height: 6),
                           Text(
-                            "Tell us what you like and how we can improve",
-                            style: TextStyle(
+                            context.l10n.tellUsImprove,
+                            style: const TextStyle(
                               fontSize: 14,
                               color: Color(0xFF4F789B),
                             ),
@@ -94,8 +95,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Send Feedback',
-                        style: TextStyle(
+                        context.l10n.sendFeedback,
+                        style: const TextStyle(
                           fontSize: 20,
                           fontWeight: FontWeight.bold,
                           color: AppConstants.secondaryColor,
@@ -112,7 +113,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                           color: Color(0xFF212121),
                         ),
                         decoration: InputDecoration(
-                          labelText: 'Subject *',
+                          labelText: '${context.l10n.subject} *',
                           hintText: 'e.g., Course Feedback, App Suggestion',
                           hintStyle: const TextStyle(
                             color: Color(0xFF9E9E9E),
@@ -124,7 +125,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                             fontWeight: FontWeight.w500,
                           ),
                           helperText:
-                              'Minimum 5 characters required  •  Chars: ${_subjectController.text.trim().length}/5',
+                              '${context.l10n.minCharsRequired(5)}  •  ${context.l10n.charsCount(_subjectController.text.trim().length, 5)}',
                           helperStyle: TextStyle(
                             color: _subjectController.text.trim().length < 5
                                 ? Colors.grey[600]
@@ -173,8 +174,8 @@ class _FeedbackPageState extends State<FeedbackPage> {
                         ),
                         onChanged: (value) => setState(() {}),
                         decoration: InputDecoration(
-                          labelText: 'Feedback *',
-                          hintText: 'Enter your feedback here...',
+                          labelText: '${context.l10n.feedback} *',
+                          hintText: context.l10n.hintFeedback,
                           hintStyle: const TextStyle(
                             color: Color(0xFF9E9E9E),
                             fontSize: 15,
@@ -185,7 +186,7 @@ class _FeedbackPageState extends State<FeedbackPage> {
                             fontWeight: FontWeight.w500,
                           ),
                           helperText:
-                              'Minimum 15 characters required  •  Chars: ${_feedbackController.text.trim().length}/15',
+                              '${context.l10n.minCharsRequired(15)}  •  ${context.l10n.charsCount(_feedbackController.text.trim().length, 15)}',
                           helperStyle: TextStyle(
                             color: _feedbackController.text.trim().length < 15
                                 ? Colors.grey[600]
@@ -311,9 +312,9 @@ class _FeedbackPageState extends State<FeedbackPage> {
                                   ),
                                 ),
                               )
-                            : const Text(
-                                'Submit Feedback',
-                                style: TextStyle(
+                            : Text(
+                                context.l10n.submitFeedback,
+                                style: const TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                 ),

@@ -8,6 +8,7 @@ import '../bloc/interviews_bloc.dart';
 import '../bloc/interviews_event.dart';
 import '../bloc/interviews_state.dart';
 import '../models/interview_detail.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class InterviewDetailScreen extends StatefulWidget {
   final int interviewId;
@@ -42,8 +43,8 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppConstants.cardBackgroundColor,
-      appBar: const SimpleAppBar(
-        title: 'Interview Details',
+      appBar: SimpleAppBar(
+        title: context.l10n.interviewDetails,
         showBackButton: true,
       ),
       body: BlocBuilder<InterviewsBloc, InterviewsState>(
@@ -78,7 +79,7 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
                         ),
                       );
                     },
-                    child: const Text('Retry'),
+                    child: Text(context.l10n.retryBtn),
                   ),
                 ],
               ),
@@ -104,7 +105,7 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'Failed to parse interview details: $e',
+                      context.l10n.failedToParseInterviewDetails(e.toString()),
                       style: const TextStyle(fontSize: 16),
                       textAlign: TextAlign.center,
                     ),
@@ -302,9 +303,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Interview Information',
-            style: TextStyle(
+          Text(
+            context.l10n.interviewInformation,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -313,14 +314,14 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
           const SizedBox(height: AppConstants.defaultPadding),
           _buildInfoRow(
             Icons.calendar_today,
-            'Date & Time',
+            context.l10n.dateAndTime,
             '${detail.formattedDate} at ${detail.formattedTime}',
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             isOnline ? Icons.video_call : Icons.business,
-            'Mode',
-            isOnline ? 'Online Interview' : 'On-site Interview',
+            context.l10n.modeLabel,
+            isOnline ? context.l10n.onlineInterview : context.l10n.onsiteInterview,
           ),
           // For online: show platform with join meeting button
           if (isOnline) ...[
@@ -339,7 +340,7 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
               const SizedBox(height: 12),
               _buildInfoRow(
                 Icons.pin_drop,
-                'Location',
+                context.l10n.locationLabel2,
                 detail.interviewLocation!,
               ),
             ],
@@ -350,7 +351,7 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
             const SizedBox(height: 12),
             _buildInfoRow(
               Icons.info_outline,
-              'Interview Info',
+              context.l10n.interviewInfoInfo,
               detail.interviewInfo!,
             ),
           ],
@@ -383,9 +384,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Job Information',
-            style: TextStyle(
+          Text(
+            context.l10n.jobInformation2,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -405,28 +406,28 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
             const Divider(),
             const SizedBox(height: AppConstants.defaultPadding),
           ],
-          _buildInfoRow(Icons.location_on, 'Location', job.location),
+          _buildInfoRow(Icons.location_on, context.l10n.locationLabel2, job.location),
           const SizedBox(height: 12),
-          _buildInfoRow(Icons.work, 'Job Type', job.jobType),
+          _buildInfoRow(Icons.work, context.l10n.jobType2, job.jobType),
           const SizedBox(height: 12),
-          _buildInfoRow(Icons.currency_rupee, 'Salary', salaryText),
+          _buildInfoRow(Icons.currency_rupee, context.l10n.salaryLabel2, salaryText),
           if (job.experienceRequired.isNotEmpty) ...[
             const SizedBox(height: 12),
             _buildInfoRow(
               Icons.trending_up,
-              'Experience',
+              context.l10n.experienceReq,
               job.experienceRequired,
             ),
           ],
           if (job.skillsRequired.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.code, 'Skills Required', job.skillsRequired),
+            _buildInfoRow(Icons.code, context.l10n.skillsRequired2, job.skillsRequired),
           ],
           if (job.noOfVacancies > 0) ...[
             const SizedBox(height: 12),
             _buildInfoRow(
               Icons.people,
-              'Vacancies',
+              context.l10n.vacanciesLabel2,
               job.noOfVacancies.toString(),
             ),
           ],
@@ -456,9 +457,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Company Information',
-            style: TextStyle(
+          Text(
+            context.l10n.companyInformation2,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -467,12 +468,12 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
           const SizedBox(height: AppConstants.defaultPadding),
           _buildInfoRow(
             Icons.business,
-            'Company Name',
+            context.l10n.companyName2,
             _capitalizeFirst(company.companyName),
           ),
           if (company.companyAddress.isNotEmpty) ...[
             const SizedBox(height: 12),
-            _buildInfoRow(Icons.location_on, 'Address', company.companyAddress),
+            _buildInfoRow(Icons.location_on, context.l10n.addressLabel2, company.companyAddress),
           ],
         ],
       ),
@@ -498,9 +499,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Interview Panel',
-            style: TextStyle(
+          Text(
+            context.l10n.interviewPanel,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -595,9 +596,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Application Information',
-            style: TextStyle(
+          Text(
+            context.l10n.applicationInfo2,
+            style: const TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
               color: AppConstants.textPrimaryColor,
@@ -606,14 +607,14 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
           const SizedBox(height: AppConstants.defaultPadding),
           _buildInfoRow(
             Icons.description,
-            'Application Status',
+            context.l10n.applicationStatus2,
             application.status[0].toUpperCase() +
                 application.status.substring(1),
           ),
           const SizedBox(height: 12),
           _buildInfoRow(
             Icons.calendar_today,
-            'Applied On',
+            context.l10n.appliedOn2,
             _formatDate(application.appliedAt),
           ),
           if (application.coverLetter != null &&
@@ -621,9 +622,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
             const SizedBox(height: 12),
             const Divider(),
             const SizedBox(height: 12),
-            const Text(
-              'Your Cover Letter',
-              style: TextStyle(
+            Text(
+              context.l10n.yourCoverLetter,
+              style: const TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.w600,
                 color: AppConstants.textPrimaryColor,
@@ -714,9 +715,9 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Platform',
-                style: TextStyle(
+              Text(
+                context.l10n.platformLabel,
+                style: const TextStyle(
                   fontSize: 12,
                   color: AppConstants.textSecondaryColor,
                   fontWeight: FontWeight.w500,
@@ -739,7 +740,7 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
                     ElevatedButton.icon(
                       onPressed: () => _launchUrl(link),
                       icon: const Icon(Icons.video_call, size: 16),
-                      label: const Text('Join Meeting'),
+                      label: Text(context.l10n.joinMeetingBtn),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppConstants.successColor,
                         foregroundColor: Colors.white,
@@ -771,12 +772,12 @@ class _InterviewDetailScreenState extends State<InterviewDetailScreen> {
         await launchUrl(uri, mode: LaunchMode.externalApplication);
       } else {
         if (mounted) {
-          TopSnackBar.showError(context, message: 'Could not open: $url');
+          TopSnackBar.showError(context, message: context.l10n.couldNotOpenUrl(url));
         }
       }
     } catch (e) {
       if (mounted) {
-        TopSnackBar.showError(context, message: 'Error opening link: $e');
+        TopSnackBar.showError(context, message: context.l10n.errorOpeningLink(e.toString()));
       }
     }
   }

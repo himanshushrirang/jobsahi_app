@@ -25,6 +25,7 @@ import '../bloc/banner_event.dart';
 import '../bloc/banner_state.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/widgets/loaders/jobsahi_loader.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -95,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       onPressed: () {
                         context.read<HomeBloc>().add(const LoadHomeDataEvent());
                       },
-                      child: const Text('Retry'),
+                      child: Text(context.l10n.retry),
                     ),
                   ],
                 ),
@@ -362,10 +363,8 @@ class _HomePageState extends State<HomePage>
                   return const Scaffold(
                     backgroundColor: Colors.white,
                     body: Center(
-                      child: JobsahiLoader(
-                        size: 50,
-                        strokeWidth: 4,
-                        showMessage: false,
+                      child: CircularProgressIndicator(
+                        color: AppConstants.secondaryColor,
                       ),
                     ),
                   );
@@ -393,9 +392,9 @@ class _HomePageState extends State<HomePage>
                         return Stack(
                           children: <Widget>[
                             CustomTabStructure(
-                              tabs: const <TabConfig>[
-                                TabConfig(title: 'All Jobs'),
-                                TabConfig(title: 'Saved Jobs'),
+                              tabs: <TabConfig>[
+                                TabConfig(title: context.l10n.allJobs),
+                                TabConfig(title: context.l10n.savedJobs),
                               ],
                               tabContents: <Widget>[
                                 _buildAllJobsTab(),
@@ -628,7 +627,7 @@ class _HomePageState extends State<HomePage>
           return ListView.separated(
             controller: _driveSummaryScrollController,
             scrollDirection: Axis.horizontal,
-            physics: const _SnappingScrollPhysics(itemSize: _driveCardStep),
+            physics: _SnappingScrollPhysics(itemSize: _driveCardStep),
             padding: const EdgeInsets.symmetric(
               horizontal: AppConstants.defaultPadding,
               vertical: 10,
@@ -871,8 +870,8 @@ class _HomePageState extends State<HomePage>
                   height: MediaQuery.of(context).size.height * 0.6,
                   child: EmptyStateWidget(
                     icon: Icons.search_off,
-                    title: 'No jobs found',
-                    subtitle: 'Try adjusting your search or filters',
+                    title: context.l10n.noJobsFound,
+                    subtitle: context.l10n.adjustSearchFilters,
                     actionButton: hasActiveFilters
                         ? ElevatedButton(
                             onPressed: () {
@@ -893,7 +892,7 @@ class _HomePageState extends State<HomePage>
                                 ),
                               ),
                             ),
-                            child: const Text('Clear All'),
+                            child: Text(context.l10n.clearAll),
                           )
                         : null,
                   ),
@@ -1048,7 +1047,7 @@ class _HomePageState extends State<HomePage>
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
             child: Text(
-              'Page $currentPage of $totalPages',
+              context.l10n.pageInfo(currentPage, totalPages),
               style: TextStyle(
                 fontSize: 14,
                 color: AppConstants.textSecondaryColor,
@@ -1278,7 +1277,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'salary',
-                        'Salary',
+                        context.l10n.salary,
                         Icons.attach_money_outlined,
                       ),
                       const SizedBox(width: 12),
@@ -1286,7 +1285,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'location',
-                        'Location',
+                        context.l10n.location,
                         Icons.location_on_outlined,
                       ),
                       const SizedBox(width: 12),
@@ -1294,7 +1293,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'job_type',
-                        'Job Type',
+                        context.l10n.jobType,
                         Icons.work_outline,
                       ),
                       const SizedBox(width: 12),
@@ -1302,7 +1301,7 @@ class _HomePageState extends State<HomePage>
                         context,
                         state,
                         'work_mode',
-                        'Work Mode',
+                        context.l10n.workMode,
                         Icons.business,
                       ),
                       SizedBox(width: AppConstants.defaultPadding),
@@ -1366,7 +1365,7 @@ class _HomePageState extends State<HomePage>
             // Truncate to 15 characters with ellipsis
             Flexible(
               child: Text(
-                _truncateText(activeValue ?? label, 15),
+                _truncateText(activeValue != null ? _getTranslatedOption(context, activeValue) : label, 15),
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: isActive ? Colors.white : AppConstants.primaryColor,
@@ -1426,6 +1425,64 @@ class _HomePageState extends State<HomePage>
         );
       },
     );
+  }
+
+  String _getTranslatedOption(BuildContext context, String option) {
+    final l10n = context.l10n;
+    switch (option) {
+      case 'All':
+        return l10n.optionAll;
+      case 'Full-Time':
+        return l10n.optionFullTime;
+      case 'Part-Time':
+        return l10n.optionPartTime;
+      case 'Internship':
+        return l10n.optionInternship;
+      case 'Remote':
+        return l10n.optionRemote;
+      case 'On-site':
+        return l10n.optionOnSite;
+      case '₹0 - ₹10K':
+        return l10n.salaryRange1;
+      case '₹10K - ₹15K':
+        return l10n.salaryRange2;
+      case '₹15K - ₹20K':
+        return l10n.salaryRange3;
+      case '₹20K - ₹30K':
+        return l10n.salaryRange4;
+      case 'Above ₹30K':
+        return l10n.salaryRange5;
+      case 'Pune':
+        return l10n.cityPune;
+      case 'Nagpur':
+        return l10n.cityNagpur;
+      case 'Mumbai':
+        return l10n.cityMumbai;
+      case 'Delhi':
+        return l10n.cityDelhi;
+      case 'Noida':
+        return l10n.cityNoida;
+      case 'Gurgaon':
+        return l10n.cityGurgaon;
+      case 'Bengaluru':
+        return l10n.cityBengaluru;
+      case 'Hyderabad':
+        return l10n.cityHyderabad;
+      case 'Chennai':
+        return l10n.cityChennai;
+      case 'Kolkata':
+        return l10n.cityKolkata;
+      case 'Ahmedabad':
+        return l10n.cityAhmedabad;
+      case 'Surat':
+        return l10n.citySurat;
+      case 'Indore':
+        return l10n.cityIndore;
+      case 'Jaipur':
+        return l10n.cityJaipur;
+      default:
+        return option;
+    }
   }
 }
 
@@ -1500,7 +1557,7 @@ class _LiveCampusDriveCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text.rich(
                         TextSpan(
-                          text: 'Last date: ',
+                          text: '${context.l10n.lastDateLabel}: ',
                           style: TextStyle(
                             fontSize: 12,
                             color: AppConstants.textSecondaryColor,
@@ -1537,7 +1594,7 @@ class _LiveCampusDriveCard extends StatelessWidget {
                           BorderRadius.circular(AppConstants.smallBorderRadius),
                     ),
                   ),
-                  child: const Text('Apply Now'),
+                  child: Text(context.l10n.applyNow),
                 ),
               ],
             ),
@@ -1640,27 +1697,22 @@ class _FilterModalContentState extends State<_FilterModalContent> {
     for (final job in widget.jobs) {
       switch (widget.filterType) {
         case 'salary':
-          // Get unique salary ranges
           final salary = job['salary']?.toString();
           if (salary != null && salary.isNotEmpty) {
             options.add(salary);
           }
           break;
         case 'location':
-          // Get unique locations
           final location = job['location']?.toString();
           if (location != null && location.isNotEmpty) {
             options.add(location);
           }
           break;
         case 'job_type':
-          // Get unique job types (Full-Time, Part-Time, Internship)
-          final jobType =
-              job['job_type_display']?.toString() ??
+          final jobType = job['job_type_display']?.toString() ??
               job['job_type']?.toString() ??
               '';
           if (jobType.isNotEmpty) {
-            // Normalize job types
             final normalizedType = jobType.toLowerCase();
             if (normalizedType.contains('full')) {
               options.add('Full-Time');
@@ -1672,7 +1724,6 @@ class _FilterModalContentState extends State<_FilterModalContent> {
           }
           break;
         case 'work_mode':
-          // Get work mode (Remote, On-site)
           final isRemote = job['is_remote'] ?? false;
           if (isRemote) {
             options.add('Remote');
@@ -1682,19 +1733,16 @@ class _FilterModalContentState extends State<_FilterModalContent> {
           break;
       }
     }
-
     return options.toList()..sort();
   }
 
   List<String> getPredefinedOptions() {
-    // Return predefined options based on filter type (same as courses section pattern)
     switch (widget.filterType) {
       case 'job_type':
         return ['All', 'Full-Time', 'Part-Time', 'Internship'];
       case 'work_mode':
         return ['All', 'Remote', 'On-site'];
       case 'location':
-        // Fixed list of major Indian cities relevant for ITI/technical jobs
         return [
           'All',
           'Pune',
@@ -1713,7 +1761,6 @@ class _FilterModalContentState extends State<_FilterModalContent> {
           'Jaipur',
         ];
       case 'salary':
-        // Show user-friendly salary ranges instead of raw salary text
         return [
           'All',
           '₹0 - ₹10K',
@@ -1723,14 +1770,12 @@ class _FilterModalContentState extends State<_FilterModalContent> {
           'Above ₹30K',
         ];
       default:
-        // For dynamic filters (fields, salary, location), use getFilterOptions
         return [];
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    // Use predefined options if available, otherwise use dynamic options
     final predefinedOptions = getPredefinedOptions();
     final dynamicOptions = getFilterOptions();
     final options = predefinedOptions.isNotEmpty
@@ -1754,7 +1799,6 @@ class _FilterModalContentState extends State<_FilterModalContent> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Handle bar
           Center(
             child: Container(
               width: 40,
@@ -1767,7 +1811,7 @@ class _FilterModalContentState extends State<_FilterModalContent> {
           ),
           const SizedBox(height: 20),
           Text(
-            'Select ${widget.label}',
+            context.l10n.selectOption(widget.label),
             style: const TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.bold,
@@ -1783,19 +1827,18 @@ class _FilterModalContentState extends State<_FilterModalContent> {
               itemCount: options.length,
               itemBuilder: (context, index) {
                 final option = options[index];
-                final isSelected =
-                    option == currentSelectedValue ||
+                final isSelected = option == currentSelectedValue ||
                     (option == 'All' && currentSelectedValue == null);
 
                 return InkWell(
                   onTap: () {
                     final valueToApply = option == 'All' ? null : option;
                     context.read<HomeBloc>().add(
-                      ApplyFilterEvent(
-                        filterType: widget.filterType,
-                        filterValue: valueToApply,
-                      ),
-                    );
+                          ApplyFilterEvent(
+                            filterType: widget.filterType,
+                            filterValue: valueToApply,
+                          ),
+                        );
                     Navigator.pop(context);
                   },
                   borderRadius: BorderRadius.circular(12),
@@ -1825,7 +1868,7 @@ class _FilterModalContentState extends State<_FilterModalContent> {
                         const SizedBox(width: 16),
                         Expanded(
                           child: Text(
-                            option,
+                            _getTranslatedOption(context, option),
                             style: TextStyle(
                               fontSize: 16,
                               color: isSelected
@@ -1848,6 +1891,64 @@ class _FilterModalContentState extends State<_FilterModalContent> {
       ),
     );
   }
+
+  String _getTranslatedOption(BuildContext context, String option) {
+    final l10n = context.l10n;
+    switch (option) {
+      case 'All':
+        return l10n.optionAll;
+      case 'Full-Time':
+        return l10n.optionFullTime;
+      case 'Part-Time':
+        return l10n.optionPartTime;
+      case 'Internship':
+        return l10n.optionInternship;
+      case 'Remote':
+        return l10n.optionRemote;
+      case 'On-site':
+        return l10n.optionOnSite;
+      case '₹0 - ₹10K':
+        return l10n.salaryRange1;
+      case '₹10K - ₹15K':
+        return l10n.salaryRange2;
+      case '₹15K - ₹20K':
+        return l10n.salaryRange3;
+      case '₹20K - ₹30K':
+        return l10n.salaryRange4;
+      case 'Above ₹30K':
+        return l10n.salaryRange5;
+      case 'Pune':
+        return l10n.cityPune;
+      case 'Nagpur':
+        return l10n.cityNagpur;
+      case 'Mumbai':
+        return l10n.cityMumbai;
+      case 'Delhi':
+        return l10n.cityDelhi;
+      case 'Noida':
+        return l10n.cityNoida;
+      case 'Gurgaon':
+        return l10n.cityGurgaon;
+      case 'Bengaluru':
+        return l10n.cityBengaluru;
+      case 'Hyderabad':
+        return l10n.cityHyderabad;
+      case 'Chennai':
+        return l10n.cityChennai;
+      case 'Kolkata':
+        return l10n.cityKolkata;
+      case 'Ahmedabad':
+        return l10n.cityAhmedabad;
+      case 'Surat':
+        return l10n.citySurat;
+      case 'Indore':
+        return l10n.cityIndore;
+      case 'Jaipur':
+        return l10n.cityJaipur;
+      default:
+        return option;
+    }
+  }
 }
 
 /// Bottom Navigation Screen Widgets
@@ -1857,7 +1958,8 @@ class _FilterModalContentState extends State<_FilterModalContent> {
 class _SnappingScrollPhysics extends ScrollPhysics {
   final double itemSize;
 
-  const _SnappingScrollPhysics({required this.itemSize, super.parent});
+  const _SnappingScrollPhysics({required this.itemSize, ScrollPhysics? parent})
+      : super(parent: parent);
 
   @override
   _SnappingScrollPhysics applyTo(ScrollPhysics? ancestor) {
