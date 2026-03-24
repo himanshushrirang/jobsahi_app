@@ -531,7 +531,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           storedName != null &&
           storedName.isNotEmpty) {
         userProfile['name'] = storedName;
-        debugPrint('✅ [ProfileBloc] Using name from AppPreferences: $storedName');
+        debugPrint(
+          '✅ [ProfileBloc] Using name from AppPreferences: $storedName',
+        );
       }
 
       if ((userProfile['email'] == null ||
@@ -2006,13 +2008,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final tradeRaw = (userProfile['trade']?.toString() ?? '').trim();
     final roles = _normalizeStringList(tradeRaw);
 
-    final firstExp = details.experience.isNotEmpty ? details.experience.first : null;
+    final firstExp = details.experience.isNotEmpty
+        ? details.experience.first
+        : null;
     final firstExpStartDate = (firstExp != null ? firstExp['startDate'] : null)
         ?.toString()
         .trim();
     final years = (firstExpStartDate ?? '').isNotEmpty
         ? firstExpStartDate
-        : _extractYearsOfExperience(firstExp != null ? firstExp['description'] : null);
+        : _extractYearsOfExperience(
+            firstExp != null ? firstExp['description'] : null,
+          );
 
     return ProfileBuilderState(
       name: (userProfile['name']?.toString() ?? '').trim(),
@@ -2024,7 +2030,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       education: details.education.isNotEmpty
           ? (details.education.first['qualification']?.toString() ?? '').trim()
           : null,
-      experienceLevel: details.experience.isNotEmpty ? 'Experienced' : 'Fresher',
+      experienceLevel: details.experience.isNotEmpty
+          ? 'Experienced'
+          : 'Fresher',
       selectedRoles: roles,
       preferredCity: locationParts.isNotEmpty ? locationParts.first : null,
       preferredLocality: locationParts.length > 1 ? locationParts[1] : null,
@@ -2043,7 +2051,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ) {
     final userProfile = Map<String, dynamic>.from(cached['userProfile'] ?? {});
     final skills = List<String>.from(cached['skills'] ?? []);
-    final education = List<Map<String, dynamic>>.from(cached['education'] ?? []);
+    final education = List<Map<String, dynamic>>.from(
+      cached['education'] ?? [],
+    );
     final experience = List<Map<String, dynamic>>.from(
       cached['experience'] ?? [],
     );
@@ -2105,8 +2115,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       companyName: firstExp?.companyName,
       jobTitle: firstExp?.position,
       yearsOfExperience: years,
-      resumeFileName:
-          (profile.documents.resume?.isNotEmpty ?? false)
+      resumeFileName: (profile.documents.resume?.isNotEmpty ?? false)
           ? profile.documents.resume!.split('/').last
           : null,
       isSubmitting: false,
@@ -2147,8 +2156,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       return 'Experience level is required';
     }
 
-    final isExperienced = (state.experienceLevel ?? '').trim().toLowerCase() ==
-            'experienced' ||
+    final isExperienced =
+        (state.experienceLevel ?? '').trim().toLowerCase() == 'experienced' ||
         state.experienceLevel == 'अनुभवी';
     if (!isExperienced && state.selectedRoles.isEmpty) {
       return 'Please select at least one role';
@@ -2259,9 +2268,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       }
     }
 
-    final normalizedExperience = (state.experienceLevel ?? '').trim().toLowerCase();
+    final normalizedExperience = (state.experienceLevel ?? '')
+        .trim()
+        .toLowerCase();
     final isExperienced =
-        normalizedExperience == 'experienced' || state.experienceLevel == 'अनुभवी';
+        normalizedExperience == 'experienced' ||
+        state.experienceLevel == 'अनुभवी';
     if (isExperienced &&
         ((state.companyName ?? '').trim().isNotEmpty ||
             (state.jobTitle ?? '').trim().isNotEmpty ||
@@ -2288,8 +2300,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         : (existingLanguages.isNotEmpty
               ? existingLanguages
               : const ['Hindi', 'English']);
-    final jobTypeToSend =
-        (state.experienceLevel ?? '').trim().isNotEmpty
+    final jobTypeToSend = (state.experienceLevel ?? '').trim().isNotEmpty
         ? state.experienceLevel
         : (existingProfile?.professionalInfo.jobType ?? '');
 
@@ -2318,10 +2329,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final payload = <String, dynamic>{
       'personal_info': personalInfo,
       'professional_info': professionalInfo,
-      // Keep existing social links when profile builder runs.
       'social_links': socialLinksPayload,
       'additional_info': {
-        'bio': existingProfile?.additionalInfo.bio ?? '',
+        'bio': '',
         'preferred_roles': state.selectedRoles,
         'preferred_city': state.preferredCity ?? '',
         'preferred_locality': state.preferredLocality ?? '',
@@ -2329,10 +2339,14 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       },
     };
 
-    final effectiveResumeUrl =
-        (resumeUrl ?? existingProfile?.documents.resume ?? '').trim();
-    if (effectiveResumeUrl.isNotEmpty) {
-      payload['documents'] = {'resume': effectiveResumeUrl};
+    /// contact_info bhi bhejo taki contact_phone DB me save ho
+    if (state.mobile.trim().isNotEmpty) {
+      payload['contact_info'] = {'contact_phone': state.mobile.trim()};
+    }
+
+    /// documents me resume bhejo taki resume DB me save ho
+    if (resumeUrl != null && resumeUrl.trim().isNotEmpty) {
+      payload['documents'] = {'resume': resumeUrl.trim()};
     }
 
     return payload;
@@ -2387,7 +2401,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         }
 
         final data = result['data'] as Map<String, dynamic>?;
-        uploadedResumeUrl = data?['resume_url'] as String?;
+        uploadedResumeUrl =
+            data?['resume_url'] as String? ??
+            data?['url'] as String? ??
+            data?['file_url'] as String? ??
+            data?['resume'] as String?;
+        debugPrint('🟣 Resume upload result data: $data');
+        debugPrint('🟣 uploadedResumeUrl: $uploadedResumeUrl');
       }
 
       final payload = await _buildProfileBuilderPayload(
