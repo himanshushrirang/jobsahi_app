@@ -49,6 +49,23 @@ class AppRoutes {
   /// Learning center - courses overview
   static const String learning = '/learning';
 
+  /// Feed discovery / landing (inside main shell — bottom nav visible)
+  static const String feedLanding = '/feed/landing';
+
+  /// Reels-style full-screen feed viewer
+  static const String feedReels = '/feed/reels';
+
+  /// Build feed reels route with optional start index and category filter.
+  static String feedReelsWith({int initialIndex = 0, String? categoryId}) {
+    final q = <String, String>{
+      if (initialIndex > 0) 'initialIndex': '$initialIndex',
+      if (categoryId != null && categoryId.isNotEmpty) 'categoryId': categoryId,
+    };
+    if (q.isEmpty) return feedReels;
+    final qStr = q.entries.map((e) => '${e.key}=${Uri.encodeComponent(e.value)}').join('&');
+    return '$feedReels?$qStr';
+  }
+
   /// Application tracker
   static const String applicationTracker = '/application-tracker';
 

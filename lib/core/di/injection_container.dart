@@ -15,6 +15,8 @@ import '../../features/feedback/bloc/feedback_bloc.dart';
 import '../../features/feedback/repository/feedback_repository.dart';
 import '../../features/campus_drive/bloc/campus_drive_bloc.dart';
 import '../../features/campus_drive/repository/campus_drive_repository.dart';
+import '../../features/feed/bloc/feed_bloc.dart';
+import '../../features/feed/repository/feed_repository.dart';
 import '../../shared/services/api_service.dart';
 import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
@@ -86,6 +88,11 @@ void _registerBlocs() {
   sl.registerFactory<CampusDriveBloc>(
     () => CampusDriveBloc(repository: sl<CampusDriveRepository>()),
   );
+
+  // Feed (student content)
+  sl.registerLazySingleton<FeedBloc>(
+    () => FeedBloc(feedRepository: sl<FeedRepository>()),
+  );
 }
 
 /// Register all repositories
@@ -124,6 +131,10 @@ void _registerRepositories() {
   // Campus Drive repositories
   sl.registerLazySingleton<CampusDriveRepository>(
     () => CampusDriveRepositoryImpl(apiService: sl<ApiService>()),
+  );
+
+  sl.registerLazySingleton<FeedRepository>(
+    () => FeedRepositoryImpl(apiService: sl<ApiService>()),
   );
 
   // Message repositories

@@ -924,5 +924,16 @@
   "experienceRequired": "Experience",
   "vacancies": "Vacancies",
   "status": "Status",
-  "more": "more"
+  "more": "more",
+  "feed": "Feed",
+  "feedLoading": "Loading feed…",
+  "feedEmpty": "No posts to show",
+  "feedDiscoverTitle": "Discover",
+  "feedWatchNow": "Watch",
+  "feedPopularVideos": "Popular videos",
+  "feedLatest": "Latest",
+  "feedEmptyTitle": "No feed posts yet",
+  "feedEmptySubtitle": "Pull to refresh or check back later for new updates.",
+  "feedCategoryAll": "All",
+  "feedSearchHint": "Search captions…"
 }

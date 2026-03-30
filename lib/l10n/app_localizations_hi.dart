@@ -2175,4 +2175,38 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get more => 'अधिक';
+
+  @override
+  String get feed => 'फ़ीड';
+
+  @override
+  String get feedLoading => 'फ़ीड लोड हो रही है…';
+
+  @override
+  String get feedEmpty => 'दिखाने के लिए कोई पोस्ट नहीं';
+
+  @override
+  String get feedDiscoverTitle => 'खोजें';
+
+  @override
+  String get feedWatchNow => 'देखें';
+
+  @override
+  String get feedPopularVideos => 'लोकप्रिय वीडियो';
+
+  @override
+  String get feedLatest => 'नवीनतम';
+
+  @override
+  String get feedEmptyTitle => 'अभी कोई फ़ीड पोस्ट नहीं';
+
+  @override
+  String get feedEmptySubtitle =>
+      'रीफ़्रेश करें या बाद में नए अपडेट के लिए देखें।';
+
+  @override
+  String get feedCategoryAll => 'सभी';
+
+  @override
+  String get feedSearchHint => 'कैप्शन खोजें…';
 }

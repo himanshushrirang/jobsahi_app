@@ -587,6 +587,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
     return Column(
       children: [
         _buildOptionTile(
+          icon: Icons.dynamic_feed_outlined,
+          title: context.l10n.feed,
+          onTap: () {
+            context.push(AppRoutes.feedLanding);
+          },
+        ),
+        _buildOptionTile(
           icon: Icons.help_outline,
           title: context.l10n.faqs,
           onTap: () {

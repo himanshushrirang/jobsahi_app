@@ -87,6 +87,9 @@ dependencies:
   # Cache network images for performance
   cached_network_image: ^3.4.1
 
+  # Short video / reels playback
+  video_player: ^2.9.2
+
   # PDF generation for CV download
   pdf: ^3.11.1
   

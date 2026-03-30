@@ -107,6 +107,7 @@ class AppConstants {
   static const String applicationsLabel = 'Job Status';
   static const String messagesLabel = 'Messages';
   static const String profileLabel = 'Profile';
+  static const String feedLabel = 'Feed';
 
   /// Form Labels
   static const String emailLabel = 'Email';
@@ -222,7 +223,9 @@ class AppConstants {
   // static const String baseUrl = 'http://localhost/jobsahi-API/api/';
 
   /// Production server base URL
-  static const String baseUrl = 'https://jobsahi.com/api';
+  // static const String baseUrl = 'https://jobsahi.com/api';
+  static const String baseUrl =
+      'https://magenta-buffalo-115920.hostingersite.com/api';
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';
@@ -263,6 +266,15 @@ class AppConstants {
 
   // Feedback
   static const String feedbackEndpoint = '/student/feedback.php';
+
+  // Student feed (admin-managed posts: image / video / PDF)
+  static const String getFeedPostsEndpoint = '/student/get_feed_posts.php';
+  static const String getFeedCategoriesEndpoint =
+      '/student/get_feed_categories.php';
+  static const String feedLikeEndpoint = '/student/like_feed_post.php';
+  static const String feedSaveEndpoint = '/student/save_feed_post.php';
+  static const String feedShareEndpoint = '/student/share_feed_post.php';
+  static const String feedViewEndpoint = '/student/view_feed_post.php';
 
   // Interviews
   static const String scheduleInterviewEndpoint = '/interviews/schedule.php';

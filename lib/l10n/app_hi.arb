@@ -872,5 +872,16 @@
   "experienceRequired": "अनुभव",
   "vacancies": "रिक्तियां",
   "status": "स्थिति",
-  "more": "अधिक"
+  "more": "अधिक",
+  "feed": "फ़ीड",
+  "feedLoading": "फ़ीड लोड हो रही है…",
+  "feedEmpty": "दिखाने के लिए कोई पोस्ट नहीं",
+  "feedDiscoverTitle": "खोजें",
+  "feedWatchNow": "देखें",
+  "feedPopularVideos": "लोकप्रिय वीडियो",
+  "feedLatest": "नवीनतम",
+  "feedEmptyTitle": "अभी कोई फ़ीड पोस्ट नहीं",
+  "feedEmptySubtitle": "रीफ़्रेश करें या बाद में नए अपडेट के लिए देखें।",
+  "feedCategoryAll": "सभी",
+  "feedSearchHint": "कैप्शन खोजें…"
 }
