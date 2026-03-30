@@ -4123,6 +4123,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'more'**
   String get more;
+
+  /// No description provided for @feed.
+  ///
+  /// In en, this message translates to:
+  /// **'Feed'**
+  String get feed;
+
+  /// No description provided for @feedLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading feed…'**
+  String get feedLoading;
+
+  /// No description provided for @feedEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts to show'**
+  String get feedEmpty;
+
+  /// No description provided for @feedDiscoverTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discover'**
+  String get feedDiscoverTitle;
+
+  /// No description provided for @feedWatchNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch'**
+  String get feedWatchNow;
+
+  /// No description provided for @feedPopularVideos.
+  ///
+  /// In en, this message translates to:
+  /// **'Popular videos'**
+  String get feedPopularVideos;
+
+  /// No description provided for @feedLatest.
+  ///
+  /// In en, this message translates to:
+  /// **'Latest'**
+  String get feedLatest;
+
+  /// No description provided for @feedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No feed posts yet'**
+  String get feedEmptyTitle;
+
+  /// No description provided for @feedEmptySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pull to refresh or check back later for new updates.'**
+  String get feedEmptySubtitle;
+
+  /// No description provided for @feedCategoryAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get feedCategoryAll;
+
+  /// No description provided for @feedSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search captions…'**
+  String get feedSearchHint;
 }
 
 class _AppLocalizationsDelegate

@@ -2166,4 +2166,38 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get more => 'more';
+
+  @override
+  String get feed => 'Feed';
+
+  @override
+  String get feedLoading => 'Loading feed…';
+
+  @override
+  String get feedEmpty => 'No posts to show';
+
+  @override
+  String get feedDiscoverTitle => 'Discover';
+
+  @override
+  String get feedWatchNow => 'Watch';
+
+  @override
+  String get feedPopularVideos => 'Popular videos';
+
+  @override
+  String get feedLatest => 'Latest';
+
+  @override
+  String get feedEmptyTitle => 'No feed posts yet';
+
+  @override
+  String get feedEmptySubtitle =>
+      'Pull to refresh or check back later for new updates.';
+
+  @override
+  String get feedCategoryAll => 'All';
+
+  @override
+  String get feedSearchHint => 'Search captions…';
 }

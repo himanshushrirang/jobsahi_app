@@ -80,6 +80,10 @@ import '../../features/campus_drive/views/campus_drive_list.dart';
 import '../../features/campus_drive/views/campus_drive_details.dart';
 import '../../features/campus_drive/views/application_details_screen.dart';
 
+// Feed
+import '../../features/feed/views/feed_landing_screen.dart';
+import '../../features/feed/views/feed_reels_screen.dart';
+
 // Import data classes
 import '../../shared/data/job_data.dart';
 
@@ -375,6 +379,11 @@ class AppRouter {
             builder: (context, state) => const HomeScreen(),
           ),
           GoRoute(
+            path: '/feed/landing',
+            name: 'feedLanding',
+            builder: (context, state) => const FeedLandingScreen(),
+          ),
+          GoRoute(
             path: '/learning',
             name: 'learning',
             builder: (context, state) => const LearningCenterPage(),
@@ -406,6 +415,18 @@ class AppRouter {
                 const ProfileDetailsScreen(isFromBottomNavigation: true),
           ),
         ],
+      ),
+
+      // ==================== FEED (full-screen reels — outside shell) ====================
+      GoRoute(
+        path: AppRoutes.feedReels,
+        name: 'feedReels',
+        builder: (context, state) {
+          final idx =
+              int.tryParse(state.uri.queryParameters['initialIndex'] ?? '0') ??
+              0;
+          return FeedReelsScreen(initialIndex: idx);
+        },
       ),
 
       // ==================== PROFILE ROUTES ====================
