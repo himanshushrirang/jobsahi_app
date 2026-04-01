@@ -61,6 +61,7 @@ dependencies:
   # Location services
   geolocator: ^10.1.0
   permission_handler: ^11.2.0
+  confetti: ^0.7.0
   
   # URL launcher for opening system settings
   url_launcher: ^6.2.5

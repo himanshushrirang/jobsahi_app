@@ -47,12 +47,8 @@ class CustomBottomNavigation extends StatelessWidget {
         label: context.l10n.feed,
       ),
       BottomNavigationBarItem(
-        icon: Icon(currentIndex == 2 ? Icons.school : Icons.school_outlined),
-        label: context.l10n.courses,
-      ),
-      BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 3
+          currentIndex == 2
               ? Icons.business_center
               : Icons.business_center_outlined,
         ),
@@ -60,12 +56,12 @@ class CustomBottomNavigation extends StatelessWidget {
       ),
       BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 4 ? Icons.assignment : Icons.assignment_outlined,
+          currentIndex == 3 ? Icons.assignment : Icons.assignment_outlined,
         ),
         label: context.l10n.tracker,
       ),
       BottomNavigationBarItem(
-        icon: Icon(currentIndex == 5 ? Icons.person : Icons.person_outline),
+        icon: Icon(currentIndex == 4 ? Icons.person : Icons.person_outline),
         label: context.l10n.profile,
       ),
     ];

@@ -2882,6 +2882,276 @@ abstract class AppLocalizations {
   /// **'Completion Breakdown'**
   String get completionBreakdown;
 
+  /// No description provided for @upload.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload'**
+  String get upload;
+
+  /// No description provided for @noFileSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'No file selected'**
+  String get noFileSelected;
+
+  /// No description provided for @profileBuilderStep1Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Information'**
+  String get profileBuilderStep1Title;
+
+  /// No description provided for @profileBuilderStep1Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell us about yourself'**
+  String get profileBuilderStep1Sub;
+
+  /// No description provided for @profileBuilderNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Name'**
+  String get profileBuilderNameLabel;
+
+  /// No description provided for @profileBuilderNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get profileBuilderNameHint;
+
+  /// No description provided for @profileBuilderMobileLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile Number'**
+  String get profileBuilderMobileLabel;
+
+  /// No description provided for @profileBuilderMobileHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your mobile number'**
+  String get profileBuilderMobileHint;
+
+  /// No description provided for @profileBuilderAddSkill.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a skill (e.g. Welding)'**
+  String get profileBuilderAddSkill;
+
+  /// No description provided for @profileBuilderEducationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Education'**
+  String get profileBuilderEducationTitle;
+
+  /// No description provided for @profileBuilderStep2Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Role'**
+  String get profileBuilderStep2Title;
+
+  /// No description provided for @profileBuilderStep2Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of job are you looking for?'**
+  String get profileBuilderStep2Sub;
+
+  /// No description provided for @profileBuilderExperienceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Experience Level'**
+  String get profileBuilderExperienceTitle;
+
+  /// No description provided for @profileBuilderSelectRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Role'**
+  String get profileBuilderSelectRole;
+
+  /// No description provided for @profileBuilderFresher.
+  ///
+  /// In en, this message translates to:
+  /// **'Fresher'**
+  String get profileBuilderFresher;
+
+  /// No description provided for @profileBuilderExperienced.
+  ///
+  /// In en, this message translates to:
+  /// **'Experienced'**
+  String get profileBuilderExperienced;
+
+  /// No description provided for @profileBuilderStep3Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Access'**
+  String get profileBuilderStep3Title;
+
+  /// No description provided for @profileBuilderStep3Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Location access is required for finding jobs near you'**
+  String get profileBuilderStep3Sub;
+
+  /// No description provided for @profileBuilderLocationGranted.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Access Granted'**
+  String get profileBuilderLocationGranted;
+
+  /// No description provided for @profileBuilderLocationUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'You can update your current location'**
+  String get profileBuilderLocationUpdate;
+
+  /// No description provided for @profileBuilderLocationAccessDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Your location helps us find the best jobs near you. This information is kept private.'**
+  String get profileBuilderLocationAccessDesc;
+
+  /// No description provided for @profileBuilderAllowLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow Location Access'**
+  String get profileBuilderAllowLocation;
+
+  /// No description provided for @profileBuilderUpdateLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Location'**
+  String get profileBuilderUpdateLocation;
+
+  /// No description provided for @profileBuilderSkipAndNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip and Next'**
+  String get profileBuilderSkipAndNext;
+
+  /// No description provided for @profileBuilderStep4Title.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred Location'**
+  String get profileBuilderStep4Title;
+
+  /// No description provided for @profileBuilderStep4Sub.
+  ///
+  /// In en, this message translates to:
+  /// **'Select where you want to work'**
+  String get profileBuilderStep4Sub;
+
+  /// No description provided for @profileBuilderUseCurrentLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Use current location'**
+  String get profileBuilderUseCurrentLocation;
+
+  /// No description provided for @profileBuilderDetectingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting your location...'**
+  String get profileBuilderDetectingLocation;
+
+  /// No description provided for @profileBuilderDetectedLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: {location}'**
+  String profileBuilderDetectedLocation(String location);
+
+  /// No description provided for @profileBuilderPreferredCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred City'**
+  String get profileBuilderPreferredCity;
+
+  /// No description provided for @profileBuilderPreferredArea.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred Area'**
+  String get profileBuilderPreferredArea;
+
+  /// No description provided for @profileBuilderCompleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Congratulations!'**
+  String get profileBuilderCompleteTitle;
+
+  /// No description provided for @profileBuilderCompleteSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Your profile is complete. Now find your dream job quickly.'**
+  String get profileBuilderCompleteSub;
+
+  /// No description provided for @profileBuilderStartJobSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Start Job Search'**
+  String get profileBuilderStartJobSearch;
+
+  /// No description provided for @profileBuilderFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'FINISH'**
+  String get profileBuilderFinish;
+
+  /// No description provided for @profileBuilderSubmitting.
+  ///
+  /// In en, this message translates to:
+  /// **'Submitting...'**
+  String get profileBuilderSubmitting;
+
+  /// No description provided for @tradeMechanical.
+  ///
+  /// In en, this message translates to:
+  /// **'Mechanical'**
+  String get tradeMechanical;
+
+  /// No description provided for @tradeElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical'**
+  String get tradeElectrical;
+
+  /// No description provided for @tradeCivil.
+  ///
+  /// In en, this message translates to:
+  /// **'Civil Trades'**
+  String get tradeCivil;
+
+  /// No description provided for @tradeWelder.
+  ///
+  /// In en, this message translates to:
+  /// **'Welder'**
+  String get tradeWelder;
+
+  /// No description provided for @tradeMachineOperator.
+  ///
+  /// In en, this message translates to:
+  /// **'Machine Operator'**
+  String get tradeMachineOperator;
+
+  /// No description provided for @tradeElectrician.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrician'**
+  String get tradeElectrician;
+
+  /// No description provided for @eduITI.
+  ///
+  /// In en, this message translates to:
+  /// **'ITI'**
+  String get eduITI;
+
+  /// No description provided for @eduDiploma.
+  ///
+  /// In en, this message translates to:
+  /// **'Diploma'**
+  String get eduDiploma;
+
+  /// No description provided for @eduPolytechnic.
+  ///
+  /// In en, this message translates to:
+  /// **'Polytechnic'**
+  String get eduPolytechnic;
+
   /// No description provided for @cgpa.
   ///
   /// In en, this message translates to:
@@ -3073,12 +3343,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add Education'**
   String get addEducation;
-
-  /// No description provided for @noFileSelected.
-  ///
-  /// In en, this message translates to:
-  /// **'No file selected'**
-  String get noFileSelected;
 
   /// No description provided for @uploadCertificate.
   ///

@@ -1511,6 +1511,147 @@ class AppLocalizationsEn extends AppLocalizations {
   String get completionBreakdown => 'Completion Breakdown';
 
   @override
+  String get upload => 'Upload';
+
+  @override
+  String get noFileSelected => 'No file selected';
+
+  @override
+  String get profileBuilderStep1Title => 'Basic Information';
+
+  @override
+  String get profileBuilderStep1Sub => 'Tell us about yourself';
+
+  @override
+  String get profileBuilderNameLabel => 'Full Name';
+
+  @override
+  String get profileBuilderNameHint => 'Enter your full name';
+
+  @override
+  String get profileBuilderMobileLabel => 'Mobile Number';
+
+  @override
+  String get profileBuilderMobileHint => 'Enter your mobile number';
+
+  @override
+  String get profileBuilderAddSkill => 'Add a skill (e.g. Welding)';
+
+  @override
+  String get profileBuilderEducationTitle => 'Education';
+
+  @override
+  String get profileBuilderStep2Title => 'Job Role';
+
+  @override
+  String get profileBuilderStep2Sub => 'What kind of job are you looking for?';
+
+  @override
+  String get profileBuilderExperienceTitle => 'Experience Level';
+
+  @override
+  String get profileBuilderSelectRole => 'Select Role';
+
+  @override
+  String get profileBuilderFresher => 'Fresher';
+
+  @override
+  String get profileBuilderExperienced => 'Experienced';
+
+  @override
+  String get profileBuilderStep3Title => 'Location Access';
+
+  @override
+  String get profileBuilderStep3Sub =>
+      'Location access is required for finding jobs near you';
+
+  @override
+  String get profileBuilderLocationGranted => 'Location Access Granted';
+
+  @override
+  String get profileBuilderLocationUpdate =>
+      'You can update your current location';
+
+  @override
+  String get profileBuilderLocationAccessDesc =>
+      'Your location helps us find the best jobs near you. This information is kept private.';
+
+  @override
+  String get profileBuilderAllowLocation => 'Allow Location Access';
+
+  @override
+  String get profileBuilderUpdateLocation => 'Update Location';
+
+  @override
+  String get profileBuilderSkipAndNext => 'Skip and Next';
+
+  @override
+  String get profileBuilderStep4Title => 'Preferred Location';
+
+  @override
+  String get profileBuilderStep4Sub => 'Select where you want to work';
+
+  @override
+  String get profileBuilderUseCurrentLocation => 'Use current location';
+
+  @override
+  String get profileBuilderDetectingLocation => 'Detecting your location...';
+
+  @override
+  String profileBuilderDetectedLocation(String location) {
+    return 'Detected: $location';
+  }
+
+  @override
+  String get profileBuilderPreferredCity => 'Preferred City';
+
+  @override
+  String get profileBuilderPreferredArea => 'Preferred Area';
+
+  @override
+  String get profileBuilderCompleteTitle => 'Congratulations!';
+
+  @override
+  String get profileBuilderCompleteSub =>
+      'Your profile is complete. Now find your dream job quickly.';
+
+  @override
+  String get profileBuilderStartJobSearch => 'Start Job Search';
+
+  @override
+  String get profileBuilderFinish => 'FINISH';
+
+  @override
+  String get profileBuilderSubmitting => 'Submitting...';
+
+  @override
+  String get tradeMechanical => 'Mechanical';
+
+  @override
+  String get tradeElectrical => 'Electrical';
+
+  @override
+  String get tradeCivil => 'Civil Trades';
+
+  @override
+  String get tradeWelder => 'Welder';
+
+  @override
+  String get tradeMachineOperator => 'Machine Operator';
+
+  @override
+  String get tradeElectrician => 'Electrician';
+
+  @override
+  String get eduITI => 'ITI';
+
+  @override
+  String get eduDiploma => 'Diploma';
+
+  @override
+  String get eduPolytechnic => 'Polytechnic';
+
+  @override
   String get cgpa => 'CGPA/Percentage';
 
   @override
@@ -1606,9 +1747,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get addEducation => 'Add Education';
-
-  @override
-  String get noFileSelected => 'No file selected';
 
   @override
   String get uploadCertificate => 'Upload Certificate';

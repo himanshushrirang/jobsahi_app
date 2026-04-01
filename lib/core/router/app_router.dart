@@ -213,11 +213,8 @@ class AppRouter {
       // Location permission screen should only be reachable after completing
       // Profile Builder Step 3 (passed via query param).
       if (path == AppRoutes.locationPermission) {
-        final fromProfileBuilder =
-            state.uri.queryParameters['fromProfileBuilder'] == 'true';
-        if (!fromProfileBuilder) {
-          return AppRoutes.profileBuilderStep1;
-        }
+        // Allow location permission for testing
+        return null;
       }
 
       // Validate dynamic id segments for known patterns
@@ -482,7 +479,13 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.profileBuilderStep3,
         name: 'profileBuilderStep3',
-        builder: (context, state) => const ProfileBuilderStep3Screen(),
+        builder: (context, state) => const LocationPermissionScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.profileBuilderStep4,
+        name: 'profileBuilderStep4',
+        builder: (context, state) => const ProfileBuilderStep4Screen(),
       ),
 
       GoRoute(
