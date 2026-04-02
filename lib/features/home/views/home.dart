@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -10,6 +11,7 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/navigation_helper.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/custom_tab_structure.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/widgets/cards/job_card.dart';
 import '../../../shared/widgets/activity_tracker.dart';
 import '../../../shared/services/home_cache_service.dart';
@@ -23,6 +25,11 @@ import '../bloc/home_state.dart';
 import '../bloc/banner_bloc.dart';
 import '../bloc/banner_event.dart';
 import '../bloc/banner_state.dart';
+import '../bloc/notice_bloc.dart';
+import '../bloc/notice_event.dart';
+import '../bloc/notice_state.dart';
+import '../models/notice_popup.dart';
+import '../widgets/notice_popup_card.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../shared/widgets/loaders/jobsahi_loader.dart';
 import '../../../core/extensions/localization_extension.dart';
@@ -66,6 +73,9 @@ class _HomeScreenState extends State<HomeScreen> {
           providers: [
             BlocProvider(
               create: (context) => BannerBloc()..add(const LoadBannersEvent()),
+            ),
+            BlocProvider(
+              create: (context) => NoticeBloc(),
             ),
             BlocProvider.value(value: context.read<HomeBloc>()),
           ],
@@ -132,6 +142,11 @@ class _HomePageState extends State<HomePage>
   late AnimationController _skeletonController;
   bool _allImagesPreloaded = false;
   bool _isUserHolding = false;
+  NoticePopup? _activeNotice;
+  bool _noticeVisible = false;
+  bool _noticeHandledThisSession = false;
+  bool _noticeLoadRequested = false;
+  Timer? _noticeTimer;
 
   /// Campus drive summary strip: auto-scroll + manual scroll (timer pauses when user drags)
   ScrollController? _driveSummaryScrollController;
@@ -292,6 +307,7 @@ class _HomePageState extends State<HomePage>
     _driveSummaryScrollTimer?.cancel();
     _driveSummaryResumeTimer?.cancel();
     _bannerController?.dispose();
+    _noticeTimer?.cancel();
     if (_driveSummaryScrollController != null &&
         _driveSummaryScrollController!.hasClients &&
         _driveSummaryScrollListenerAdded) {
@@ -328,6 +344,23 @@ class _HomePageState extends State<HomePage>
               _startBannerTimer();
               // Preload all banner images in background
               _preloadBannerImages(state.banners);
+            }
+          },
+        ),
+        BlocListener<NoticeBloc, NoticeState>(
+          listener: (context, state) async {
+            if (state is NoticeLoaded &&
+                !_noticeHandledThisSession &&
+                state.notice != null) {
+              await _maybeShowNotice(state.notice!);
+            }
+          },
+        ),
+        BlocListener<HomeBloc, HomeState>(
+          listener: (context, state) {
+            if (!_noticeLoadRequested && state is HomeLoaded) {
+              _noticeLoadRequested = true;
+              context.read<NoticeBloc>().add(const LoadActiveNoticeEvent());
             }
           },
         ),
@@ -449,17 +482,47 @@ class _HomePageState extends State<HomePage>
 
                 return SafeArea(
                   child: KeyboardDismissWrapper(
-                    child: Container(
-                      color: Colors.white,
-                      child: NestedScrollView(
-                        headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-                          return <Widget>[
-                            SliverToBoxAdapter(child: _buildBanner()),
-                            SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
-                          ];
-                        },
-                        body: bodyWidget,
-                      ),
+                    child: Stack(
+                      children: [
+                        Container(
+                          color: Colors.white,
+                          child: NestedScrollView(
+                            headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+                              return <Widget>[
+                                SliverToBoxAdapter(child: _buildBanner()),
+                                SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
+                              ];
+                            },
+                            body: bodyWidget,
+                          ),
+                        ),
+                        if (_activeNotice != null)
+                          Positioned.fill(
+                            child: IgnorePointer(
+                              ignoring: !_noticeVisible,
+                              child: Center(
+                                child: AnimatedSlide(
+                                  duration: const Duration(milliseconds: 280),
+                                  curve: Curves.easeInOut,
+                                  offset: _noticeVisible
+                                      ? Offset.zero
+                                      : const Offset(0, 0.08),
+                                  child: AnimatedOpacity(
+                                    duration: const Duration(milliseconds: 240),
+                                    opacity: _noticeVisible ? 1 : 0,
+                                    child: NoticePopupCard(
+                                      notice: _activeNotice!,
+                                      onClose: _dismissNotice,
+                                      onOpenLink: _activeNotice!.hasLink
+                                          ? () => _openNoticeLink(_activeNotice!.link!)
+                                          : null,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 );
@@ -486,6 +549,65 @@ class _HomePageState extends State<HomePage>
       } else {
         context.read<HomeBloc>().add(SaveJobEvent(jobId: jobId));
       }
+    }
+  }
+
+  Future<void> _maybeShowNotice(NoticePopup notice) async {
+    _noticeHandledThisSession = true;
+    final appPrefs = AppPreferences.instance;
+    final alreadyShown = await appPrefs.hasShownNoticeForCurrentSession();
+    if (alreadyShown) return;
+    if (!mounted) return;
+    _showNotice(notice);
+    await appPrefs.markNoticeShownForCurrentSession();
+  }
+
+  void _showNotice(NoticePopup notice) {
+    _noticeTimer?.cancel();
+    setState(() {
+      _activeNotice = notice;
+      _noticeVisible = true;
+    });
+
+    _noticeTimer = Timer(const Duration(seconds: 10), _dismissNotice);
+  }
+
+  void _dismissNotice() {
+    if (!mounted || !_noticeVisible) return;
+    _noticeTimer?.cancel();
+    setState(() {
+      _noticeVisible = false;
+    });
+    Future<void>.delayed(const Duration(milliseconds: 280), () {
+      if (!mounted) return;
+      setState(() {
+        _activeNotice = null;
+      });
+    });
+  }
+
+  Future<void> _openNoticeLink(String link) async {
+    if (link.trim().isEmpty) return;
+    try {
+      String urlToLaunch = link.trim();
+      if (!urlToLaunch.startsWith('http://') &&
+          !urlToLaunch.startsWith('https://')) {
+        urlToLaunch = 'https://$urlToLaunch';
+      }
+
+      final uri = Uri.parse(urlToLaunch);
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched) {
+        await launchUrl(uri, mode: LaunchMode.platformDefault);
+      }
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not open notice link')),
+      );
     }
   }
 
