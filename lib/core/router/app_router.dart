@@ -479,13 +479,14 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.profileBuilderStep3,
         name: 'profileBuilderStep3',
-        builder: (context, state) => const LocationPermissionScreen(),
+        builder: (context, state) => const ProfileBuilderStep3Screen(),
       ),
 
       GoRoute(
         path: AppRoutes.profileBuilderStep4,
         name: 'profileBuilderStep4',
-        builder: (context, state) => const ProfileBuilderStep4Screen(),
+        // Backward-compatible alias to the current final builder step screen.
+        builder: (context, state) => const ProfileBuilderStep3Screen(),
       ),
 
       GoRoute(
