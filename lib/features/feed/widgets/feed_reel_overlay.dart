@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../core/utils/app_constants.dart';
 import '../bloc/feed_bloc.dart';
 import '../bloc/feed_event.dart';
 import '../models/feed_models.dart';
@@ -25,7 +26,7 @@ class FeedReelOverlay extends StatelessWidget {
         children: [
           Positioned(
             right: 8,
-            bottom: 100,
+            bottom: 110,
             child: Column(
               children: [
                 if (post.mediaType == FeedMediaType.video)
@@ -38,7 +39,7 @@ class FeedReelOverlay extends StatelessWidget {
                 _circleIcon(
                   icon: post.likedByMe ? Icons.favorite : Icons.favorite_border,
                   label: _fmt(post.likesCount),
-                  color: post.likedByMe ? Colors.redAccent : Colors.white,
+                  color: post.likedByMe ? Colors.redAccent : AppConstants.primaryColor,
                   onTap: () => context.read<FeedBloc>().add(
                         ToggleFeedLikeEvent(post.id),
                       ),
@@ -47,7 +48,7 @@ class FeedReelOverlay extends StatelessWidget {
                 _circleIcon(
                   icon: post.savedByMe ? Icons.bookmark : Icons.bookmark_border,
                   label: _fmt(post.savesCount),
-                  color: Colors.white,
+                  color: post.savedByMe ? AppConstants.primaryColor : Colors.black87,
                   onTap: () => context.read<FeedBloc>().add(
                         ToggleFeedSaveEvent(post.id),
                       ),
@@ -72,10 +73,17 @@ class FeedReelOverlay extends StatelessWidget {
             bottom: 24,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
                   if (post.categoryName != null &&
                       post.categoryName!.trim().isNotEmpty)
                     Container(
@@ -84,7 +92,7 @@ class FeedReelOverlay extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.35),
+                        color: AppConstants.primaryColor.withValues(alpha: 0.3),
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
@@ -147,6 +155,7 @@ class FeedReelOverlay extends StatelessWidget {
               ),
             ),
           ),
+          ),
         ],
       ),
     );
@@ -180,8 +189,9 @@ class FeedReelOverlay extends StatelessWidget {
     return Column(
       children: [
         Material(
-          color: Colors.black.withValues(alpha: 0.35),
+          color: Colors.white.withValues(alpha: 0.92),
           shape: const CircleBorder(),
+          elevation: 1,
           child: InkWell(
             customBorder: const CircleBorder(),
             onTap: onTap,
@@ -195,7 +205,7 @@ class FeedReelOverlay extends StatelessWidget {
         Text(
           label,
           style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.92),
+            color: Colors.white.withValues(alpha: 0.97),
             fontSize: 11,
             fontWeight: FontWeight.w600,
             shadows: const [
