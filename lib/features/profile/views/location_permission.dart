@@ -14,6 +14,9 @@ import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
 import '../../../shared/services/location_service.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../shared/widgets/location_permission_dialog.dart';
+import 'profile_builder_steps.dart';
+import '../../../core/extensions/localization_extension.dart';
 
 class LocationPermissionScreen extends StatelessWidget {
   final bool isFromCurrentLocation;
@@ -108,64 +111,68 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
 
             return Scaffold(
               body: Container(
-                decoration: BoxDecoration(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      AppConstants.cardBackgroundColor,
-                      AppConstants.cardBackgroundColor.withValues(alpha: 0.95),
-                    ],
+                    colors: [Color(0xFF0B537D), Colors.white, Colors.white],
                   ),
                 ),
                 child: SafeArea(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return SingleChildScrollView(
-                        child: ConstrainedBox(
-                          constraints: BoxConstraints(
-                            minHeight: constraints.maxHeight,
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: AppConstants.largePadding,
-                              vertical: AppConstants.largePadding,
+                  child: Column(
+                    children: [
+                      const SizedBox(height: AppConstants.smallPadding + 4),
+                      const ProfileBuilderHeader(currentStep: 3, totalSteps: 4),
+                      const SizedBox(height: AppConstants.defaultPadding + 4),
+                      Expanded(
+                        child: BackgroundLayers(
+                          child: MainCardContainer(
+                            title: hasPermission
+                                ? context.l10n.profileBuilderLocationGranted
+                                : context.l10n.profileBuilderStep3Title,
+                            subtitle: hasPermission
+                                ? context.l10n.profileBuilderLocationUpdate
+                                : context.l10n.profileBuilderStep3Sub,
+                            content: SingleChildScrollView(
+                              child: Column(
+                                children: [
+                                  const SizedBox(height: 10),
+                                  _buildLocationIcon(),
+                                  const SizedBox(height: 24),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 24,
+                                    ),
+                                    child: Text(
+                                      context.l10n.profileBuilderLocationAccessDesc,
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 15,
+                                        color: AppConstants.textSecondaryColor
+                                            .withValues(alpha: 0.7),
+                                        height: 1.5,
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
+                            actions: Column(
                               children: [
-                                const SizedBox(height: 40),
-
-                                // Location icon image
-                                _buildLocationIcon(),
-                                const SizedBox(height: 40),
-
-                                // Main question
-                                _buildMainQuestion(hasPermission),
-                                const SizedBox(height: 16),
-
-                                // Description text
-                                _buildDescription(hasPermission),
-                                const SizedBox(height: 50),
-
-                                // Allow location access button
                                 _buildAllowLocationButton(
                                   context,
                                   isProcessing,
                                   hasPermission,
                                 ),
-                                const SizedBox(height: 20),
-
-                                // Skip button for users who don't want to grant location permission
+                                const SizedBox(height: 16),
                                 _buildSkipButton(context, isProcessing),
-
-                                const SizedBox(height: 40),
                               ],
                             ),
                           ),
                         ),
-                      );
-                    },
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -361,7 +368,7 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
   ) {
     return Container(
       width: double.infinity,
-      height: 56,
+      height: 48,
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
@@ -399,8 +406,8 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
               )
             : Text(
                 hasPermission
-                    ? 'Update Location'
-                    : AppConstants.allowLocationAccess,
+                    ? context.l10n.profileBuilderUpdateLocation
+                    : context.l10n.profileBuilderAllowLocation,
                 style: const TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w700,
@@ -439,9 +446,20 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
       debugPrint('🔵 GPS service enabled: $serviceEnabled');
 
       if (permission != PermissionStatus.granted) {
-        debugPrint('❌ Permission not granted - requesting...');
+        debugPrint('🔵 Showing custom location permission dialog first...');
+        final userAgreed = await LocationPermissionDialog.showLocationPermissionDialog(context);
+        
+        if (!userAgreed) {
+          debugPrint('❌ User clicked Not Now on custom dialog');
+          if (context.mounted) {
+            context.read<ProfileBloc>().add(const LocationPermissionDeniedEvent());
+          }
+          return;
+        }
+
+        debugPrint('❌ Permission not granted - requesting native permission...');
         final requestResult = await Permission.location.request();
-        debugPrint('🔵 Permission request result: $requestResult');
+        debugPrint('🔵 Native permission request result: $requestResult');
       }
 
       if (!serviceEnabled) {
@@ -527,7 +545,7 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
               );
               // Navigate immediately without waiting
               if (context.mounted) {
-                context.go(AppRoutes.home);
+                context.go(AppRoutes.profileBuilderStep4);
               }
             } else {
               debugPrint('❌ Location flow failed');
@@ -595,7 +613,7 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
             );
             // Navigate immediately without waiting
             if (context.mounted) {
-              context.go(AppRoutes.home);
+              context.go(AppRoutes.profileBuilderStep4);
             }
           } else {
             debugPrint('❌ Location flow failed, showing error dialog');
@@ -670,13 +688,13 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
       if (context.mounted) {
         context.read<ProfileBloc>().add(const LocationPermissionDeniedEvent());
 
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.profileBuilderStep4);
       }
     } catch (e) {
       // Even if there's an error, emit denied state and navigate to home
       if (context.mounted) {
         context.read<ProfileBloc>().add(const LocationPermissionDeniedEvent());
-        context.go(AppRoutes.home);
+        context.go(AppRoutes.profileBuilderStep4);
       }
     }
   }
@@ -712,8 +730,8 @@ class _LocationPermissionViewState extends State<_LocationPermissionView>
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text(
-              'Skip for now',
+            child: Text(
+              context.l10n.profileBuilderSkipAndNext,
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w600,

@@ -594,6 +594,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           },
         ),
         _buildOptionTile(
+          icon: Icons.school_outlined,
+          title: context.l10n.courses,
+          onTap: () {
+            context.push(AppRoutes.learning);
+          },
+        ),
+        _buildOptionTile(
           icon: Icons.help_outline,
           title: context.l10n.faqs,
           onTap: () {

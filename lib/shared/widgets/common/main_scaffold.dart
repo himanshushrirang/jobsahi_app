@@ -111,9 +111,6 @@ class _MainScaffoldState extends State<MainScaffold> {
           onMenuPressed: () => _openMenuFromScreen(context, 1),
         );
       case 2:
-        // Learning tab - show search bar with back and filter buttons
-        return _buildLearningCenterAppBar(context, currentIndex);
-      case 3:
         // Campus Drive tab - show hamburger menu like home
         return CustomAppBar(
           showMenuButton: true,
@@ -125,15 +122,15 @@ class _MainScaffoldState extends State<MainScaffold> {
               color: AppConstants.textPrimaryColor,
             ),
           ),
-          onMenuPressed: () => _openMenuFromScreen(context, 3),
+          onMenuPressed: () => _openMenuFromScreen(context, 2),
         );
-      case 4:
+      case 3:
         // Application Tracker tab - show title with back button
         return TabAppBar(
           title: context.l10n.jobStatus,
           onBackPressed: () => _handleBackPress(context, currentIndex),
         );
-      case 5:
+      case 4:
         // Profile tab - show title with back button
         return TabAppBar(
           title: context.l10n.profileDetails,
@@ -151,14 +148,12 @@ class _MainScaffoldState extends State<MainScaffold> {
       index = 0;
     else if (path.startsWith('/feed/landing'))
       index = 1;
-    else if (path.startsWith('/learning'))
-      index = 2;
     else if (path.startsWith('/campus-drive'))
-      index = 3;
+      index = 2;
     else if (path.startsWith('/application-tracker'))
-      index = 4;
+      index = 3;
     else if (path.startsWith('/profile'))
-      index = 5;
+      index = 4;
     else
       index = 0; // Default to home
 
@@ -181,7 +176,7 @@ class _MainScaffoldState extends State<MainScaffold> {
       case 1:
         sourceRoute = 'feed';
         break;
-      case 3:
+      case 2:
         sourceRoute = 'campus-drive';
         break;
       default:

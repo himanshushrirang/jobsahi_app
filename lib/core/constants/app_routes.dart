@@ -96,7 +96,10 @@ class AppRoutes {
   /// Profile builder step 3
   static const String profileBuilderStep3 = '/profile/builder/step3';
 
-  /// Profile builder completion (shown after step 3)
+  /// Profile builder step 4
+  static const String profileBuilderStep4 = '/profile/builder/step4';
+
+  /// Profile builder completion (shown after step 4)
   static const String profileBuilderComplete = '/profile/builder/complete';
 
 

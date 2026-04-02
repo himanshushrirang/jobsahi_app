@@ -1518,6 +1518,147 @@ class AppLocalizationsHi extends AppLocalizations {
   String get completionBreakdown => 'पूर्णता विवरण';
 
   @override
+  String get upload => 'अपलोड';
+
+  @override
+  String get noFileSelected => 'कोई फ़ाइल नहीं चुनी गई';
+
+  @override
+  String get profileBuilderStep1Title => 'सामान्य जानकारी';
+
+  @override
+  String get profileBuilderStep1Sub => 'अपने बारे में बताएं';
+
+  @override
+  String get profileBuilderNameLabel => 'पूरा नाम';
+
+  @override
+  String get profileBuilderNameHint => 'अपना पूरा नाम दर्ज करें';
+
+  @override
+  String get profileBuilderMobileLabel => 'मोबाइल नंबर';
+
+  @override
+  String get profileBuilderMobileHint => 'अपना मोबाइल नंबर दर्ज करें';
+
+  @override
+  String get profileBuilderAddSkill => 'कौशल जोड़ें (जैसे वेल्डिंग)';
+
+  @override
+  String get profileBuilderEducationTitle => 'शिक्षा';
+
+  @override
+  String get profileBuilderStep2Title => 'नौकरी की भूमिका';
+
+  @override
+  String get profileBuilderStep2Sub => 'आप किस तरह की नौकरी खोज रहे हैं?';
+
+  @override
+  String get profileBuilderExperienceTitle => 'अनुभव का स्तर';
+
+  @override
+  String get profileBuilderSelectRole => 'भूमिका चुनें';
+
+  @override
+  String get profileBuilderFresher => 'फ्रेशर';
+
+  @override
+  String get profileBuilderExperienced => 'अनुभवी';
+
+  @override
+  String get profileBuilderStep3Title => 'लोकेशन एक्सेस';
+
+  @override
+  String get profileBuilderStep3Sub =>
+      'आस-पास की नौकरियों के लिए लोकेशन एक्सेस जरूरी है';
+
+  @override
+  String get profileBuilderLocationGranted => 'लोकेशन एक्सेस मिली हुई है';
+
+  @override
+  String get profileBuilderLocationUpdate => 'आप अपनी लोकेशन अपडेट कर सकते हैं';
+
+  @override
+  String get profileBuilderLocationAccessDesc =>
+      'हम आपकी लोकेशन का उपयोग आपके क्षेत्र में उपलब्ध जॉब्स को दिखाने के लिए करते हैं। यह जानकारी सुरक्षित है।';
+
+  @override
+  String get profileBuilderAllowLocation => 'लोकेशन एक्सेस की अनुमति दें';
+
+  @override
+  String get profileBuilderUpdateLocation => 'लोकेशन अपडेट करें';
+
+  @override
+  String get profileBuilderSkipAndNext => 'छोड़ें और आगे बढ़ें';
+
+  @override
+  String get profileBuilderStep4Title => 'पसंदीदा लोकेशन';
+
+  @override
+  String get profileBuilderStep4Sub => 'चुनें कि आप कहाँ काम करना चाहते हैं';
+
+  @override
+  String get profileBuilderUseCurrentLocation => 'वर्तमान लोकेशन का उपयोग करें';
+
+  @override
+  String get profileBuilderDetectingLocation =>
+      'आपकी लोकेशन का पता लगाया जा रहा है...';
+
+  @override
+  String profileBuilderDetectedLocation(String location) {
+    return 'पता चला: $location';
+  }
+
+  @override
+  String get profileBuilderPreferredCity => 'पसंदीदा शहर';
+
+  @override
+  String get profileBuilderPreferredArea => 'पसंदीदा क्षेत्र';
+
+  @override
+  String get profileBuilderCompleteTitle => 'बधाई हो!';
+
+  @override
+  String get profileBuilderCompleteSub =>
+      'आपकी प्रोफ़ाइल पूरी हो गई है। अब जल्दी अपनी मनपसंद नौकरी पाएं।';
+
+  @override
+  String get profileBuilderStartJobSearch => 'नौकरी देखना शुरू करें';
+
+  @override
+  String get profileBuilderFinish => 'पूर्ण';
+
+  @override
+  String get profileBuilderSubmitting => 'सबमिट हो रहा है...';
+
+  @override
+  String get tradeMechanical => 'मैकेनिकल';
+
+  @override
+  String get tradeElectrical => 'इलेक्ट्रिकल';
+
+  @override
+  String get tradeCivil => 'सिविल ट्रेड्स';
+
+  @override
+  String get tradeWelder => 'वेल्डर';
+
+  @override
+  String get tradeMachineOperator => 'मशीन ऑपरेटर';
+
+  @override
+  String get tradeElectrician => 'इलेक्ट्रीशियन';
+
+  @override
+  String get eduITI => 'आईटीआई';
+
+  @override
+  String get eduDiploma => 'डिप्लोमा';
+
+  @override
+  String get eduPolytechnic => 'पॉलिटेक्निक';
+
+  @override
   String get cgpa => 'सीजीपीए/प्रतिशत';
 
   @override
@@ -1613,9 +1754,6 @@ class AppLocalizationsHi extends AppLocalizations {
 
   @override
   String get addEducation => 'शिक्षा जोड़ें';
-
-  @override
-  String get noFileSelected => 'कोई फ़ाइल नहीं चुनी गई';
 
   @override
   String get uploadCertificate => 'प्रमाणपत्र अपलोड करें';

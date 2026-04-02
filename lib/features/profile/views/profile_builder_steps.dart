@@ -833,7 +833,8 @@ class _ProfileBuilderStep2View extends StatefulWidget {
   const _ProfileBuilderStep2View();
 
   @override
-  State<_ProfileBuilderStep2View> createState() => _ProfileBuilderStep2ViewState();
+  State<_ProfileBuilderStep2View> createState() =>
+      _ProfileBuilderStep2ViewState();
 }
 
 class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
@@ -1003,7 +1004,9 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
         final isExperienced = exp == 'Experienced' || exp == 'अनुभवी';
         final title = exp == null
             ? 'Select experience'
-            : (isExperienced ? 'Work experience details' : 'Select your interest');
+            : (isExperienced
+                  ? 'Work experience details'
+                  : 'Select your interest');
 
         final subtitle = exp == null
             ? 'Choose your experience first'
@@ -1011,9 +1014,13 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                   ? 'Add company, designation and from date'
                   : 'Pick roles you are interested in');
 
-        final canContinue = exp != null && (isExperienced
-            ? companyName.isNotEmpty && designation.isNotEmpty && fromDate.isNotEmpty
-            : roles.isNotEmpty);
+        final canContinue =
+            exp != null &&
+            (isExperienced
+                ? companyName.isNotEmpty &&
+                      designation.isNotEmpty &&
+                      fromDate.isNotEmpty
+                : roles.isNotEmpty);
         return WillPopScope(
           onWillPop: () async {
             context.pop();
@@ -1152,7 +1159,8 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                   const SizedBox(height: 4),
                                   TextField(
                                     controller: _companyController,
-                                    textCapitalization: TextCapitalization.words,
+                                    textCapitalization:
+                                        TextCapitalization.words,
                                     decoration: InputDecoration(
                                       labelText: 'Company Name',
                                       border: OutlineInputBorder(
@@ -1161,12 +1169,14 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                         ),
                                       ),
                                     ),
-                                    onChanged: (_) => _emitWorkExperienceUpdate(),
+                                    onChanged: (_) =>
+                                        _emitWorkExperienceUpdate(),
                                   ),
                                   const SizedBox(height: 12),
                                   TextField(
                                     controller: _designationController,
-                                    textCapitalization: TextCapitalization.words,
+                                    textCapitalization:
+                                        TextCapitalization.words,
                                     decoration: InputDecoration(
                                       labelText: 'Designation',
                                       border: OutlineInputBorder(
@@ -1175,7 +1185,8 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                         ),
                                       ),
                                     ),
-                                    onChanged: (_) => _emitWorkExperienceUpdate(),
+                                    onChanged: (_) =>
+                                        _emitWorkExperienceUpdate(),
                                   ),
                                   const SizedBox(height: 12),
                                   InkWell(
@@ -1195,7 +1206,9 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                             : _fromDateController.text.trim(),
                                         style: TextStyle(
                                           color:
-                                              _fromDateController.text.trim().isEmpty
+                                              _fromDateController.text
+                                                  .trim()
+                                                  .isEmpty
                                               ? AppConstants.textSecondaryColor
                                               : AppConstants.textPrimaryColor,
                                           fontWeight: FontWeight.w600,
@@ -1460,7 +1473,8 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileBloc, ProfileState>(
       listenWhen: (previous, current) {
-        if (previous is! ProfileBuilderState || current is! ProfileBuilderState) {
+        if (previous is! ProfileBuilderState ||
+            current is! ProfileBuilderState) {
           return false;
         }
         return previous.submitSuccess != current.submitSuccess ||
