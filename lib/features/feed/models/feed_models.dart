@@ -8,6 +8,17 @@ String? _readString(Map<String, dynamic> json, List<String> keys) {
   return null;
 }
 
+bool? _readBoolLoose(dynamic v) {
+  if (v == null) return null;
+  if (v is bool) return v;
+  if (v is num) return v != 0;
+  final s = v.toString().trim().toLowerCase();
+  if (s.isEmpty) return null;
+  if (s == '1' || s == 'true' || s == 'yes' || s == 'y') return true;
+  if (s == '0' || s == 'false' || s == 'no' || s == 'n') return false;
+  return null;
+}
+
 /// Media type for feed posts (aligned with admin uploads).
 enum FeedMediaType { image, video, pdf, unknown }
 
@@ -144,6 +155,14 @@ class FeedPost extends Equatable {
     }
 
     final active = _boolAny(json, ['is_active', 'isActive', 'active']) ?? true;
+    final interaction =
+        (json['interaction'] is Map<String, dynamic>)
+            ? json['interaction'] as Map<String, dynamic>
+            : (json['user_interaction'] is Map<String, dynamic>)
+            ? json['user_interaction'] as Map<String, dynamic>
+            : (json['meta'] is Map<String, dynamic>)
+            ? json['meta'] as Map<String, dynamic>
+            : null;
 
     return FeedPost(
       id: id,
@@ -172,10 +191,35 @@ class FeedPost extends Equatable {
         _readString(json, ['created_at', 'createdAt', 'date']),
       ),
       likedByMe:
-          _boolAny(json, ['liked_by_me', 'liked', 'is_liked', 'likedByMe']) ??
+          _boolAny(json, [
+            'liked_by_me',
+            'liked',
+            'is_liked',
+            'likedByMe',
+            'user_liked',
+            'has_liked',
+            'liked_status',
+            'like_status',
+          ]) ??
+          _readBoolLoose(interaction?['liked']) ??
+          _readBoolLoose(interaction?['is_liked']) ??
+          _readBoolLoose(interaction?['like_status']) ??
           false,
       savedByMe:
-          _boolAny(json, ['saved_by_me', 'saved', 'is_saved', 'savedByMe']) ??
+          _boolAny(json, [
+            'saved_by_me',
+            'saved',
+            'is_saved',
+            'savedByMe',
+            'user_saved',
+            'has_saved',
+            'saved_status',
+            'save_status',
+            'bookmarked',
+          ]) ??
+          _readBoolLoose(interaction?['saved']) ??
+          _readBoolLoose(interaction?['is_saved']) ??
+          _readBoolLoose(interaction?['save_status']) ??
           false,
     );
   }
@@ -196,8 +240,8 @@ class FeedPost extends Equatable {
       if (v == null) continue;
       if (v is bool) return v;
       final s = v.toString().toLowerCase();
-      if (s == '1' || s == 'true') return true;
-      if (s == '0' || s == 'false') return false;
+      if (s == '1' || s == 'true' || s == 'yes' || s == 'y') return true;
+      if (s == '0' || s == 'false' || s == 'no' || s == 'n') return false;
     }
     return null;
   }

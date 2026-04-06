@@ -1,6 +1,8 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/api_service.dart';
 import '../models/feed_models.dart';
 
@@ -55,6 +57,50 @@ class FeedRepositoryImpl implements FeedRepository {
   FeedRepositoryImpl({required ApiService apiService}) : _api = apiService;
 
   final ApiService _api;
+  final AppPreferences _prefs = AppPreferences.instance;
+
+  Future<String> _cacheKey(String type) async {
+    final userId = await _prefs.getUserId();
+    final safeUser = (userId == null || userId.isEmpty) ? 'guest' : userId;
+    return 'feed_${type}_ids_$safeUser';
+  }
+
+  Future<Set<String>> _readCachedIds(String type) async {
+    final sp = await SharedPreferences.getInstance();
+    final key = await _cacheKey(type);
+    final raw = sp.getStringList(key) ?? const <String>[];
+    return raw.toSet();
+  }
+
+  Future<void> _writeCachedIds(String type, Set<String> ids) async {
+    final sp = await SharedPreferences.getInstance();
+    final key = await _cacheKey(type);
+    await sp.setStringList(key, ids.toList());
+  }
+
+  Future<List<FeedPost>> _applyInteractionCache(List<FeedPost> posts) async {
+    final likedIds = await _readCachedIds('liked');
+    final savedIds = await _readCachedIds('saved');
+    return posts.map((p) {
+      final liked = p.likedByMe || likedIds.contains(p.id);
+      final saved = p.savedByMe || savedIds.contains(p.id);
+      return p.copyWith(likedByMe: liked, savedByMe: saved);
+    }).toList();
+  }
+
+  Future<void> _cacheToggle({
+    required String type,
+    required String postId,
+    required bool active,
+  }) async {
+    final ids = await _readCachedIds(type);
+    if (active) {
+      ids.add(postId);
+    } else {
+      ids.remove(postId);
+    }
+    await _writeCachedIds(type, ids);
+  }
 
   @override
   Future<List<FeedPost>> fetchPosts({
@@ -93,7 +139,7 @@ class FeedRepositoryImpl implements FeedRepository {
           .where((p) => p.isActive && p.mediaUrl.isNotEmpty)
           .toList();
 
-      return posts;
+      return _applyInteractionCache(posts);
     } catch (e, st) {
       debugPrint('🔴 fetchPosts: $e\n$st');
       rethrow;
@@ -138,6 +184,7 @@ class FeedRepositoryImpl implements FeedRepository {
         },
       );
       final data = response.data;
+      await _cacheToggle(type: 'liked', postId: postId, active: !currentlyLiked);
       if (data is Map<String, dynamic>) {
         final inner = data['data'];
         if (inner is Map<String, dynamic>) {
@@ -164,6 +211,7 @@ class FeedRepositoryImpl implements FeedRepository {
         },
       );
       final data = response.data;
+      await _cacheToggle(type: 'saved', postId: postId, active: !currentlySaved);
       if (data is Map<String, dynamic>) {
         final inner = data['data'];
         if (inner is Map<String, dynamic>) {

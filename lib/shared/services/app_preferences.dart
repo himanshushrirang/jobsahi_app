@@ -13,6 +13,7 @@ class AppPreferences {
   static const String _userRoleKey = 'user_role';
   static const String _languageKey = 'app_language';
   static const String _hasSelectedLanguageKey = 'has_selected_language';
+  static const String _noticeShownTokenKey = 'notice_shown_token';
 
   static AppPreferences? _instance;
   static AppPreferences get instance => _instance ??= AppPreferences._internal();
@@ -179,6 +180,7 @@ class AppPreferences {
       _prefs!.remove(_userRoleKey),
       _prefs!.remove(_profileBuilderCompletedKey),
       _prefs!.remove(_profileBuilderCompletedUserIdKey),
+      _prefs!.remove(_noticeShownTokenKey),
     ]);
 
     return results.every((result) => result);
@@ -213,6 +215,7 @@ class AppPreferences {
       _prefs!.remove(_userRoleKey),
       _prefs!.remove(_profileBuilderCompletedKey),
       _prefs!.remove(_profileBuilderCompletedUserIdKey),
+      _prefs!.remove(_noticeShownTokenKey),
     ]);
 
     return results.every((result) => result);
@@ -254,6 +257,8 @@ class AppPreferences {
       setLoggedIn(true),
       // Fresh login starts as incomplete until verified/submitted.
       setProfileBuilderCompleted(false),
+      // New login session: allow notice popup again for this token/session.
+      _prefs!.remove(_noticeShownTokenKey),
       if (refreshToken != null) storeRefreshToken(refreshToken),
     ]);
 
@@ -284,5 +289,22 @@ class AppPreferences {
     if (currentUserId == null || currentUserId.isEmpty) return false;
 
     return completedForUserId == currentUserId;
+  }
+
+  /// Whether notice is already shown for the current auth session/token.
+  Future<bool> hasShownNoticeForCurrentSession() async {
+    if (_prefs == null) await initialize();
+    final token = await getToken();
+    if (token == null || token.isEmpty) return false;
+    final shownToken = _prefs!.getString(_noticeShownTokenKey);
+    return shownToken == token;
+  }
+
+  /// Mark notice as shown for the current auth session/token.
+  Future<bool> markNoticeShownForCurrentSession() async {
+    if (_prefs == null) await initialize();
+    final token = await getToken();
+    if (token == null || token.isEmpty) return false;
+    return _prefs!.setString(_noticeShownTokenKey, token);
   }
 }

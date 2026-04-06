@@ -134,20 +134,40 @@ class _FeedLandingScreenState extends State<FeedLandingScreen> {
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          context.l10n.feedDiscoverTitle,
-                          style: AppConstants.subheadingStyle,
+                  child: Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+                      gradient: LinearGradient(
+                        colors: [
+                          AppConstants.primaryColor,
+                          AppConstants.primaryColor.withValues(alpha: 0.82),
+                        ],
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.l10n.feedDiscoverTitle,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 17,
+                            ),
+                          ),
                         ),
-                      ),
-                      TextButton.icon(
-                        onPressed: () => _openReels(context),
-                        icon: const Icon(Icons.play_circle_fill_rounded),
-                        label: Text(context.l10n.feedWatchNow),
-                      ),
-                    ],
+                        TextButton.icon(
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppConstants.primaryColor,
+                            backgroundColor: Colors.white,
+                          ),
+                          onPressed: () => _openReels(context),
+                          icon: const Icon(Icons.play_circle_fill_rounded),
+                          label: Text(context.l10n.feedWatchNow),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
