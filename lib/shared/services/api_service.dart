@@ -6,6 +6,7 @@ import '../../features/courses/models/course.dart';
 import '../../features/profile/models/student_profile.dart';
 import '../../features/jobs/models/job_details_api_models.dart';
 import '../../features/profile/models/profile_update_response.dart';
+import '../../features/home/models/notice_popup.dart';
 import 'app_preferences.dart';
 import '../../features/jobs/models/job_application_response.dart';
 
@@ -859,6 +860,68 @@ extension BannerApi on ApiService {
           return List<Map<String, dynamic>>.from(data['data'] ?? []);
         }
         throw Exception(data['message'] ?? 'Failed to fetch banners');
+      }
+      throw Exception('Server error: ${response.statusCode}');
+    } catch (e) {
+      rethrow;
+    }
+  }
+}
+
+/// Notice API methods
+extension NoticeApi on ApiService {
+  /// Get active notices for popup
+  Future<List<NoticePopup>> getActiveNotices() async {
+    try {
+      final response = await get(AppConstants.activeNoticeEndpoint);
+      if (response.statusCode == 200) {
+        final raw = response.data;
+        late final Map<String, dynamic> data;
+        if (raw is Map<String, dynamic>) {
+          data = raw;
+        } else if (raw is String) {
+          data = jsonDecode(raw) as Map<String, dynamic>;
+        } else {
+          throw Exception('Unexpected notice response format');
+        }
+
+        final success =
+            data['success'] == true ||
+            data['status'] == true ||
+            data['status'] == 1;
+
+        if (!success) {
+          throw Exception(data['message']?.toString() ?? 'Failed to fetch notices');
+        }
+
+        final dynamic listData =
+            data['data'] ??
+            data['notices'] ??
+            (data['data'] is Map<String, dynamic>
+                ? (data['data'] as Map<String, dynamic>)['notices']
+                : null);
+
+        if (listData is! List) return const <NoticePopup>[];
+
+        return listData
+            .map((item) => item is Map<String, dynamic>
+                ? item
+                : Map<String, dynamic>.from(item as Map))
+            .where((item) {
+              // Defensive filtering: render only active notices if flag is present.
+              final rawActive = item['is_active'] ?? item['active'] ?? item['status'];
+              if (rawActive == null) return true;
+              final value = rawActive.toString().trim().toLowerCase();
+              return rawActive == true ||
+                  rawActive == 1 ||
+                  value == '1' ||
+                  value == 'true' ||
+                  value == 'active';
+            })
+            .map(NoticePopup.fromJson)
+            .where((notice) =>
+                notice.title.isNotEmpty || notice.description.isNotEmpty)
+            .toList();
       }
       throw Exception('Server error: ${response.statusCode}');
     } catch (e) {

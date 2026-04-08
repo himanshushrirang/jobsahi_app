@@ -89,7 +89,7 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
         await _handlePop();
       },
       child: Scaffold(
-        backgroundColor: Colors.black,
+        backgroundColor: AppConstants.backgroundColor,
         body: BlocConsumer<FeedBloc, FeedState>(
           listener: (context, state) {
             if (state is FeedReady && state.filteredPosts.isNotEmpty) {
@@ -175,11 +175,40 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
                     final post = posts[index];
                     final active = index == _current;
                     return Stack(
-                      fit: StackFit.expand,
                       children: [
-                        ColoredBox(
-                          color: Colors.black,
-                          child: _buildMedia(post, active),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(
+                              AppConstants.largeBorderRadius,
+                            ),
+                            child: Stack(
+                              fit: StackFit.expand,
+                              children: [
+                                ColoredBox(
+                                  color: Colors.black,
+                                  child: _buildMedia(post, active),
+                                ),
+                                // App-themed tint so feed feels native to Jobsahi.
+                                DecoratedBox(
+                                  decoration: BoxDecoration(
+                                    gradient: LinearGradient(
+                                      begin: Alignment.topCenter,
+                                      end: Alignment.bottomCenter,
+                                      colors: [
+                                        AppConstants.primaryColor.withValues(
+                                          alpha: 0.14,
+                                        ),
+                                        Colors.transparent,
+                                        Colors.black.withValues(alpha: 0.24),
+                                      ],
+                                      stops: const [0.0, 0.45, 1.0],
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         ),
                         FeedReelOverlay(
                           post: post,
@@ -194,10 +223,18 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
                 SafeArea(
                   child: Align(
                     alignment: Alignment.topLeft,
-                    child: IconButton(
-                      icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                      color: Colors.white,
-                      onPressed: _handlePop,
+                    child: Padding(
+                      padding: const EdgeInsets.only(left: 12, top: 4),
+                      child: Material(
+                        color: Colors.white.withValues(alpha: 0.9),
+                        shape: const CircleBorder(),
+                        elevation: 1,
+                        child: IconButton(
+                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+                          color: AppConstants.primaryColor,
+                          onPressed: _handlePop,
+                        ),
+                      ),
                     ),
                   ),
                 ),
