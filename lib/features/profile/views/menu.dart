@@ -401,6 +401,22 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
               ),
             ),
           ),
+          floatingActionButton: Padding(
+            padding: EdgeInsets.only(
+              bottom: MediaQuery.of(context).padding.bottom + 20,
+            ),
+            child: FloatingActionButton(
+              backgroundColor: AppConstants.primaryColor,
+              foregroundColor: Colors.white,
+              tooltip: 'Support Chat',
+              onPressed: () {
+                context.push(AppRoutes.supportChat);
+              },
+              child: const Icon(Icons.support_agent_rounded),
+            ),
+          ),
+          floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+          floatingActionButtonAnimator: FloatingActionButtonAnimator.scaling,
         ),
       ),
     );
@@ -619,6 +635,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           title: context.l10n.contactUs,
           onTap: () {
             context.push(AppRoutes.contactUs);
+          },
+        ),
+        _buildOptionTile(
+          icon: Icons.chat_bubble_outline,
+          title: 'Support Chat',
+          onTap: () {
+            context.push(AppRoutes.supportChat);
           },
         ),
         _buildOptionTile(
