@@ -169,6 +169,7 @@ class AppRoutes {
   /// About page
   static const String about = '/settings/about';
   static const String contactUs = '/settings/contact-us';
+  static const String supportChat = '/settings/support-chat';
 
   /// Help center
   static const String helpCenter = '/settings/help';

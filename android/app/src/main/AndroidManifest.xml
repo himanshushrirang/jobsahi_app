@@ -62,17 +62,7 @@
                 <data android:scheme="jobsahi" />
             </intent-filter>
             
-            <!-- Android App Links for https://jobsahi.com and https://www.jobsahi.com -->
-            <intent-filter android:autoVerify="true">
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <!-- Home and top-level pages -->
-                <data android:scheme="https" android:host="jobsahi.com" />
-                <data android:scheme="https" android:host="www.jobsahi.com" />
-            </intent-filter>
-
-            <!-- Specific deep links with path prefixes for validation by Play Services -->
+            <!-- Specific deep links with path prefixes - Only supported app routes -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -85,6 +75,13 @@
                 <!-- Courses and skill-test -->
                 <data android:scheme="https" android:host="jobsahi.com" android:pathPrefix="/courses/" />
                 <data android:scheme="https" android:host="jobsahi.com" android:pathPrefix="/skill-test/" />
+                <!-- www subdomain variants -->
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/jobs/details/" />
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/jobs/review/" />
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/jobs/company/" />
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/jobs/application/step/" />
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/courses/" />
+                <data android:scheme="https" android:host="www.jobsahi.com" android:pathPrefix="/skill-test/" />
             </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.

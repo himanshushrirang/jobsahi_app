@@ -55,6 +55,7 @@ import '../../features/profile/views/personalize_jobfeed.dart';
 import '../../features/settings/views/settings.dart';
 import '../../features/settings/views/about_page.dart';
 import '../../features/settings/views/contact_us.dart';
+import '../../features/support_chat/views/support_chat_page.dart';
 import '../../features/settings/views/feedback_page.dart';
 import '../../features/settings/views/faqs_page.dart';
 import '../../features/settings/views/help_center.dart';
@@ -789,6 +790,11 @@ class AppRouter {
         path: AppRoutes.contactUs,
         name: 'contactUs',
         builder: (context, state) => const ContactUsPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.supportChat,
+        name: 'supportChat',
+        builder: (context, state) => const SupportChatPage(),
       ),
 
       GoRoute(

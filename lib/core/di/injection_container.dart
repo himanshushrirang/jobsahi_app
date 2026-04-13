@@ -17,6 +17,8 @@ import '../../features/campus_drive/bloc/campus_drive_bloc.dart';
 import '../../features/campus_drive/repository/campus_drive_repository.dart';
 import '../../features/feed/bloc/feed_bloc.dart';
 import '../../features/feed/repository/feed_repository.dart';
+import '../../features/support_chat/bloc/support_chat_bloc.dart';
+import '../../features/support_chat/repository/support_chat_repository.dart';
 import '../../shared/services/api_service.dart';
 import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
@@ -93,6 +95,10 @@ void _registerBlocs() {
   sl.registerLazySingleton<FeedBloc>(
     () => FeedBloc(feedRepository: sl<FeedRepository>()),
   );
+
+  sl.registerLazySingleton<SupportChatBloc>(
+    () => SupportChatBloc(repository: sl<SupportChatRepository>()),
+  );
 }
 
 /// Register all repositories
@@ -135,6 +141,10 @@ void _registerRepositories() {
 
   sl.registerLazySingleton<FeedRepository>(
     () => FeedRepositoryImpl(apiService: sl<ApiService>()),
+  );
+
+  sl.registerLazySingleton<SupportChatRepository>(
+    () => SupportChatRepositoryImpl(apiService: sl<ApiService>()),
   );
 
   // Message repositories

@@ -53,6 +53,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     final bool fromProfileParam =
         state.uri.queryParameters['fromProfile'] == 'true';
     final int currentIndex = _getCurrentIndex(location);
+    final bool showSupportFab = _shouldShowSupportFab(location);
 
     // Update navigation manager's current tab only if different
     if (_navigationManager.currentTabIndex != currentIndex) {
@@ -74,12 +75,46 @@ class _MainScaffoldState extends State<MainScaffold> {
               fromProfileParam && location.startsWith('/application-tracker'),
         ),
         body: widget.child,
+        floatingActionButton: showSupportFab
+            ? Padding(
+                padding: EdgeInsets.only(
+                  bottom: _supportFabBottomOffset(context),
+                ),
+                child: FloatingActionButton(
+                  backgroundColor: AppConstants.primaryColor,
+                  foregroundColor: Colors.white,
+                  tooltip: 'Support Chat',
+                  onPressed: () {
+                    context.push(AppRoutes.supportChat);
+                  },
+                  child: const Icon(Icons.support_agent_rounded),
+                ),
+              )
+            : null,
+        floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
         bottomNavigationBar: CustomBottomNavigation(
           currentIndex: _navigationManager.currentTabIndex,
           onTap: (index) => _onTabSelected(context, index),
         ),
       ),
     );
+  }
+
+  bool _shouldShowSupportFab(String location) {
+    // Avoid showing FAB on support chat route itself.
+    if (location.startsWith(AppRoutes.supportChat)) return false;
+    return true;
+  }
+
+  double _supportFabBottomOffset(BuildContext context) {
+    final mediaQuery = MediaQuery.of(context);
+    final keyboardInset = mediaQuery.viewInsets.bottom;
+    if (keyboardInset > 0) {
+      // Keep it above keyboard while typing.
+      return keyboardInset + 12;
+    }
+    // Keep it just above bottom navigation.
+    return mediaQuery.padding.bottom + 8;
   }
 
   /// Build appropriate app bar based on current tab

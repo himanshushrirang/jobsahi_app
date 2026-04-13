@@ -562,6 +562,66 @@ extension AuthSettingsApi on ApiService {
   }
 }
 
+/// Support chat API methods
+extension SupportChatApi on ApiService {
+  Future<Map<String, dynamic>> getStudentSupportThread() async {
+    final response = await get('/messages/support/student-thread.php');
+    final raw = response.data;
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is String) return jsonDecode(raw) as Map<String, dynamic>;
+    throw Exception('Invalid student support thread response');
+  }
+
+  Future<Map<String, dynamic>> getAdminSupportThreads() async {
+    final response = await get('/messages/support/admin-threads.php');
+    final raw = response.data;
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is String) return jsonDecode(raw) as Map<String, dynamic>;
+    throw Exception('Invalid admin support inbox response');
+  }
+
+  Future<Map<String, dynamic>> getSupportThreadMessages({
+    required int threadId,
+  }) async {
+    final response = await get(
+      '/messages/support/thread-messages.php',
+      queryParameters: {'thread_id': threadId},
+    );
+    final raw = response.data;
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is String) return jsonDecode(raw) as Map<String, dynamic>;
+    throw Exception('Invalid support thread messages response');
+  }
+
+  Future<Map<String, dynamic>> sendSupportMessage({
+    required int threadId,
+    required String message,
+  }) async {
+    final response = await post(
+      '/messages/support/send.php',
+      data: {'thread_id': threadId, 'message': message},
+    );
+    final raw = response.data;
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is String) return jsonDecode(raw) as Map<String, dynamic>;
+    throw Exception('Invalid send support message response');
+  }
+
+  Future<Map<String, dynamic>> markSupportMessagesRead({
+    required int threadId,
+  }) async {
+    if (threadId <= 0) return {'status': false, 'message': 'invalid thread'};
+    final response = await post(
+      '/messages/support/mark-read.php',
+      data: {'thread_id': threadId},
+    );
+    final raw = response.data;
+    if (raw is Map<String, dynamic>) return raw;
+    if (raw is String) return jsonDecode(raw) as Map<String, dynamic>;
+    throw Exception('Invalid mark-read response');
+  }
+}
+
 /// Jobs API methods
 extension JobsApi on ApiService {
   /// Get featured jobs
