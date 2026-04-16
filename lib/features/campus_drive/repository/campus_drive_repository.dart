@@ -1,12 +1,12 @@
 import 'package:flutter/foundation.dart';
 import '../../../shared/services/api_service.dart';
 import '../models/campus_drive.dart';
-import '../models/campus_application.dart';
 
 /// Abstract interface for campus drive repository
 abstract class CampusDriveRepository {
   /// Lightweight list for home strip: id, title, start_date only
   Future<List<LiveDriveSummary>> getLiveDrivesSummary();
+  Future<List<CampusDrive>> getCalendarDrives();
   Future<Map<String, dynamic>> getLiveDrives({
     int? page,
     int? limit,
@@ -40,6 +40,40 @@ class CampusDriveRepositoryImpl implements CampusDriveRepository {
 
   CampusDriveRepositoryImpl({required ApiService apiService})
       : _apiService = apiService;
+
+  @override
+  Future<List<CampusDrive>> getCalendarDrives() async {
+    try {
+      debugPrint('🔵 [Campus Drive] Fetching calendar drives...');
+
+      final response = await _apiService.get(
+        '/campus_drive/candidate/get_live_drives.php',
+        queryParameters: {
+          'page': 1,
+          'limit': 1000,
+        },
+      );
+
+      final responseData = response.data as Map<String, dynamic>? ?? {};
+      if (responseData['status'] == true || responseData['status'] == 'success') {
+        final data = responseData['data'] as List<dynamic>? ?? [];
+        final drives = data
+            .map((json) => CampusDrive.fromJson(json as Map<String, dynamic>))
+            .toList();
+
+        debugPrint('✅ [Campus Drive] Fetched ${drives.length} calendar drives');
+        return drives;
+      } else {
+        throw Exception(
+          responseData['message']?.toString() ??
+              'Failed to fetch calendar drives',
+        );
+      }
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error fetching calendar drives: $e');
+      rethrow;
+    }
+  }
 
   @override
   Future<List<LiveDriveSummary>> getLiveDrivesSummary() async {

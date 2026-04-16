@@ -143,6 +143,9 @@ class AppRoutes {
   /// Campus drive list screen
   static const String campusDriveList = '/campus-drive';
 
+  /// Campus calendar screen
+  static const String campusCalendar = '/campus-drive/calendar';
+
   /// Campus drive details with dynamic ID
   static const String campusDriveDetails = '/campus-drive/:id';
 
@@ -240,6 +243,9 @@ class AppRoutes {
 
   /// Generate campus drive details route with ID
   static String campusDriveDetailsWithId(String id) => '/campus-drive/$id';
+
+  /// Campus calendar route
+  static String campusCalendarRoute() => campusCalendar;
 
   /// Generate campus application details route with ID
   static String campusApplicationDetailsWithId(String id) =>

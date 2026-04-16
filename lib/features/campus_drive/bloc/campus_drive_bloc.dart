@@ -3,7 +3,6 @@ import 'package:flutter/foundation.dart';
 import '../../../core/utils/network_error_helper.dart';
 import '../repository/campus_drive_repository.dart';
 import '../models/campus_drive.dart';
-import '../models/campus_application.dart';
 import 'campus_drive_event.dart';
 import 'campus_drive_state.dart';
 
@@ -18,6 +17,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
     // Register event handlers
     on<LoadLiveDrivesEvent>(_onLoadLiveDrives);
     on<LoadLiveDrivesSummaryEvent>(_onLoadLiveDrivesSummary);
+    on<LoadCalendarDrivesEvent>(_onLoadCalendarDrives);
     on<LoadDriveDetailsEvent>(_onLoadDriveDetails);
     on<ApplyToDriveEvent>(_onApplyToDrive);
     on<RefreshLiveDrivesEvent>(_onRefreshLiveDrives);
@@ -205,6 +205,39 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
       emit(state.copyWith(
         isLiveDrivesSummaryLoading: false,
       ));
+    }
+  }
+
+  /// Handle load campus drives for calendar view
+  Future<void> _onLoadCalendarDrives(
+    LoadCalendarDrivesEvent event,
+    Emitter<CampusDriveState> emit,
+  ) async {
+    try {
+      emit(
+        state.copyWith(
+          isCalendarDrivesLoading: true,
+          errorMessage: null,
+        ),
+      );
+
+      final drives = await _repository.getCalendarDrives();
+      emit(
+        state.copyWith(
+          calendarDrives: drives,
+          isCalendarDrivesLoading: false,
+        ),
+      );
+    } catch (e) {
+      debugPrint('🔴 [Campus Drive] Error loading calendar drives: $e');
+      final errorMessage = NetworkErrorHelper.extractErrorMessage(e);
+      emit(
+        state.copyWith(
+          status: CampusDriveStatus.failure,
+          errorMessage: errorMessage,
+          isCalendarDrivesLoading: false,
+        ),
+      );
     }
   }
 

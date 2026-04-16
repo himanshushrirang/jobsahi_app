@@ -23,6 +23,11 @@ class LoadLiveDrivesSummaryEvent extends CampusDriveEvent {
   const LoadLiveDrivesSummaryEvent();
 }
 
+/// Load campus drives for calendar view
+class LoadCalendarDrivesEvent extends CampusDriveEvent {
+  const LoadCalendarDrivesEvent();
+}
+
 /// Load campus drive details
 class LoadDriveDetailsEvent extends CampusDriveEvent {
   final int driveId;

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
+import 'package:url_launcher/url_launcher.dart';
 // Import route constants
 import '../constants/app_routes.dart';
 
@@ -80,6 +80,7 @@ import '../../features/skill_test/views/skills_test_faq.dart';
 import '../../features/campus_drive/views/campus_drive_list.dart';
 import '../../features/campus_drive/views/campus_drive_details.dart';
 import '../../features/campus_drive/views/application_details_screen.dart';
+import '../../features/campus_drive/presentation/pages/campus_calendar_page.dart';
 
 // Feed
 import '../../features/feed/views/feed_landing_screen.dart';
@@ -88,6 +89,17 @@ import '../../features/feed/views/feed_reels_screen.dart';
 // Import data classes
 import '../../shared/data/job_data.dart';
 
+/// Printed QR / campus verification URLs must open in the phone browser, not in Jobsahi app.
+bool _shouldOpenCampusVerificationInBrowser(Uri uri) {
+  final scheme = uri.scheme.toLowerCase();
+  if (scheme != 'http' && scheme != 'https') return false;
+  final host = uri.host.toLowerCase();
+  if (host != 'jobsahi.com' && host != 'www.jobsahi.com') return false;
+  final p = uri.path.toLowerCase();
+  return p.contains('/campus_panel') ||
+      p.contains('campus_verification') ||
+      p.contains('/verify-student');
+}
 /// App Router Configuration
 /// Handles all navigation and deep linking for the app
 class AppRouter {
@@ -107,7 +119,20 @@ class AppRouter {
 
     // Central redirect to validate authentication and deep-link params
     redirect: (context, state) async {
-      final path = state.uri.path;
+           final uri = state.uri;
+      // Universal Links may open the app for any jobsahi.com URL on iOS; send campus QR URLs to Safari/Chrome.
+      if (_shouldOpenCampusVerificationInBrowser(uri)) {
+        try {
+          await launchUrl(uri, mode: LaunchMode.externalApplication);
+        } catch (e) {
+          debugPrint('Campus verification → browser: $e');
+        }
+        final prefsEarly = sl<AppPreferences>();
+        final ok = await prefsEarly.isLoggedIn() && await prefsEarly.hasToken();
+        if (ok) return AppRoutes.home;
+        return AppRoutes.splash;
+      }
+      final path = uri.path;
 
       // Public routes that don't require authentication
       const publicPaths = {
@@ -665,6 +690,12 @@ class AppRouter {
         path: AppRoutes.campusDriveList,
         name: 'campusDriveList',
         builder: (context, state) => const CampusDriveListScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.campusCalendar,
+        name: 'campusCalendar',
+        builder: (context, state) => const CampusCalendarPage(),
       ),
 
       GoRoute(
