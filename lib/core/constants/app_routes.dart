@@ -46,6 +46,9 @@ class AppRoutes {
   /// Home screen - main dashboard
   static const String home = '/home';
 
+  /// Jobs screen - job listings (moved from home)
+  static const String jobs = '/jobs';
+
   /// Learning center - courses overview
   static const String learning = '/learning';
 

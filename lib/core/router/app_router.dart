@@ -25,7 +25,8 @@ import '../../features/auth/views/set_new_password.dart';
 import '../../features/auth/views/change_password.dart';
 
 // Main app screens
-import '../../features/home/views/home.dart';
+import '../../features/home/views/home_screen.dart'; // New home screen
+import '../../features/home/views/home.dart'; // Jobs screen (was home screen)
 
 // Import MainScaffold for ShellRoute
 import '../../shared/widgets/common/main_scaffold.dart';
@@ -399,6 +400,11 @@ class AppRouter {
             path: '/home',
             name: 'home',
             builder: (context, state) => const HomeScreen(),
+          ),
+          GoRoute(
+            path: '/jobs',
+            name: 'jobs',
+            builder: (context, state) => const JobsScreen(),
           ),
           GoRoute(
             path: '/feed/landing',

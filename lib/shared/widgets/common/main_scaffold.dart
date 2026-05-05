@@ -13,6 +13,9 @@ import '../../../features/courses/bloc/courses_bloc.dart';
 import '../../../features/courses/bloc/courses_event.dart';
 import '../../../features/courses/bloc/courses_state.dart';
 import '../../../core/extensions/localization_extension.dart';
+import '../../../features/profile/bloc/profile_bloc.dart';
+import '../../../features/profile/bloc/profile_state.dart';
+import '../../../features/profile/services/profile_completion_service.dart';
 
 class MainScaffold extends StatefulWidget {
   final Widget child;
@@ -74,7 +77,91 @@ class _MainScaffoldState extends State<MainScaffold> {
           hideForFromProfile:
               fromProfileParam && location.startsWith('/application-tracker'),
         ),
-        body: widget.child,
+        body: Stack(
+          children: [
+            widget.child,
+            if (showSupportFab)
+              Positioned(
+                right: 16,
+                bottom: _supportFabBottomOffset(context) + 80,
+                child: BlocBuilder<ProfileBloc, ProfileState>(
+                  builder: (context, state) {
+                    double percentage = 0;
+                    if (state is ProfileDetailsLoaded) {
+                      percentage = ProfileCompletionService.calculateCompletionPercentage(
+                        userProfile: state.userProfile,
+                        skills: state.skills,
+                        education: state.education,
+                        experience: state.experience,
+                        certificates: state.certificates,
+                        resumeFileName: state.resumeFileName,
+                        profileImagePath: state.profileImagePath,
+                      );
+                    }
+
+                    return GestureDetector(
+                      onTap: () => context.go('${AppRoutes.profileDetails}?from=home'),
+                      child: Container(
+                        width: 56,
+                        height: 56,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          shape: BoxShape.circle,
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.1),
+                              blurRadius: 8,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            SizedBox(
+                              width: 48,
+                              height: 48,
+                              child: CircularProgressIndicator(
+                                value: percentage / 100,
+                                strokeWidth: 4,
+                                backgroundColor: Colors.grey.shade200,
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  percentage < 50
+                                      ? Colors.orange
+                                      : AppConstants.secondaryColor,
+                                ),
+                              ),
+                            ),
+                            Column(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  '${percentage.round()}%',
+                                  style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppConstants.textPrimaryColor,
+                                  ),
+                                ),
+                                const Text(
+                                  'Profile',
+                                  style: TextStyle(
+                                    fontSize: 7,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppConstants.textSecondaryColor,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
         floatingActionButton: showSupportFab
             ? Padding(
                 padding: EdgeInsets.only(
@@ -123,16 +210,20 @@ class _MainScaffoldState extends State<MainScaffold> {
     bool hideForFromProfile = false,
   }) {
     if (hideForFromProfile) return null;
+
     switch (currentIndex) {
       case 0:
-        // Home tab - show hamburger menu, search, and filter icon
+        // New Home tab — HomeScreen has its own branded AppBar
+        return null;
+      case 1:
+        // Jobs tab — show search + filter AppBar
         return CustomAppBar(
           showMenuButton: true,
           customTitle: _buildHomeAppBarTitle(context),
-          onMenuPressed: () => _openMenuFromScreen(context, 0),
+          onMenuPressed: () => _openMenuFromScreen(context, 1),
         );
-      case 1:
-        // Feed discovery (landing) — menu + title
+      case 2:
+        // Feed tab — menu + title
         return CustomAppBar(
           showMenuButton: true,
           customTitle: Text(
@@ -143,10 +234,10 @@ class _MainScaffoldState extends State<MainScaffold> {
               color: AppConstants.textPrimaryColor,
             ),
           ),
-          onMenuPressed: () => _openMenuFromScreen(context, 1),
+          onMenuPressed: () => _openMenuFromScreen(context, 2),
         );
-      case 2:
-        // Campus Drive tab - show hamburger menu like home
+      case 3:
+        // Campus Drive tab
         return CustomAppBar(
           showMenuButton: true,
           customTitle: Text(
@@ -157,16 +248,16 @@ class _MainScaffoldState extends State<MainScaffold> {
               color: AppConstants.textPrimaryColor,
             ),
           ),
-          onMenuPressed: () => _openMenuFromScreen(context, 2),
+          onMenuPressed: () => _openMenuFromScreen(context, 3),
         );
-      case 3:
-        // Application Tracker tab - show title with back button
+      case 4:
+        // Application Tracker tab
         return TabAppBar(
           title: context.l10n.jobStatus,
           onBackPressed: () => _handleBackPress(context, currentIndex),
         );
-      case 4:
-        // Profile tab - show title with back button
+      case 5:
+        // Profile tab
         return TabAppBar(
           title: context.l10n.profileDetails,
           onBackPressed: () => _handleBackPress(context, currentIndex),
@@ -181,16 +272,18 @@ class _MainScaffoldState extends State<MainScaffold> {
     int index = 0;
     if (path.startsWith('/home'))
       index = 0;
-    else if (path.startsWith('/feed/landing'))
+    else if (path.startsWith('/jobs'))
       index = 1;
-    else if (path.startsWith('/campus-drive'))
+    else if (path.startsWith('/feed'))
       index = 2;
-    else if (path.startsWith('/application-tracker'))
+    else if (path.startsWith('/campus-drive'))
       index = 3;
-    else if (path.startsWith('/profile'))
+    else if (path.startsWith('/application-tracker'))
       index = 4;
+    else if (path.startsWith('/profile'))
+      index = 5;
     else
-      index = 0; // Default to home
+      index = 0;
 
     return index;
   }

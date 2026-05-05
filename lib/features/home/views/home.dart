@@ -15,33 +15,26 @@ import '../../../shared/services/app_preferences.dart';
 import '../../../shared/widgets/cards/job_card.dart';
 import '../../../shared/widgets/activity_tracker.dart';
 import '../../../shared/services/home_cache_service.dart';
-import '../../campus_drive/bloc/campus_drive_bloc.dart';
-import '../../campus_drive/bloc/campus_drive_event.dart';
-import '../../campus_drive/bloc/campus_drive_state.dart';
-import '../../campus_drive/models/campus_drive.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
 import '../bloc/home_state.dart';
-import '../bloc/banner_bloc.dart';
-import '../bloc/banner_event.dart';
-import '../bloc/banner_state.dart';
 import '../bloc/notice_bloc.dart';
 import '../bloc/notice_event.dart';
 import '../bloc/notice_state.dart';
 import '../models/notice_popup.dart';
 import '../widgets/notice_popup_card.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import '../../../shared/widgets/loaders/jobsahi_loader.dart';
 import '../../../core/extensions/localization_extension.dart';
 
-class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+/// Jobs Screen (formerly HomeScreen)
+/// Shows the jobs listing with search, filters, All Jobs and Saved Jobs tabs.
+class JobsScreen extends StatefulWidget {
+  const JobsScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  State<JobsScreen> createState() => _JobsScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _JobsScreenState extends State<JobsScreen> {
   bool _handledEntryPhonePrompt = false;
 
   @override
@@ -71,9 +64,6 @@ class _HomeScreenState extends State<HomeScreen> {
       child: KeyboardDismissWrapper(
         child: MultiBlocProvider(
           providers: [
-            BlocProvider(
-              create: (context) => BannerBloc()..add(const LoadBannersEvent()),
-            ),
             BlocProvider(
               create: (context) => NoticeBloc(),
             ),
@@ -112,8 +102,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
               );
             } else {
-              // Show HomePage content (including during loading)
-              return const HomePage();
+              // Show JobsPage content (including during loading)
+              return const JobsPage();
             }
           },
         ),
@@ -123,43 +113,24 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 }
 
-/// Home Page Widget
-/// The main content of the home screen showing job listings
-class HomePage extends StatefulWidget {
-  const HomePage({super.key});
+/// Jobs Page Widget
+/// The main content of the jobs screen - shows All Jobs and Saved Jobs tabs.
+class JobsPage extends StatefulWidget {
+  const JobsPage({super.key});
 
   @override
-  State<HomePage> createState() => _HomePageState();
+  State<JobsPage> createState() => _JobsPageState();
 }
 
-class _HomePageState extends State<HomePage>
+class _JobsPageState extends State<JobsPage>
     with TickerProviderStateMixin, AutomaticKeepAliveClientMixin {
   TabController? _tabController;
-  PageController? _bannerController;
-  int _currentBannerIndex = 0;
-  Timer? _bannerTimer;
-  bool _isBannerLoading = true;
   late AnimationController _skeletonController;
-  bool _allImagesPreloaded = false;
-  bool _isUserHolding = false;
   NoticePopup? _activeNotice;
   bool _noticeVisible = false;
   bool _noticeHandledThisSession = false;
   bool _noticeLoadRequested = false;
   Timer? _noticeTimer;
-
-  /// Campus drive summary strip: auto-scroll + manual scroll (timer pauses when user drags)
-  ScrollController? _driveSummaryScrollController;
-  Timer? _driveSummaryScrollTimer;
-  Timer? _driveSummaryResumeTimer;
-  int _driveSummaryItemCount = 0;
-  bool _driveSummaryScrollListenerAdded = false;
-  static const double _driveCardWidth = 280.0;
-  static const double _driveCardGap = 12.0;
-  static const double _driveCardStep = _driveCardWidth + _driveCardGap;
-
-  // Banner data from API
-  List<Map<String, dynamic>> _banners = [];
 
 
   @override
@@ -170,150 +141,16 @@ class _HomePageState extends State<HomePage>
       vsync: this,
       animationDuration: const Duration(milliseconds: 400),
     );
-    _bannerController = PageController(initialPage: _currentBannerIndex);
 
     _skeletonController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat();
-
-    // Load live drives summary (id, title, date only) for home strip — uses get_live_drives_summary API
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) {
-        context.read<CampusDriveBloc>().add(const LoadLiveDrivesSummaryEvent());
-        
-        // Also check if banners are already loaded to start timer
-        final bannerState = context.read<BannerBloc>().state;
-        if (bannerState is BannerLoaded && bannerState.banners.isNotEmpty) {
-          _banners = bannerState.banners;
-          _startBannerTimer();
-        }
-      }
-    });
-    // Timer will start after first image loads (see frameBuilder)
-
-    // Removed auto-loading saved jobs on tab switch to avoid redundant API calls
-  }
-
-  // Removed old manual preloading logic as it's now handled by the Bloc and Image.network
-
-  void _startBannerTimer() {
-    _bannerTimer?.cancel();
-    final bannersCount = _banners.length;
-    if (bannersCount == 0) return;
-    
-    _bannerTimer = Timer(const Duration(seconds: 4), () {
-      if (mounted && !_isUserHolding) {
-        final nextIndex = (_currentBannerIndex + 1) % bannersCount;
-        _bannerController?.animateToPage(
-          nextIndex,
-          duration: const Duration(milliseconds: 600),
-          curve: Curves.easeInOut,
-        );
-      } else if (mounted) {
-        _startBannerTimer(); // Retry if user was holding
-      }
-    });
-  }
-
-  /// Preload all banner images in background so they don't load when scrolling into view
-  void _preloadBannerImages(List<Map<String, dynamic>> banners) {
-    if (!mounted) return;
-    for (final banner in banners) {
-      final url = banner['image_url'] as String?;
-      if (url != null && url.isNotEmpty) {
-        precacheImage(CachedNetworkImageProvider(url), context);
-      }
-    }
-  }
-
-  /// Pause banner auto-scroll when user holds
-  void _pauseBannerTimer() {
-    if (!_isUserHolding) {
-      setState(() {
-        _isUserHolding = true;
-      });
-    }
-  }
-
-  /// Resume banner auto-scroll when user releases
-  void _resumeBannerTimer() {
-    if (_isUserHolding) {
-      setState(() {
-        _isUserHolding = false;
-      });
-      // Timer will automatically resume since _isUserHolding is now false
-      // No need to restart timer as it's still running
-    }
-  }
-
-  void _startDriveSummaryAutoScroll(int itemCount) {
-    if (itemCount <= 1 || !mounted) return;
-    _driveSummaryItemCount = itemCount;
-    _driveSummaryScrollTimer?.cancel();
-    _driveSummaryScrollController ??= ScrollController();
-
-    _driveSummaryScrollTimer = Timer(const Duration(seconds: 3), () {
-      if (!mounted || _driveSummaryScrollController == null) return;
-      final sc = _driveSummaryScrollController!;
-      if (!sc.hasClients) return;
-      final max = sc.position.maxScrollExtent;
-      final current = sc.offset;
-
-      double nextPixels;
-      if (current >= max - 2) {
-        nextPixels = 0;
-      } else {
-        nextPixels = (current + _driveCardStep).clamp(0.0, max);
-      }
-
-      sc.animateTo(
-        nextPixels,
-        duration: const Duration(milliseconds: 400),
-        curve: Curves.easeInOut,
-      );
-      // Note: _startDriveSummaryAutoScroll will be called via _onDriveSummaryScrollChanged
-      // when the animation stops.
-    });
-  }
-
-  void _onDriveSummaryScrollChanged() {
-    if (_driveSummaryScrollController == null ||
-        !_driveSummaryScrollController!.hasClients) return;
-    final isScrolling =
-        _driveSummaryScrollController!.position.isScrollingNotifier.value;
-
-    // Reset the resume timer on any scroll state change
-    _driveSummaryResumeTimer?.cancel();
-
-    if (isScrolling) {
-      // User is interacting; pause the auto-scroll timer
-      _driveSummaryScrollTimer?.cancel();
-      _driveSummaryScrollTimer = null;
-    } else {
-      // User stopped interacting (including snapping finish);
-      // schedule the next auto-scroll
-      if (mounted &&
-          _driveSummaryScrollTimer == null &&
-          _driveSummaryItemCount > 1) {
-        _startDriveSummaryAutoScroll(_driveSummaryItemCount);
-      }
-    }
   }
 
   @override
   void dispose() {
-    _bannerTimer?.cancel();
-    _driveSummaryScrollTimer?.cancel();
-    _driveSummaryResumeTimer?.cancel();
-    _bannerController?.dispose();
     _noticeTimer?.cancel();
-    if (_driveSummaryScrollController != null &&
-        _driveSummaryScrollController!.hasClients &&
-        _driveSummaryScrollListenerAdded) {
-      _driveSummaryScrollController!.position.isScrollingNotifier.removeListener(_onDriveSummaryScrollChanged);
-    }
-    _driveSummaryScrollController?.dispose();
     _skeletonController.dispose();
     _tabController?.dispose();
     super.dispose();
@@ -336,17 +173,6 @@ class _HomePageState extends State<HomePage>
     super.build(context); // Required for AutomaticKeepAliveClientMixin
     return MultiBlocListener(
       listeners: [
-        BlocListener<BannerBloc, BannerState>(
-          listener: (context, state) {
-            if (state is BannerLoaded && state.banners.isNotEmpty) {
-              // Sync banners and start timer
-              _banners = state.banners;
-              _startBannerTimer();
-              // Preload all banner images in background
-              _preloadBannerImages(state.banners);
-            }
-          },
-        ),
         BlocListener<NoticeBloc, NoticeState>(
           listener: (context, state) async {
             if (state is NoticeLoaded &&
@@ -381,155 +207,136 @@ class _HomePageState extends State<HomePage>
             prevLoaded.showFilters != currLoaded.showFilters;
       },
       builder: (context, state) {
-        return BlocBuilder<BannerBloc, BannerState>(
-          builder: (context, bannerState) {
-            return BlocBuilder<CampusDriveBloc, CampusDriveState>(
-              builder: (BuildContext context, CampusDriveState driveState) {
-                final bool isHomeLoading = state is HomeLoading;
-                final bool isBannerLoading = bannerState is BannerLoading;
-                final bool isDriveLoading = driveState.isLiveDrivesSummaryLoading && driveState.liveDrivesSummary.isEmpty;
+        {
+          final bool isHomeLoading = state is HomeLoading;
 
-                // Unified loading check
-                final bool showUnifiedLoader = isHomeLoading || isBannerLoading || isDriveLoading;
+          if (isHomeLoading) {
+            return const Scaffold(
+              backgroundColor: Colors.white,
+              body: Center(
+                child: CircularProgressIndicator(
+                  color: AppConstants.secondaryColor,
+                ),
+              ),
+            );
+          }
 
-                if (showUnifiedLoader) {
-                  return const Scaffold(
-                    backgroundColor: Colors.white,
-                    body: Center(
-                      child: CircularProgressIndicator(
-                        color: AppConstants.secondaryColor,
+          if (state is HomeError) {
+            return NoInternetErrorWidget(
+              errorMessage: state.message,
+              onRetry: () {
+                context.read<HomeBloc>().add(const LoadHomeDataEvent());
+              },
+              showImage: true,
+              enablePullToRefresh: true,
+            );
+          }
+
+          final HomeLoaded? homeLoaded = state is HomeLoaded ? state : null;
+
+          final Widget bodyWidget;
+          if (homeLoaded != null) {
+            bodyWidget = DefaultTabController(
+              length: 2,
+              child: Builder(
+                builder: (BuildContext innerContext) {
+                  return Stack(
+                    children: <Widget>[
+                      CustomTabStructure(
+                        tabs: <TabConfig>[
+                          TabConfig(title: context.l10n.allJobs),
+                          TabConfig(title: context.l10n.savedJobs),
+                        ],
+                        tabContents: <Widget>[
+                          _buildAllJobsTab(),
+                          _buildSavedJobsTab(),
+                        ],
                       ),
-                    ),
-                  );
-                }
-
-                if (state is HomeError) {
-                  return NoInternetErrorWidget(
-                    errorMessage: state.message,
-                    onRetry: () {
-                      context.read<HomeBloc>().add(const LoadHomeDataEvent());
-                    },
-                    showImage: true,
-                    enablePullToRefresh: true,
-                  );
-                }
-
-                final HomeLoaded? homeLoaded = state is HomeLoaded ? state : null;
-
-                final Widget bodyWidget;
-                if (homeLoaded != null) {
-                  bodyWidget = DefaultTabController(
-                    length: 2,
-                    child: Builder(
-                      builder: (BuildContext innerContext) {
-                        return Stack(
-                          children: <Widget>[
-                            CustomTabStructure(
-                              tabs: <TabConfig>[
-                                TabConfig(title: context.l10n.allJobs),
-                                TabConfig(title: context.l10n.savedJobs),
-                              ],
-                              tabContents: <Widget>[
-                                _buildAllJobsTab(),
-                                _buildSavedJobsTab(),
-                              ],
-                            ),
-                            Positioned(
-                              top: 56,
-                              left: 0,
-                              right: 0,
-                              child: BlocBuilder<HomeBloc, HomeState>(
-                                builder: (BuildContext context, HomeState state) {
-                                  if (state is HomeLoaded) {
-                                    final bool showFilters = state.showFilters;
-                                    return TweenAnimationBuilder<double>(
-                                      tween: Tween<double>(
-                                        begin: 0.0,
-                                        end: showFilters ? 1.0 : 0.0,
+                      Positioned(
+                        top: 56,
+                        left: 0,
+                        right: 0,
+                        child: BlocBuilder<HomeBloc, HomeState>(
+                          builder: (BuildContext context, HomeState state) {
+                            if (state is HomeLoaded) {
+                              final bool showFilters = state.showFilters;
+                              return TweenAnimationBuilder<double>(
+                                tween: Tween<double>(
+                                  begin: 0.0,
+                                  end: showFilters ? 1.0 : 0.0,
+                                ),
+                                duration: const Duration(milliseconds: 300),
+                                curve: Curves.easeInOut,
+                                builder: (BuildContext context, double value, Widget? child) {
+                                  return ClipRect(
+                                    child: Transform.translate(
+                                      offset: Offset(0, -80 * (1 - value)),
+                                      child: Opacity(
+                                        opacity: value,
+                                        child: child,
                                       ),
-                                      duration: const Duration(milliseconds: 300),
-                                      curve: Curves.easeInOut,
-                                      builder: (BuildContext context, double value, Widget? child) {
-                                        return ClipRect(
-                                          child: Transform.translate(
-                                            offset: Offset(0, -80 * (1 - value)),
-                                            child: Opacity(
-                                              opacity: value,
-                                              child: child,
-                                            ),
-                                          ),
-                                        );
-                                      },
-                                      child: _buildFiltersSection(),
-                                    );
-                                  }
-                                  return const SizedBox.shrink();
+                                    ),
+                                  );
                                 },
+                                child: _buildFiltersSection(),
+                              );
+                            }
+                            return const SizedBox.shrink();
+                          },
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            );
+          } else {
+            bodyWidget = const Center(
+              child: CircularProgressIndicator(
+                color: AppConstants.secondaryColor,
+              ),
+            );
+          }
+
+          return SafeArea(
+            child: KeyboardDismissWrapper(
+              child: Stack(
+                children: [
+                  Container(
+                    color: Colors.white,
+                    child: bodyWidget,
+                  ),
+                  if (_activeNotice != null)
+                    Positioned.fill(
+                      child: IgnorePointer(
+                        ignoring: !_noticeVisible,
+                        child: Center(
+                          child: AnimatedSlide(
+                            duration: const Duration(milliseconds: 280),
+                            curve: Curves.easeInOut,
+                            offset: _noticeVisible
+                                ? Offset.zero
+                                : const Offset(0, 0.08),
+                            child: AnimatedOpacity(
+                              duration: const Duration(milliseconds: 240),
+                              opacity: _noticeVisible ? 1 : 0,
+                              child: NoticePopupCard(
+                                notice: _activeNotice!,
+                                onClose: _dismissNotice,
+                                onOpenLink: _activeNotice!.hasLink
+                                    ? () => _openNoticeLink(_activeNotice!.link!)
+                                    : null,
                               ),
                             ),
-                          ],
-                        );
-                      },
-                    ),
-                  );
-                } else {
-                  bodyWidget = const Center(
-                    child: CircularProgressIndicator(
-                      color: AppConstants.secondaryColor,
-                    ),
-                  );
-                }
-
-                return SafeArea(
-                  child: KeyboardDismissWrapper(
-                    child: Stack(
-                      children: [
-                        Container(
-                          color: Colors.white,
-                          child: NestedScrollView(
-                            headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
-                              return <Widget>[
-                                SliverToBoxAdapter(child: _buildBanner()),
-                                SliverToBoxAdapter(child: _buildLiveCampusDriveSection()),
-                              ];
-                            },
-                            body: bodyWidget,
                           ),
                         ),
-                        if (_activeNotice != null)
-                          Positioned.fill(
-                            child: IgnorePointer(
-                              ignoring: !_noticeVisible,
-                              child: Center(
-                                child: AnimatedSlide(
-                                  duration: const Duration(milliseconds: 280),
-                                  curve: Curves.easeInOut,
-                                  offset: _noticeVisible
-                                      ? Offset.zero
-                                      : const Offset(0, 0.08),
-                                  child: AnimatedOpacity(
-                                    duration: const Duration(milliseconds: 240),
-                                    opacity: _noticeVisible ? 1 : 0,
-                                    child: NoticePopupCard(
-                                      notice: _activeNotice!,
-                                      onClose: _dismissNotice,
-                                      onOpenLink: _activeNotice!.hasLink
-                                          ? () => _openNoticeLink(_activeNotice!.link!)
-                                          : null,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
+                      ),
                     ),
-                  ),
-                );
-              },
-            );
-          },
-        );
+                ],
+              ),
+            ),
+          );
+        }
       },
     ),
   );
@@ -611,169 +418,6 @@ class _HomePageState extends State<HomePage>
     }
   }
 
-  /// Builds a single banner image widget
-  Widget _buildBannerImage(int index) {
-    final imageUrl = _banners[index]['image_url'];
-
-    return CachedNetworkImage(
-      imageUrl: imageUrl,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      placeholder: (context, url) => const SizedBox.shrink(),
-      errorWidget: (context, url, error) => Container(
-        color: AppConstants.primaryColor,
-        child: const Center(
-          child: Icon(Icons.image_not_supported, color: Colors.white),
-        ),
-      ),
-    );
-  }
-  /// Builds the banner carousel
-  Widget _buildBanner() {
-    return BlocBuilder<BannerBloc, BannerState>(
-      builder: (context, state) {
-        if (state is BannerLoaded) {
-          _banners = state.banners;
-        }
-
-        if (_banners.isEmpty && state is! BannerLoading) {
-          return const SizedBox.shrink();
-        }
-
-        final bool showLoading = state is BannerLoading && _banners.isEmpty;
-        final int itemCount = _banners.length;
-
-        return Container(
-          height: 180,
-          margin: const EdgeInsets.only(
-            left: AppConstants.defaultPadding,
-            right: AppConstants.defaultPadding,
-            top: AppConstants.defaultPadding,
-            bottom: 8,
-          ),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.1),
-                blurRadius: 8,
-                offset: const Offset(0, 2),
-              ),
-            ],
-          ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-            child: GestureDetector(
-              onTapDown: (_) => _pauseBannerTimer(),
-              onTapUp: (_) => _resumeBannerTimer(),
-              onTapCancel: () => _resumeBannerTimer(),
-              child: Stack(
-                children: [
-                  if (showLoading)
-                    const SizedBox.shrink(), // Unified loader handles initial load
-                  PageView.builder(
-                    controller: _bannerController,
-                    itemCount: itemCount,
-                    onPageChanged: (index) {
-                      setState(() {
-                        _currentBannerIndex = index;
-                      });
-                      _startBannerTimer();
-                    },
-                    itemBuilder: (context, index) => _buildBannerImage(index),
-                  ),
-                  if (itemCount > 1)
-                    Positioned(
-                      bottom: 12,
-                      left: 0,
-                      right: 0,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(
-                          itemCount,
-                          (index) => AnimatedContainer(
-                            duration: const Duration(milliseconds: 300),
-                            width: _currentBannerIndex == index ? 24 : 8,
-                            height: 8,
-                            margin: const EdgeInsets.symmetric(horizontal: 4),
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(4),
-                              color: _currentBannerIndex == index
-                                  ? Colors.white
-                                  : Colors.white.withOpacity(0.5),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// Section below banner: full width, horizontal scroll of live campus drive cards.
-  /// Each card shows drive name, date, and "Apply Now" button.
-  static const double _liveDriveSectionHeight = 100.0;
-
-  Widget _buildLiveCampusDriveSection() {
-    return SizedBox(
-      height: _liveDriveSectionHeight,
-      width: double.infinity,
-      child: BlocBuilder<CampusDriveBloc, CampusDriveState>(
-        buildWhen: (prev, curr) =>
-            prev.liveDrivesSummary != curr.liveDrivesSummary ||
-            prev.isLiveDrivesSummaryLoading != curr.isLiveDrivesSummaryLoading,
-        builder: (context, state) {
-          if (state.isLiveDrivesSummaryLoading && state.liveDrivesSummary.isEmpty) {
-            return const SizedBox.shrink(); // Unified loader handles initial load
-          }
-          if (state.liveDrivesSummary.isEmpty) {
-            _driveSummaryScrollTimer?.cancel();
-            return const SizedBox.shrink();
-          }
-          _driveSummaryScrollController ??= ScrollController();
-          if (state.liveDrivesSummary.length > 1 && _driveSummaryScrollTimer == null) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) _startDriveSummaryAutoScroll(state.liveDrivesSummary.length);
-            });
-          }
-          // Pause auto-scroll when user manually scrolls; resume after they stop
-          if (!_driveSummaryScrollListenerAdded && _driveSummaryScrollController!.hasClients) {
-            _driveSummaryScrollListenerAdded = true;
-            _driveSummaryScrollController!.position.isScrollingNotifier.addListener(_onDriveSummaryScrollChanged);
-          }
-          return ListView.separated(
-            controller: _driveSummaryScrollController,
-            scrollDirection: Axis.horizontal,
-            physics: _SnappingScrollPhysics(itemSize: _driveCardStep),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.defaultPadding,
-              vertical: 10,
-            ),
-            itemCount: state.liveDrivesSummary.length,
-            separatorBuilder: (_, __) => const SizedBox(width: 12),
-            itemBuilder: (context, index) {
-              final summary = state.liveDrivesSummary[index];
-              return _LiveCampusDriveCard(
-                summary: summary,
-                onTap: () {
-                  // Navigate directly using go_router push
-                  // Back button will return to home screen (not Campus Drive tab)
-                  context.push(
-                    AppRoutes.campusDriveDetailsWithId(summary.id.toString()),
-                  );
-                },
-              );
-            },
-          );
-        },
-      ),
-    );
-  }
 
   /// Builds the All Jobs tab
   Widget _buildAllJobsTab() {
@@ -1608,124 +1252,6 @@ class _HomePageState extends State<HomePage>
   }
 }
 
-/// Compact card for live campus drive in the horizontal strip below banner.
-/// Uses [LiveDriveSummary] from get_live_drives_summary API; tap opens drive details.
-class _LiveCampusDriveCard extends StatelessWidget {
-  final LiveDriveSummary summary;
-  final VoidCallback onTap;
-
-  const _LiveCampusDriveCard({
-    required this.summary,
-    required this.onTap,
-  });
-
-  String _formatDate(String? dateStr) {
-    if (dateStr == null || dateStr.isEmpty) return '—';
-    try {
-      final date = DateTime.parse(dateStr);
-      return '${date.day}/${date.month}/${date.year}';
-    } catch (e) {
-      return dateStr;
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 280,
-      height: 80,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppConstants.cardBackgroundColor,
-              borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-              border: Border.all(
-                color: AppConstants.borderColor,
-                width: 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.06),
-                  blurRadius: 6,
-                  offset: const Offset(0, 2),
-                ),
-              ],
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: AppConstants.smallPadding,
-              vertical: 8,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        summary.title,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppConstants.primaryColor,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 4),
-                      Text.rich(
-                        TextSpan(
-                          text: '${context.l10n.lastDateLabel}: ',
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: AppConstants.textSecondaryColor,
-                          ),
-                          children: [
-                            TextSpan(
-                              text: _formatDate(summary.endDate.isNotEmpty
-                                  ? summary.endDate
-                                  : summary.startDate),
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppConstants.textSecondaryColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                FilledButton(
-                  onPressed: onTap,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppConstants.secondaryColor,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
-                    minimumSize: const Size(0, 36),
-                    shape: RoundedRectangleBorder(
-                      borderRadius:
-                          BorderRadius.circular(AppConstants.smallBorderRadius),
-                    ),
-                  ),
-                  child: Text(context.l10n.applyNow),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
 
 /// Job List Widget
 /// Displays a list of job cards
