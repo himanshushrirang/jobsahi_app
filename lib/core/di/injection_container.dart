@@ -23,6 +23,7 @@ import '../../shared/services/api_service.dart';
 import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
 import '../../shared/services/fcm_service.dart';
+import '../services/app_update_service.dart';
 
 /// Global service locator instance
 final GetIt sl = GetIt.instance;
@@ -185,5 +186,10 @@ void _registerServices() {
     final fcmService = FcmService();
     // Note: initialize() is called in main.dart after dependencies are registered
     return fcmService;
+  });
+
+  // App Update Service
+  sl.registerLazySingleton<AppUpdateService>(() {
+    return AppUpdateService.instance;
   });
 }
