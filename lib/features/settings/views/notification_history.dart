@@ -5,6 +5,8 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/services/api_service.dart';
 import '../models/notification_model.dart';
+import 'package:intl/intl.dart';
+
 
 class NotificationHistoryPage extends StatefulWidget {
   const NotificationHistoryPage({super.key});
@@ -26,6 +28,7 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
     _loadNotifications();
   }
 
+
   Future<void> _loadNotifications() async {
     setState(() {
       _isLoading = true;
@@ -33,8 +36,8 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
     });
 
     try {
-      // Check if user is logged in
       final isLoggedIn = await _apiService.isLoggedIn();
+
       if (!isLoggedIn) {
         setState(() {
           _isLoading = false;
@@ -43,48 +46,151 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
         return;
       }
 
-      // Fetch notifications from API
-      final response = await _apiService.get(
-        AppConstants.getNotificationsEndpoint,
+      List<NotificationModel> mergedNotifications = [];
+
+      // 1. TRY EXISTING NOTIFICATION API
+      try {
+        final response = await _apiService.get(
+          AppConstants.getNotificationsEndpoint,
+        );
+
+        if (response.statusCode == 200 &&
+            response.data is Map<String, dynamic>) {
+          final parsed = NotificationsResponse.fromJson(response.data);
+
+          if (parsed.status && parsed.data.isNotEmpty) {
+            mergedNotifications.addAll(parsed.data);
+          }
+        }
+      } catch (_) {}
+
+      // 2. JOBS
+      try {
+        final jobsResponse = await _apiService.get(
+          '/jobs/jobs.php',
+        );
+
+        if (jobsResponse.statusCode == 200 && jobsResponse.data is List) {
+          final jobs = jobsResponse.data as List;
+
+          for (final job in jobs.take(10)) {
+            final title =
+                job['job_title'] ??
+                    job['title'] ??
+                    job['designation'] ??
+                    'New Job Opening';
+
+            final company =
+                job['company_name'] ??
+                    job['company'] ??
+                    'Company';
+
+            mergedNotifications.add(
+              NotificationModel(
+                id: DateTime.now().millisecondsSinceEpoch +
+                    mergedNotifications.length,
+                senderId: 0,
+                senderRole: 'admin',
+                message: '$company is hiring for $title',
+                type: 'new_job',
+                createdAt: _parseDate(
+                  job['created_at'],
+                ),
+                isRead: false,
+              ),
+            );
+          }
+        }
+      } catch (_) {}
+
+      // 3. CAMPUS DRIVES
+      try {
+        final campusResponse = await _apiService.get(
+          '/campus_drive/admin/get_campus_drives.php',
+        );
+
+        if (campusResponse.statusCode == 200 &&
+            campusResponse.data is List) {
+          final drives = campusResponse.data as List;
+
+          for (final drive in drives.take(10)) {
+            final name =
+                drive['campus_name'] ??
+                    drive['college_name'] ??
+                    drive['title'] ??
+                    'Campus Drive';
+
+            final date =
+                drive['drive_date'] ??
+                    drive['event_date'] ??
+                    drive['start_date'];
+
+            mergedNotifications.add(
+              NotificationModel(
+                id: DateTime.now().millisecondsSinceEpoch +
+                    mergedNotifications.length,
+                senderId: 0,
+                senderRole: 'admin',
+                message: '$name campus drive scheduled',
+                type: 'alert',
+                createdAt: _parseDate(date),
+                isRead: false,
+              ),
+            );
+          }
+        }
+      } catch (_) {}
+
+      // 4. ADMIN ALERTS
+      try {
+        final noticesResponse = await _apiService.get(
+          '/notice/get_notices.php',
+        );
+
+        if (noticesResponse.statusCode == 200 &&
+            noticesResponse.data is List) {
+          final notices = noticesResponse.data as List;
+
+          for (final notice in notices.take(10)) {
+            final message =
+                notice['title'] ??
+                    notice['notice_title'] ??
+                    notice['message'];
+
+            if (message != null) {
+              mergedNotifications.add(
+                NotificationModel(
+                  id: DateTime.now().millisecondsSinceEpoch +
+                      mergedNotifications.length,
+                  senderId: 0,
+                  senderRole: 'admin',
+                  message: message,
+                  type: 'system',
+                  createdAt: _parseDate(
+                    notice['created_at'],
+                  ),
+                  isRead: false,
+                ),
+              );
+            }
+          }
+        }
+      } catch (_) {}
+
+      mergedNotifications.sort(
+            (a, b) => b.createdAt.compareTo(a.createdAt),
       );
 
-      if (response.statusCode == 200) {
-        final responseData = response.data;
-        
-        if (responseData is Map<String, dynamic>) {
-          final notificationsResponse =
-              NotificationsResponse.fromJson(responseData);
-          
-          if (notificationsResponse.status) {
-            setState(() {
-              _notifications = notificationsResponse.data;
-              _isLoading = false;
-            });
-          } else {
-            setState(() {
-              _isLoading = false;
-              _errorMessage = notificationsResponse.message.isNotEmpty
-                  ? notificationsResponse.message
-                  : 'Failed to load notifications';
-            });
-          }
-        } else {
-          setState(() {
-            _isLoading = false;
-            _errorMessage = 'Invalid response format';
-          });
-        }
-      } else {
-        setState(() {
-          _isLoading = false;
-          _errorMessage = 'Failed to load notifications';
-        });
-      }
+      setState(() {
+        _notifications = mergedNotifications;
+        _isLoading = false;
+      });
     } catch (e) {
-      debugPrint('🔴 Error loading notifications: $e');
+      debugPrint('Notification load error: $e');
+
       setState(() {
         _isLoading = false;
-        _errorMessage = 'Error loading notifications: ${e.toString()}';
+        _errorMessage = 'Failed to load notifications';
       });
     }
   }
@@ -425,6 +531,20 @@ class _NotificationHistoryPageState extends State<NotificationHistoryPage> {
         return Colors.red;
       default:
         return AppConstants.primaryColor;
+    }
+  }
+
+  DateTime _parseDate(dynamic value) {
+    if (value == null) return DateTime.now();
+
+    try {
+      return DateTime.parse(value.toString());
+    } catch (_) {
+      try {
+        return DateFormat('dd-MM-yyyy').parse(value.toString());
+      } catch (_) {
+        return DateTime.now();
+      }
     }
   }
 
