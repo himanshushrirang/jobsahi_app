@@ -81,6 +81,7 @@ import '../../features/skill_test/views/skills_test_faq.dart';
 import '../../features/campus_drive/views/campus_drive_list.dart';
 import '../../features/campus_drive/views/campus_drive_details.dart';
 import '../../features/campus_drive/views/application_details_screen.dart';
+import '../../features/campus_drive/presentation/pages/campus_calendar_page.dart';
 
 // Feed
 import '../../features/feed/views/feed_landing_screen.dart';
@@ -695,6 +696,12 @@ class AppRouter {
         path: AppRoutes.campusDriveList,
         name: 'campusDriveList',
         builder: (context, state) => const CampusDriveListScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.campusCalendar,
+        name: 'campusCalendar',
+        builder: (context, state) => const CampusCalendarPage(),
       ),
 
       GoRoute(

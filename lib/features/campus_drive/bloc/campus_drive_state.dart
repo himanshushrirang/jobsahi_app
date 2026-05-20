@@ -20,6 +20,10 @@ class CampusDriveState extends Equatable {
   /// Home strip: lightweight list (id, title, start_date only)
   final List<LiveDriveSummary> liveDrivesSummary;
   final bool isLiveDrivesSummaryLoading;
+
+  /// Calendar view data
+  final List<CampusDrive> calendarDrives;
+  final bool isCalendarDrivesLoading;
   
   /// Flag to indicate application was just submitted successfully
   final bool applicationSubmitted;
@@ -47,6 +51,8 @@ class CampusDriveState extends Equatable {
     this.isDetailsLoading = false,
     this.liveDrivesSummary = const [],
     this.isLiveDrivesSummaryLoading = false,
+    this.calendarDrives = const [],
+    this.isCalendarDrivesLoading = false,
     this.applicationSubmitted = false,
     this.currentPage = 1,
     this.totalPages = 1,
@@ -69,6 +75,8 @@ class CampusDriveState extends Equatable {
     bool? isDetailsLoading,
     List<LiveDriveSummary>? liveDrivesSummary,
     bool? isLiveDrivesSummaryLoading,
+    List<CampusDrive>? calendarDrives,
+    bool? isCalendarDrivesLoading,
     bool? applicationSubmitted,
     int? currentPage,
     int? totalPages,
@@ -90,6 +98,8 @@ class CampusDriveState extends Equatable {
       isDetailsLoading: isDetailsLoading ?? this.isDetailsLoading,
       liveDrivesSummary: liveDrivesSummary ?? this.liveDrivesSummary,
       isLiveDrivesSummaryLoading: isLiveDrivesSummaryLoading ?? this.isLiveDrivesSummaryLoading,
+      calendarDrives: calendarDrives ?? this.calendarDrives,
+      isCalendarDrivesLoading: isCalendarDrivesLoading ?? this.isCalendarDrivesLoading,
       applicationSubmitted: applicationSubmitted ?? false,
       currentPage: currentPage ?? this.currentPage,
       totalPages: totalPages ?? this.totalPages,
@@ -114,6 +124,8 @@ class CampusDriveState extends Equatable {
         isDetailsLoading,
         liveDrivesSummary,
         isLiveDrivesSummaryLoading,
+        calendarDrives,
+        isCalendarDrivesLoading,
         applicationSubmitted,
         currentPage,
         totalPages,

@@ -719,6 +719,7 @@ class AuthApiService {
           errorString,
           'Unauthorized:',
         );
+        errorMessage = sanitizeApiUserMessage(errorMessage, statusCode: 401);
 
         // Normalize common error messages to user-friendly format
         final lowerMessage = errorMessage.toLowerCase();
@@ -741,6 +742,7 @@ class AuthApiService {
           errorString.contains('404')) {
         // User not found (404)
         String errorMessage = _extractErrorMessage(errorString, 'Not found:');
+        errorMessage = sanitizeApiUserMessage(errorMessage, statusCode: 404);
         if (errorMessage.isEmpty || errorMessage == 'Not found') {
           errorMessage = 'User does not exist';
         }
@@ -754,6 +756,7 @@ class AuthApiService {
           errorString.contains('403')) {
         // Account not verified (403)
         String errorMessage = _extractErrorMessage(errorString, 'Forbidden:');
+        errorMessage = sanitizeApiUserMessage(errorMessage, statusCode: 403);
         if (errorMessage.isEmpty || errorMessage == 'Forbidden') {
           errorMessage = 'Account not verified';
         }
@@ -767,6 +770,7 @@ class AuthApiService {
           errorString.contains('400')) {
         // Missing or empty fields (400)
         String errorMessage = _extractErrorMessage(errorString, 'Bad request:');
+        errorMessage = sanitizeApiUserMessage(errorMessage, statusCode: 400);
         if (errorMessage.isEmpty || errorMessage == 'Bad request') {
           errorMessage = 'Email/Phone and password are required';
         }
@@ -797,11 +801,11 @@ class AuthApiService {
       }
 
       // Generic error handling
-      // Try to clean up the error message
       String cleanMessage = errorString;
       if (cleanMessage.startsWith('Exception: ')) {
         cleanMessage = cleanMessage.substring(11);
       }
+      cleanMessage = sanitizeApiUserMessage(cleanMessage, statusCode: null);
 
       return LoginResponse(
         success: false,
@@ -819,25 +823,26 @@ class AuthApiService {
     int? statusCode,
     dynamic responseData,
   ) {
-    String errorMessage = '';
     String? errorCode;
 
-    // Try to extract error from response data
     if (responseData is Map<String, dynamic>) {
-      errorMessage = responseData['message'] ?? '';
-      errorCode = responseData['error_code'];
+      errorCode = responseData['error_code']?.toString();
     } else if (responseData is String) {
       try {
         final parsed = jsonDecode(responseData) as Map<String, dynamic>;
-        errorMessage = parsed['message'] ?? '';
-        errorCode = parsed['error_code'];
-      } catch (parseError) {
-        errorMessage = responseData;
-      }
+        errorCode = parsed['error_code']?.toString();
+      } catch (_) {}
     }
 
-    // Set defaults based on status code if message is empty
-    if (errorMessage.isEmpty) {
+    String errorMessage = parseUserFacingApiErrorMessage(
+      statusCode,
+      responseData,
+    );
+
+    // When the body was empty/HTML, [parseUserFacingApiErrorMessage] matches the
+    // generic status text — use shorter auth-specific copy and default codes.
+    final genericForStatus = genericHttpErrorMessage(statusCode);
+    if (errorMessage == genericForStatus) {
       switch (statusCode) {
         case 404:
           errorMessage = 'User does not exist';

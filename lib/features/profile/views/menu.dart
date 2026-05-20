@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -617,6 +616,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           },
         ),
         _buildOptionTile(
+          icon: Icons.calendar_today_outlined,
+          title: 'Campus Calendar',
+          onTap: () {
+            context.push(AppRoutes.campusCalendar);
+          },
+        ),
+        _buildOptionTile(
           icon: Icons.help_outline,
           title: context.l10n.faqs,
           onTap: () {
@@ -692,13 +698,13 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           mouseCursor: SystemMouseCursors.click,
           onTap: onTap,
           splashColor: isDestructive
-              ? AppConstants.errorColor.withOpacity(0.2)
+              ? AppConstants.errorColor.withValues(alpha: 0.2)
               : null,
           highlightColor: isDestructive
-              ? AppConstants.errorColor.withOpacity(0.1)
+              ? AppConstants.errorColor.withValues(alpha: 0.1)
               : null,
           hoverColor: isDestructive
-              ? AppConstants.errorColor.withOpacity(0.1)
+              ? AppConstants.errorColor.withValues(alpha: 0.1)
               : null,
           child: ListTile(
             shape: RoundedRectangleBorder(borderRadius: borderRadius),

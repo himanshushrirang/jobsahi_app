@@ -11,7 +11,6 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/navigation_helper.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/custom_tab_structure.dart';
-import '../../../shared/services/app_preferences.dart';
 import '../../../shared/widgets/cards/job_card.dart';
 import '../../../shared/widgets/activity_tracker.dart';
 import '../../../shared/services/home_cache_service.dart';
@@ -128,7 +127,6 @@ class _JobsPageState extends State<JobsPage>
   late AnimationController _skeletonController;
   NoticePopup? _activeNotice;
   bool _noticeVisible = false;
-  bool _noticeHandledThisSession = false;
   bool _noticeLoadRequested = false;
   Timer? _noticeTimer;
 
@@ -174,11 +172,9 @@ class _JobsPageState extends State<JobsPage>
     return MultiBlocListener(
       listeners: [
         BlocListener<NoticeBloc, NoticeState>(
-          listener: (context, state) async {
-            if (state is NoticeLoaded &&
-                !_noticeHandledThisSession &&
-                state.notice != null) {
-              await _maybeShowNotice(state.notice!);
+          listener: (context, state) {
+            if (state is NoticeLoaded && state.notice != null) {
+              _showNotice(state.notice!);
             }
           },
         ),
@@ -357,16 +353,6 @@ class _JobsPageState extends State<JobsPage>
         context.read<HomeBloc>().add(SaveJobEvent(jobId: jobId));
       }
     }
-  }
-
-  Future<void> _maybeShowNotice(NoticePopup notice) async {
-    _noticeHandledThisSession = true;
-    final appPrefs = AppPreferences.instance;
-    final alreadyShown = await appPrefs.hasShownNoticeForCurrentSession();
-    if (alreadyShown) return;
-    if (!mounted) return;
-    _showNotice(notice);
-    await appPrefs.markNoticeShownForCurrentSession();
   }
 
   void _showNotice(NoticePopup notice) {
