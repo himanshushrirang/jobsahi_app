@@ -50,29 +50,52 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
 
     for (final rawDate in possibleDates) {
       if (rawDate == null || rawDate.isEmpty) continue;
+
       final parsed = DateTime.tryParse(rawDate);
       if (parsed != null) {
         return _normalizeDate(parsed);
       }
     }
+
     return null;
   }
 
-  Map<DateTime, List<CampusDrive>> _groupDrivesByDate(List<CampusDrive> drives) {
+  bool _isDriveExpired(CampusDrive drive) {
+    final today = _normalizeDate(DateTime.now());
+    final driveDate = _parseDriveDate(drive);
+    final status = drive.status.trim().toLowerCase();
+
+    if (status.contains('closed') || status.contains('expired')) {
+      return true;
+    }
+
+    if (driveDate != null && driveDate.isBefore(today)) {
+      return true;
+    }
+
+    return false;
+  }
+
+  Map<DateTime, List<CampusDrive>> _groupDrivesByDate(
+      List<CampusDrive> drives,
+      ) {
     final map = <DateTime, List<CampusDrive>>{};
+
     for (final drive in drives) {
       final date = _parseDriveDate(drive);
       if (date == null) continue;
+
       map.putIfAbsent(date, () => <CampusDrive>[]).add(drive);
     }
+
     return map;
   }
 
   List<CampusDrive> _eventsForDay(
-    DateTime day,
-    Map<DateTime, List<CampusDrive>> groupedDrives,
-  ) {
-    return groupedDrives[_normalizeDate(day)] ?? const <CampusDrive>[];
+      DateTime day,
+      Map<DateTime, List<CampusDrive>> groupedDrives,
+      ) {
+    return groupedDrives[_normalizeDate(day)] ?? const [];
   }
 
   String _formatReadableDate(DateTime date) {
@@ -90,18 +113,26 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
       'Nov',
       'Dec',
     ];
+
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   String _formatDriveDate(CampusDrive drive) {
     final date = _parseDriveDate(drive);
     if (date == null) return 'Date not available';
+
     return _formatReadableDate(date);
   }
 
   String _driveLocation(CampusDrive drive) {
-    if (drive.city.trim().isNotEmpty) return drive.city.trim();
-    if (drive.venue.trim().isNotEmpty) return drive.venue.trim();
+    if (drive.city.trim().isNotEmpty) {
+      return drive.city.trim();
+    }
+
+    if (drive.venue.trim().isNotEmpty) {
+      return drive.venue.trim();
+    }
+
     return 'Location not available';
   }
 
@@ -120,7 +151,10 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
         centerTitle: true,
         title: const Text(
           'Campus Calendar',
-          style: TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            fontSize: 18,
+          ),
         ),
       ),
       body: BlocConsumer<CampusDriveBloc, CampusDriveState>(
@@ -128,14 +162,21 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
           if (state.errorMessage != null &&
               state.errorMessage!.isNotEmpty &&
               !state.isCalendarDrivesLoading) {
-            TopSnackBar.showError(context, message: state.errorMessage!);
+            TopSnackBar.showError(
+              context,
+              message: state.errorMessage!,
+            );
           }
         },
         builder: (context, state) {
           final groupedDrives = _groupDrivesByDate(state.calendarDrives);
-          final selectedDayDrives = _eventsForDay(_selectedDay, groupedDrives);
+          final selectedDayDrives = _eventsForDay(
+            _selectedDay,
+            groupedDrives,
+          );
 
-          if (state.isCalendarDrivesLoading && state.calendarDrives.isEmpty) {
+          if (state.isCalendarDrivesLoading &&
+              state.calendarDrives.isEmpty) {
             return const Center(
               child: CircularProgressIndicator(
                 valueColor: AlwaysStoppedAnimation<Color>(
@@ -148,7 +189,9 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
           if (state.status == CampusDriveStatus.failure &&
               state.calendarDrives.isEmpty) {
             return NoInternetWidget(
-              message: state.errorMessage ?? 'Unable to load calendar drives.',
+              message:
+              state.errorMessage ??
+                  'Unable to load calendar drives.',
               onRefresh: () {
                 context.read<CampusDriveBloc>().add(
                   const LoadCalendarDrivesEvent(),
@@ -161,7 +204,9 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
             color: AppConstants.secondaryColor,
             onRefresh: _refreshCalendar,
             child: ListView(
-              padding: const EdgeInsets.all(AppConstants.defaultPadding),
+              padding: const EdgeInsets.all(
+                AppConstants.defaultPadding,
+              ),
               children: [
                 Container(
                   decoration: BoxDecoration(
@@ -171,7 +216,7 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: AppConstants.primaryColor.withValues(alpha: 0.08),
+                        color: AppConstants.primaryColor.withOpacity(0.08),
                         blurRadius: 24,
                         offset: const Offset(0, 10),
                       ),
@@ -182,67 +227,59 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                     lastDay: DateTime.utc(2035, 12, 31),
                     focusedDay: _focusedDay,
                     calendarFormat: _calendarFormat,
-                    eventLoader: (day) => _eventsForDay(day, groupedDrives),
+                    eventLoader: (day) =>
+                        _eventsForDay(day, groupedDrives),
                     selectedDayPredicate: (day) =>
                         isSameDay(_selectedDay, day),
                     headerStyle: const HeaderStyle(
                       titleCentered: true,
                       formatButtonVisible: false,
-                      titleTextStyle: TextStyle(
-                        color: AppConstants.textPrimaryColor,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      leftChevronIcon: Icon(
-                        Icons.chevron_left,
-                        color: AppConstants.primaryColor,
-                      ),
-                      rightChevronIcon: Icon(
-                        Icons.chevron_right,
-                        color: AppConstants.primaryColor,
-                      ),
                     ),
-                    daysOfWeekStyle: const DaysOfWeekStyle(
-                      weekdayStyle: TextStyle(
-                        color: AppConstants.textSecondaryColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                      weekendStyle: TextStyle(
-                        color: AppConstants.textSecondaryColor,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    calendarStyle: CalendarStyle(
-                      outsideDaysVisible: false,
-                      todayDecoration: BoxDecoration(
-                        color: AppConstants.secondaryColor.withValues(alpha: 0.18),
-                        shape: BoxShape.circle,
-                      ),
-                      selectedDecoration: const BoxDecoration(
-                        color: AppConstants.primaryColor,
-                        shape: BoxShape.circle,
-                      ),
-                      markerDecoration: const BoxDecoration(
-                        color: AppConstants.secondaryColor,
-                        shape: BoxShape.circle,
-                      ),
-                      markersMaxCount: 3,
-                      selectedTextStyle: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      todayTextStyle: const TextStyle(
-                        color: AppConstants.primaryColor,
-                        fontWeight: FontWeight.w700,
-                      ),
-                      defaultTextStyle: const TextStyle(
-                        color: AppConstants.textPrimaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      weekendTextStyle: const TextStyle(
-                        color: AppConstants.textPrimaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    calendarBuilders: CalendarBuilders(
+                      defaultBuilder: (context, day, focusedDay) {
+                        final events = _eventsForDay(day, groupedDrives);
+
+                        if (events.isEmpty) return null;
+
+                        final hasExpired = events.any(
+                              (e) => _isDriveExpired(e),
+                        );
+
+                        return _CalendarDayCell(
+                          day: day.day.toString(),
+                          isSelected: false,
+                          isToday: false,
+                          isExpired: hasExpired,
+                        );
+                      },
+                      todayBuilder: (context, day, focusedDay) {
+                        final events = _eventsForDay(day, groupedDrives);
+
+                        final hasExpired = events.any(
+                              (e) => _isDriveExpired(e),
+                        );
+
+                        return _CalendarDayCell(
+                          day: day.day.toString(),
+                          isSelected: false,
+                          isToday: true,
+                          isExpired: hasExpired,
+                        );
+                      },
+                      selectedBuilder: (context, day, focusedDay) {
+                        final events = _eventsForDay(day, groupedDrives);
+
+                        final hasExpired = events.any(
+                              (e) => _isDriveExpired(e),
+                        );
+
+                        return _CalendarDayCell(
+                          day: day.day.toString(),
+                          isSelected: true,
+                          isToday: false,
+                          isExpired: hasExpired,
+                        );
+                      },
                     ),
                     onDaySelected: (selectedDay, focusedDay) {
                       setState(() {
@@ -250,99 +287,33 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                         _focusedDay = _normalizeDate(focusedDay);
                       });
                     },
-                    onPageChanged: (focusedDay) {
-                      _focusedDay = _normalizeDate(focusedDay);
-                    },
-                    onFormatChanged: (format) {
-                      if (_calendarFormat == format) return;
-                      setState(() {
-                        _calendarFormat = format;
-                      });
-                    },
-                    calendarBuilders: CalendarBuilders(
-                      defaultBuilder: (context, day, focusedDay) {
-                        final hasEvents =
-                            _eventsForDay(day, groupedDrives).isNotEmpty;
-                        if (!hasEvents) return null;
-                        return _CalendarDayCell(
-                          day: day.day.toString(),
-                          isSelected: false,
-                          isToday: isSameDay(day, DateTime.now()),
-                          isHighlighted: true,
-                        );
-                      },
-                      todayBuilder: (context, day, focusedDay) {
-                        final hasEvents =
-                            _eventsForDay(day, groupedDrives).isNotEmpty;
-                        return _CalendarDayCell(
-                          day: day.day.toString(),
-                          isSelected: false,
-                          isToday: true,
-                          isHighlighted: hasEvents,
-                        );
-                      },
-                      selectedBuilder: (context, day, focusedDay) {
-                        final hasEvents =
-                            _eventsForDay(day, groupedDrives).isNotEmpty;
-                        return _CalendarDayCell(
-                          day: day.day.toString(),
-                          isSelected: true,
-                          isToday: isSameDay(day, DateTime.now()),
-                          isHighlighted: hasEvents,
-                        );
-                      },
-                      markerBuilder: (context, day, events) {
-                        if (events.isEmpty) return const SizedBox.shrink();
-                        return Positioned(
-                          bottom: 7,
-                          child: Container(
-                            width: 6,
-                            height: 6,
-                            decoration: const BoxDecoration(
-                              color: AppConstants.secondaryColor,
-                              shape: BoxShape.circle,
-                            ),
-                          ),
-                        );
-                      },
-                    ),
                   ),
                 ),
-                const SizedBox(height: AppConstants.largePadding),
-                Row(
-                  children: [
-                    const Icon(
-                      Icons.event_note_rounded,
-                      color: AppConstants.primaryColor,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Drives on ${_formatReadableDate(_selectedDay)}',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppConstants.textPrimaryColor,
-                        ),
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 20),
+                Text(
+                  'Drives on ${_formatReadableDate(_selectedDay)}',
+                  style: const TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
                 const SizedBox(height: 12),
                 if (selectedDayDrives.isEmpty)
                   const EmptyStateWidget(
                     icon: Icons.event_busy_outlined,
                     title: 'No campus drives',
-                    subtitle: 'There are no campus drives scheduled for this date.',
+                    subtitle:
+                    'There are no campus drives scheduled for this date.',
                   )
                 else
                   ...selectedDayDrives.map(
-                    (drive) => Padding(
+                        (drive) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: _DriveEventCard(
                         drive: drive,
                         dateLabel: _formatDriveDate(drive),
                         locationLabel: _driveLocation(drive),
+                        isExpired: _isDriveExpired(drive),
                         onApply: () {
                           context.push(
                             AppRoutes.campusDriveDetailsWithId(
@@ -366,48 +337,44 @@ class _CalendarDayCell extends StatelessWidget {
   final String day;
   final bool isSelected;
   final bool isToday;
-  final bool isHighlighted;
+  final bool isExpired;
 
   const _CalendarDayCell({
     required this.day,
     required this.isSelected,
     required this.isToday,
-    required this.isHighlighted,
+    required this.isExpired,
   });
 
   @override
   Widget build(BuildContext context) {
-    Color backgroundColor = Colors.transparent;
-    Color borderColor = Colors.transparent;
-    Color textColor = AppConstants.textPrimaryColor;
+    Color bg = Colors.transparent;
+    Color text = AppConstants.textPrimaryColor;
 
     if (isSelected) {
-      backgroundColor = AppConstants.primaryColor;
-      textColor = Colors.white;
-    } else if (isHighlighted) {
-      backgroundColor = AppConstants.secondaryColor.withValues(alpha: 0.15);
-      borderColor = AppConstants.secondaryColor.withValues(alpha: 0.35);
-      textColor = AppConstants.secondaryColor;
-    } else if (isToday) {
-      backgroundColor = AppConstants.primaryColor.withValues(alpha: 0.08);
-      textColor = AppConstants.primaryColor;
+      bg = AppConstants.primaryColor;
+      text = Colors.white;
+    } else if (isExpired) {
+      bg = Colors.red.withOpacity(0.15);
+      text = Colors.red;
+    } else {
+      bg = AppConstants.secondaryColor.withOpacity(0.15);
+      text = AppConstants.secondaryColor;
     }
 
     return Center(
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 180),
+      child: Container(
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: backgroundColor,
+          color: bg,
           shape: BoxShape.circle,
-          border: Border.all(color: borderColor),
         ),
         alignment: Alignment.center,
         child: Text(
           day,
           style: TextStyle(
-            color: textColor,
+            color: text,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -420,224 +387,59 @@ class _DriveEventCard extends StatelessWidget {
   final CampusDrive drive;
   final String locationLabel;
   final String dateLabel;
+  final bool isExpired;
   final VoidCallback onApply;
 
   const _DriveEventCard({
     required this.drive,
     required this.locationLabel,
     required this.dateLabel,
+    required this.isExpired,
     required this.onApply,
   });
 
-  _DriveStatusBadgeData _statusData() {
-    final normalizedStatus = drive.status.trim().toLowerCase();
-    final today = DateTime.now();
-    final normalizedToday = DateTime(today.year, today.month, today.day);
-
-    DateTime? driveDate;
-    final rawDate =
-        drive.assignedDate != null && drive.assignedDate!.isNotEmpty
-            ? drive.assignedDate!
-            : drive.startDate;
-    if (rawDate.isNotEmpty) {
-      final parsed = DateTime.tryParse(rawDate);
-      if (parsed != null) {
-        driveDate = DateTime(parsed.year, parsed.month, parsed.day);
-      }
-    }
-
-    if (normalizedStatus == 'live') {
-      return const _DriveStatusBadgeData(
-        label: 'Live',
-        backgroundColor: Color(0xFFE7F6DB),
-        textColor: AppConstants.secondaryColor,
-      );
-    }
-
-    if (normalizedStatus == 'upcoming' ||
-        (driveDate != null && driveDate.isAfter(normalizedToday))) {
-      return const _DriveStatusBadgeData(
-        label: 'Upcoming',
-        backgroundColor: Color(0xFFE4F1FB),
-        textColor: AppConstants.primaryColor,
-      );
-    }
-
-    return const _DriveStatusBadgeData(
-      label: 'Scheduled',
-      backgroundColor: Color(0xFFF2F4F7),
-      textColor: AppConstants.textSecondaryColor,
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
-    final statusData = _statusData();
-
     return Container(
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(AppConstants.largeBorderRadius),
-        border: Border.all(color: AppConstants.borderColor),
-        boxShadow: [
-          BoxShadow(
-            color: AppConstants.primaryColor.withValues(alpha: 0.06),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(
+          AppConstants.largeBorderRadius,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppConstants.secondaryColor.withValues(alpha: 0.14),
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Icon(
-                  Icons.calendar_month_rounded,
-                  color: AppConstants.secondaryColor,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            drive.title,
-                            style: const TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: AppConstants.textPrimaryColor,
-                            ),
-                          ),
-                          if (drive.organizer.trim().isNotEmpty) ...[
-                            const SizedBox(height: 4),
-                            Text(
-                              drive.organizer,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                color: AppConstants.textSecondaryColor,
-                                fontWeight: FontWeight.w500,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 6,
-                      ),
-                      decoration: BoxDecoration(
-                        color: statusData.backgroundColor,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: Text(
-                        statusData.label,
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          color: statusData.textColor,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          _DriveMetaRow(
-            icon: Icons.location_on_outlined,
-            text: locationLabel,
+          Text(
+            drive.title,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(height: 8),
-          _DriveMetaRow(
-            icon: Icons.event_outlined,
-            text: dateLabel,
-          ),
-          const SizedBox(height: 16),
+          Text(locationLabel),
+          const SizedBox(height: 8),
+          Text(dateLabel),
+          const SizedBox(height: 14),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
-              onPressed: onApply,
+              onPressed: isExpired ? null : onApply,
               style: ElevatedButton.styleFrom(
-                elevation: 0,
-                backgroundColor: AppConstants.primaryColor,
-                foregroundColor: Colors.white,
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-                ),
+                backgroundColor:
+                isExpired
+                    ? Colors.grey
+                    : AppConstants.primaryColor,
               ),
-              child: const Text(
-                'Apply',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w700,
-                ),
+              child: Text(
+                isExpired ? 'Expired' : 'Apply',
               ),
             ),
           ),
         ],
       ),
-    );
-  }
-}
-
-class _DriveStatusBadgeData {
-  final String label;
-  final Color backgroundColor;
-  final Color textColor;
-
-  const _DriveStatusBadgeData({
-    required this.label,
-    required this.backgroundColor,
-    required this.textColor,
-  });
-}
-
-class _DriveMetaRow extends StatelessWidget {
-  final IconData icon;
-  final String text;
-
-  const _DriveMetaRow({
-    required this.icon,
-    required this.text,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 18, color: AppConstants.textSecondaryColor),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            text,
-            style: const TextStyle(
-              fontSize: 14,
-              color: AppConstants.textSecondaryColor,
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ),
-      ],
     );
   }
 }

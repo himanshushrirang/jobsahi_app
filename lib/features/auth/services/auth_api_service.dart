@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
 import '../../../shared/services/api_service.dart';
+import '../../../shared/utils/api_error_helper.dart';
 
 /// Auth-specific API service
 /// Contains all authentication-related API methods

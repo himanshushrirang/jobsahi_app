@@ -1656,7 +1656,7 @@ class AppLocalizationsHi extends AppLocalizations {
   String get eduDiploma => 'डिप्लोमा';
 
   @override
-  String get eduPolytechnic => 'पॉलिटेक्निक';
+  String get eduPolytechnic => 'Polytechnic';
 
   @override
   String get cgpa => 'सीजीपीए/प्रतिशत';

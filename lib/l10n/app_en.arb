@@ -736,8 +736,7 @@
   "eduGraduate": "Graduate",
   "eduITI": "ITI",
   "eduDiploma": "Diploma",
-  "eduPolytechnic": "Polytechnic"
-,
+  "eduPolytechnic": "Polytechnic",
   "@rbSyncError": {
     "placeholders": {
       "error": { "type": "String" }

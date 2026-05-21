@@ -786,7 +786,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                   'Graduate',
                                   'ITI',
                                   'Diploma',
-                                  'Polytechnic',
                                 ],
                                 selected: education,
                                 onSelected: (v) =>
@@ -932,6 +931,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
     'Welder',
     'Machine Operator',
     'Electrician',
+    'Computer Science'
   ];
 
   Widget _roleChip(
