@@ -176,12 +176,12 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
                     final active = index == _current;
                     return Stack(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
+                        Positioned.fill(
                           child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppConstants.largeBorderRadius,
-                            ),
+                            borderRadius: BorderRadius.zero,
+                            // (
+                            //   AppConstants.largeBorderRadius,
+                            // ),
                             child: Stack(
                               fit: StackFit.expand,
                               children: [
@@ -189,7 +189,6 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
                                   color: Colors.black,
                                   child: _buildMedia(post, active),
                                 ),
-                                // App-themed tint so feed feels native to Jobsahi.
                                 DecoratedBox(
                                   decoration: BoxDecoration(
                                     gradient: LinearGradient(
