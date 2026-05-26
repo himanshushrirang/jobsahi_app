@@ -350,7 +350,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
   bool _showValidationErrors = false;
   late final TextEditingController _nameController;
   late final TextEditingController _mobileController;
-  late final TextEditingController _skillController;
+  bool _hadKeyboard = false;
 
   @override
   void initState() {
@@ -363,7 +363,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     final initialMobile = current is ProfileBuilderState ? current.mobile : '';
 
     _mobileController = TextEditingController(text: initialMobile);
-    _skillController = TextEditingController();
     // _companyController = TextEditingController(text: initialCompany);
     // _jobTitleController = TextEditingController(text: initialJobTitle);
     // _yearsController = TextEditingController(text: initialYears);
@@ -373,7 +372,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
   void dispose() {
     _nameController.dispose();
     _mobileController.dispose();
-    _skillController.dispose();
 
     super.dispose();
   }
@@ -419,8 +417,8 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     required void Function(String) onSelected,
   }) {
     return Wrap(
-      spacing: 10,
-      runSpacing: 10,
+      spacing: 8,
+      runSpacing: 4,
       children: options.map((opt) {
         final isSelected = opt == selected;
         return ChoiceChip(
@@ -460,13 +458,13 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
         final nextName = state.name;
         final nextMobile = state.mobile;
 
-        if (_nameController.text != nextName) {
+        if (_nameController.text.isEmpty && nextName.isNotEmpty) {
           _nameController.value = TextEditingValue(
             text: nextName,
             selection: TextSelection.collapsed(offset: nextName.length),
           );
         }
-        if (_mobileController.text != nextMobile) {
+        if (_mobileController.text.isEmpty && nextMobile.isNotEmpty) {
           _mobileController.value = TextEditingValue(
             text: nextMobile,
             selection: TextSelection.collapsed(offset: nextMobile.length),
@@ -477,6 +475,14 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
         final builderState = state is ProfileBuilderState
             ? state
             : const ProfileBuilderState();
+
+        final hasKeyboard = MediaQuery.of(context).viewInsets.bottom > 0;
+        if (!hasKeyboard && _hadKeyboard) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            FocusManager.instance.primaryFocus?.unfocus();
+          });
+        }
+        _hadKeyboard = hasKeyboard;
         final education = builderState.education;
         // final experienceLevel = builderState.experienceLevel;
         final name = builderState.name.trim();
@@ -498,11 +504,15 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
             gender != null &&
             dob != null &&
             education != null &&
-            skills.isNotEmpty;
+            education.isNotEmpty &&
+            skills.isNotEmpty &&
+            skills.length <= 5;
 
-        return Scaffold(
-          body: Container(
-            decoration: const BoxDecoration(
+        return GestureDetector(
+          onTap: () => FocusScope.of(context).unfocus(),
+          child: Scaffold(
+            body: Container(
+              decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
@@ -530,15 +540,23 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             children: [
-                              const SizedBox(height: 8),
+                              const SizedBox(height: 6),
+                              Text(
+                                'पूरा नाम (Full Name) *',
+                                style: AppConstants.headingStyle.copyWith(
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
                               TextField(
                                 controller: _nameController,
+                                style: const TextStyle(color: Colors.black),
                                 textCapitalization: TextCapitalization.words,
                                 decoration: InputDecoration(
                                   errorText: _showValidationErrors && name.isEmpty
                                       ? 'पूरा नाम आवश्यक है'
                                       : null,
-                                  hintText: 'अपना पूरा नाम दर्ज करें',
+                                  hintText: 'पूरा नाम दर्ज करें / Enter your full name',
                                   alignLabelWithHint: true,
                                   isDense: false, // ✅ IMPORTANT
 
@@ -588,10 +606,17 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                   );
                                 },
                               ),
-                              const SizedBox(height: 16),
-
+                              const SizedBox(height: 12),
+                              Text(
+                                'संपर्क नंबर (Contact Number) *',
+                                style: AppConstants.headingStyle.copyWith(
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
                               TextField(
                                 controller: _mobileController,
+                                style: const TextStyle(color: Colors.black),
                                 keyboardType: TextInputType.phone,
                                 maxLength: 10,
                                 decoration: InputDecoration(
@@ -599,7 +624,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       (mobile.isEmpty || mobile.length != 10)
                                       ? 'सही मोबाइल नंबर दर्ज करें'
                                       : null,
-                                  hintText: 'Enter your mobile number',
+                                  hintText: 'मोबाइल नंबर दर्ज करें / Enter mobile number',
                                   counterText: "", // remove counter UI
                                   prefixIcon: Icon(Icons.phone),
                                   border: OutlineInputBorder(
@@ -617,218 +642,206 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                 },
                               ),
 
-                              const SizedBox(height: 16),
+                              const SizedBox(height: 12),
 
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    child: DropdownButtonFormField<String>(
-                                      value: gender,
-                                      decoration: InputDecoration(
-                                        labelText: 'लिंग',
-                                        errorText: _showValidationErrors && gender == null
-                                            ? 'लिंग चुनें'
-                                            : null,
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConstants.smallBorderRadius,
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'लिंग (Gender) *',
+                                          style: AppConstants.headingStyle.copyWith(
+                                            fontSize: 16,
                                           ),
                                         ),
-                                      ),
-                                      items: const ['Male', 'Female', 'Other']
-                                          .map(
-                                            (g) => DropdownMenuItem(
-                                              value: g,
-                                              child: Text(g),
-                                            ),
-                                          )
-                                          .toList(),
-                                      onChanged: (v) {
-                                        if (v == null) return;
-                                        context.read<ProfileBloc>().add(
-                                          UpdateProfileBuilderGenderEvent(
-                                            gender: v,
+                                        const SizedBox(height: 6),
+                                        DropdownButtonFormField<String>(
+                                          value: gender,
+                                          isDense: true,
+                                          style: const TextStyle(
+                                            color: Colors.black,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
                                           ),
-                                        );
-                                      },
+                                          hint: const Text(
+                                            'Select Gender',
+                                            style: TextStyle(
+                                              color: AppConstants.textSecondaryColor,
+                                              fontSize: 14,
+                                              fontWeight: FontWeight.normal,
+                                            ),
+                                          ),
+                                          decoration: InputDecoration(
+                                            errorText: _showValidationErrors && gender == null
+                                                ? 'Gender चुनें'
+                                                : null,
+                                            contentPadding: const EdgeInsets.symmetric(
+                                              horizontal: 12,
+                                              vertical: 12,
+                                            ),
+                                            border: OutlineInputBorder(
+                                              borderRadius: BorderRadius.circular(
+                                                AppConstants.smallBorderRadius,
+                                              ),
+                                            ),
+                                          ),
+                                          items: const ['Male', 'Female', 'Other']
+                                              .map(
+                                                (g) => DropdownMenuItem(
+                                                  value: g,
+                                                  child: Text(
+                                                    g,
+                                                    style: const TextStyle(color: Colors.black),
+                                                  ),
+                                                ),
+                                              )
+                                              .toList(),
+                                          onChanged: (v) {
+                                            if (v == null) return;
+                                            context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderGenderEvent(
+                                                gender: v,
+                                              ),
+                                            );
+                                          },
+                                        ),
+                                      ],
                                     ),
                                   ),
                                   const SizedBox(width: 12),
                                   Expanded(
-                                    child: InkWell(
-                                      onTap: () => _pickDob(context, dob),
-                                      child: InputDecorator(
-                                        decoration: InputDecoration(
-                                          labelText: 'जन्म तिथि',
-                                          errorText: _showValidationErrors && dob == null
-                                              ? 'DOB चुनें'
-                                              : null,
-                                          border: OutlineInputBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              AppConstants.smallBorderRadius,
-                                            ),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          'जन्म तिथि (DOB) *',
+                                          style: AppConstants.headingStyle.copyWith(
+                                            fontSize: 16,
                                           ),
                                         ),
-                                        child: Text(
-                                          dob == null
-                                              ? 'Select'
-                                              : '${dob.day.toString().padLeft(2, '0')}/${dob.month.toString().padLeft(2, '0')}/${dob.year}',
-                                          style: TextStyle(
-                                            color: dob == null
-                                                ? AppConstants
-                                                      .textSecondaryColor
-                                                : AppConstants.textPrimaryColor,
-                                            fontWeight: FontWeight.w600,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-
-                              // const SizedBox(height: 18),
-
-                              // Text(
-                              //   'Languages',
-                              //   style: AppConstants.headingStyle.copyWith(
-                              //     fontSize: 16,
-                              //   ),
-                              // ),
-                              // const SizedBox(height: 10),
-                              // Wrap(
-                              //   spacing: 10,
-                              //   runSpacing: 10,
-                              //   children: const ['Hindi', 'English', 'Marathi']
-                              //       .map((lang) {
-                              //     final selected = languages.contains(lang);
-                              //     return FilterChip(
-                              //       label: Text(lang),
-                              //       selected: selected,
-                              //       onSelected: (v) {
-                              //         context.read<ProfileBloc>().add(
-                              //               ToggleProfileBuilderLanguageEvent(
-                              //                 language: lang,
-                              //                 isSelected: v,
-                              //               ),
-                              //             );
-                              //       },
-                              //     );
-                              //   }).toList(),
-                              // ),
-                              const SizedBox(height: 18),
-                              Text(
-                                'कौशल',
-                                style: AppConstants.headingStyle.copyWith(
-                                  fontSize: 16,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: TextField(
-                                      controller: _skillController,
-                                      decoration: InputDecoration(
-                                        hintText: 'Add a skill (e.g. Welding)',
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConstants.smallBorderRadius,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  ElevatedButton(
-                                    onPressed: () {
-                                      final v = _skillController.text.trim();
-                                      if (v.isEmpty) return;
-                                      context.read<ProfileBloc>().add(
-                                        AddProfileBuilderSkillEvent(skill: v),
-                                      );
-                                      _skillController.clear();
-                                    },
-                                    style: ElevatedButton.styleFrom(
-                                      backgroundColor:
-                                          AppConstants.secondaryColor,
-                                      foregroundColor: Colors.white,
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 14,
-                                        vertical: 14,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                    ),
-                                    child: const Icon(Icons.add),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 10),
-                              Wrap(
-                                spacing: 10,
-                                runSpacing: 10,
-                                children: skills
-                                    .map(
-                                      (s) => InputChip(
-                                        label: Text(s),
-                                        onDeleted: () =>
-                                            context.read<ProfileBloc>().add(
-                                              RemoveProfileBuilderSkillEvent(
-                                                skill: s,
+                                        const SizedBox(height: 6),
+                                        InkWell(
+                                          onTap: () => _pickDob(context, dob),
+                                          child: InputDecorator(
+                                            decoration: InputDecoration(
+                                              isDense: true,
+                                              errorText: _showValidationErrors && dob == null
+                                                  ? 'DOB चुनें'
+                                                  : null,
+                                              contentPadding: const EdgeInsets.symmetric(
+                                                horizontal: 12,
+                                                vertical: 12,
+                                              ),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(
+                                                  AppConstants.smallBorderRadius,
+                                                ),
                                               ),
                                             ),
-                                      ),
-                                    )
-                                    .toList(),
-                              ),
-                              if (_showValidationErrors && skills.isEmpty)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 8),
-                                  child: Text(
-                                    'कम से कम 1 skill जोड़ें',
-                                    style: TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 12,
+                                            child: Text(
+                                              dob == null
+                                                  ? 'Select Date'
+                                                  : '${dob.day.toString().padLeft(2, '0')}/${dob.month.toString().padLeft(2, '0')}/${dob.year}',
+                                              style: TextStyle(
+                                                color: dob == null
+                                                    ? AppConstants
+                                                          .textSecondaryColor
+                                                    : Colors.black,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ),
-                                ),
+                                ],
+                              ),
+
+                              const SizedBox(height: 12),
                               Text(
-                                'शिक्षा',
+                                'शिक्षा (Education) *',
                                 style: AppConstants.headingStyle.copyWith(
                                   fontSize: 16,
                                 ),
                               ),
-                              const SizedBox(height: 10),
-                              _buildChoiceChips(
-                                options: const [
-                                  '10th',
-                                  '12th',
-                                  'Graduate',
-                                  'ITI',
-                                  'Diploma',
-                                ],
-
-                                selected: education,
-                                onSelected: (v) =>
-                                    context.read<ProfileBloc>().add(
-                                      UpdateProfileBuilderEducationEvent(
-                                        education: v,
+                              const SizedBox(height: 6),
+                              GestureDetector(
+                                onTap: () => _showEducationSelectionSheet(context),
+                                child: InputDecorator(
+                                  decoration: InputDecoration(
+                                    errorText: _showValidationErrors && (education == null || education.isEmpty)
+                                        ? 'शिक्षा चुनें / Select Education'
+                                        : null,
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppConstants.smallBorderRadius,
                                       ),
                                     ),
-                              ),
-                              if (_showValidationErrors && education == null)
-                                const Padding(
-                                  padding: EdgeInsets.only(top: 8),
+                                    suffixIcon: const Icon(Icons.arrow_drop_down),
+                                  ),
                                   child: Text(
-                                    'शिक्षा चुनें',
+                                    education == null || education.isEmpty
+                                        ? 'शिक्षा चुनें / Select Education'
+                                        : education,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      color: Colors.red,
-                                      fontSize: 12,
+                                      color: education == null || education.isEmpty
+                                          ? AppConstants.textSecondaryColor
+                                          : Colors.black,
+                                      fontWeight: education == null || education.isEmpty
+                                          ? FontWeight.normal
+                                          : FontWeight.w600,
                                     ),
                                   ),
                                 ),
+                              ),
+
+                              const SizedBox(height: 12),
+                              Text(
+                                'कौशल (Skills) *',
+                                style: AppConstants.headingStyle.copyWith(
+                                  fontSize: 16,
+                                ),
+                              ),
+                              const SizedBox(height: 6),
+                              GestureDetector(
+                                onTap: () => _showSkillsSelectionSheet(context),
+                                child: InputDecorator(
+                                  decoration: InputDecoration(
+                                    errorText: _showValidationErrors && skills.isEmpty
+                                        ? 'कम से कम 1 skill चुनें'
+                                        : (_showValidationErrors && skills.length > 5
+                                            ? 'अधिकतम 5 skills चुनें'
+                                            : null),
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppConstants.smallBorderRadius,
+                                      ),
+                                    ),
+                                    suffixIcon: const Icon(Icons.arrow_drop_down),
+                                  ),
+                                  child: Text(
+                                    skills.isEmpty
+                                        ? 'कौशल चुनें / Select Skills'
+                                        : skills.join(', '),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      color: skills.isEmpty
+                                          ? AppConstants.textSecondaryColor
+                                          : Colors.black,
+                                      fontWeight: skills.isEmpty
+                                          ? FontWeight.normal
+                                          : FontWeight.w600,
+                                    ),
+                                  ),
+                                ),
+                              ),
                             ],
                           ),
                         ),
@@ -850,6 +863,287 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                 ],
               ),
             ),
+          ),
+        ),
+      );
+      },
+    );
+  }
+
+  void _showSkillsSelectionSheet(BuildContext context) {
+    String searchQuery = '';
+    final bloc = context.read<ProfileBloc>();
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (modalContext) {
+        return BlocProvider.value(
+          value: bloc,
+          child: StatefulBuilder(
+            builder: (context, setModalState) {
+              final builderState = context.watch<ProfileBloc>().state;
+              final currentSelected = builderState is ProfileBuilderState
+                  ? builderState.skills
+                  : <String>[];
+
+              final filteredSkills = AppConstants.skillsList
+                  .where((skill) =>
+                      skill.toLowerCase().contains(searchQuery.toLowerCase()))
+                  .toList();
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  constraints: BoxConstraints(
+                    maxHeight: (MediaQuery.of(context).size.height -
+                            MediaQuery.of(context).viewInsets.bottom) *
+                        0.8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'कौशल चुनें (${currentSelected.length}/5)',
+                            style: AppConstants.headingStyle.copyWith(fontSize: 18),
+                          ),
+                          Text(
+                            'Max 5 skills',
+                            style: TextStyle(
+                              color: Colors.grey.shade600,
+                              fontSize: 12,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        onChanged: (val) {
+                          setModalState(() {
+                            searchQuery = val;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Search skills...',
+                          prefixIcon: const Icon(Icons.search),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0,
+                            horizontal: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: filteredSkills.length,
+                          itemBuilder: (context, index) {
+                            final skillName = filteredSkills[index];
+                            final isChecked = currentSelected.contains(skillName);
+                            return CheckboxListTile(
+                              title: Text(
+                                skillName,
+                                style: TextStyle(
+                                  color: AppConstants.textPrimaryColor,
+                                  fontWeight:
+                                      isChecked ? FontWeight.bold : FontWeight.normal,
+                                ),
+                              ),
+                              value: isChecked,
+                              activeColor: AppConstants.secondaryColor,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              onChanged: (bool? val) {
+                                if (val == true) {
+                                  if (currentSelected.length >= 5) {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text(
+                                          'अधिकतम 5 कौशल चुन सकते हैं (Max 5 skills allowed)',
+                                        ),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                    return;
+                                  }
+                                  context.read<ProfileBloc>().add(
+                                    AddProfileBuilderSkillEvent(skill: skillName),
+                                  );
+                                } else {
+                                  context.read<ProfileBloc>().add(
+                                    RemoveProfileBuilderSkillEvent(skill: skillName),
+                                  );
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppConstants.secondaryColor,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: const Text(
+                          'Apply / सुरक्षित करें',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  void _showEducationSelectionSheet(BuildContext context) {
+    String searchQuery = '';
+    final bloc = context.read<ProfileBloc>();
+    
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (modalContext) {
+        return BlocProvider.value(
+          value: bloc,
+          child: StatefulBuilder(
+            builder: (context, setModalState) {
+              final builderState = context.watch<ProfileBloc>().state;
+              final currentSelected = builderState is ProfileBuilderState
+                  ? builderState.education
+                  : null;
+
+              final filteredEducation = AppConstants.educationList
+                  .where((edu) =>
+                      edu.toLowerCase().contains(searchQuery.toLowerCase()))
+                  .toList();
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  constraints: BoxConstraints(
+                    maxHeight: (MediaQuery.of(context).size.height -
+                            MediaQuery.of(context).viewInsets.bottom) *
+                        0.8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'शिक्षा चुनें / Select Education',
+                        style: AppConstants.headingStyle.copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        onChanged: (val) {
+                          setModalState(() {
+                            searchQuery = val;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Search education...',
+                          prefixIcon: const Icon(Icons.search),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0,
+                            horizontal: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: filteredEducation.length,
+                          itemBuilder: (context, index) {
+                            final eduName = filteredEducation[index];
+                            final isChecked = currentSelected == eduName;
+                            return ListTile(
+                              title: Text(
+                                eduName,
+                                style: TextStyle(
+                                  color: AppConstants.textPrimaryColor,
+                                  fontWeight:
+                                      isChecked ? FontWeight.bold : FontWeight.normal,
+                                ),
+                              ),
+                              trailing: isChecked
+                                  ? const Icon(Icons.check, color: AppConstants.secondaryColor)
+                                  : null,
+                              onTap: () {
+                                context.read<ProfileBloc>().add(
+                                  UpdateProfileBuilderEducationEvent(
+                                    education: isChecked ? '' : eduName,
+                                  ),
+                                );
+                                Navigator.pop(context);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
           ),
         );
       },

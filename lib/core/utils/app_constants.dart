@@ -418,4 +418,54 @@ class AppConstants {
     '₹3L - ₹5L',
     'Above ₹5L',
   ];
+
+  /// List of skills for selection
+  static const List<String> skillsList = [
+    'Electrician',
+    'Fitter',
+    'Welder',
+    'Turner',
+    'Machinist',
+    'COPA',
+    'Diesel Mechanic',
+    'Motor Mechanic',
+    'Refrigeration & AC Technician',
+    'CNC Operator',
+    'AutoCAD',
+    'SolidWorks',
+    'CNC Programming',
+    'PLC & SCADA',
+    'Electrical Panel Design',
+    'Industrial Automation',
+    'Embedded Systems',
+    'Networking Basics',
+    'Python Basics',
+    'Java Basics',
+    'Web Development',
+    'Surveying & Estimation',
+    'Quantity Survey',
+    'Communication Skills',
+    'MS Excel & Office',
+    'Email Writing',
+    'Presentation Skills',
+    'Problem Solving',
+  ];
+
+  /// List of education qualifications for selection
+  static const List<String> educationList = [
+    'Engineering (B.E. / B.Tech)',
+    'Polytechnic / Diploma',
+    'BCA (Bachelor of Computer Applications)',
+    'MCA (Master of Computer Applications)',
+    'B.Sc. (Bachelor of Science)',
+    'M.Sc. (Master of Science)',
+    'B.Com. (Bachelor of Commerce)',
+    'B.A. (Bachelor of Arts)',
+    'B.Sc. in Nursing',
+    'Physiotherapy (BPT)',
+    'Pharmacy (B.Pharm)',
+    'Management & Business (BBA / BMS)',
+    '12th (Intermediate)',
+    '10th (High School / Matriculation)',
+  ];
 }
