@@ -128,7 +128,8 @@ class _JobsPageState extends State<JobsPage>
   late AnimationController _skeletonController;
   NoticePopup? _activeNotice;
   bool _noticeVisible = false;
-  bool _noticeLoadRequested = false;
+  static bool _noticeLoadRequested = false;
+  static bool _hasNoticeBeenShown = false;
   Timer? _noticeTimer;
 
 
@@ -175,7 +176,10 @@ class _JobsPageState extends State<JobsPage>
         BlocListener<NoticeBloc, NoticeState>(
           listener: (context, state) {
             if (state is NoticeLoaded && state.notice != null) {
-              _showNotice(state.notice!);
+              if (!_hasNoticeBeenShown) {
+                _hasNoticeBeenShown = true;
+                _showNotice(state.notice!);
+              }
             }
           },
         ),
