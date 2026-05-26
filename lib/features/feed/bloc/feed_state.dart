@@ -22,6 +22,7 @@ class FeedReady extends FeedState {
 
   /// Posts shown for current category filter.
   final List<FeedPost> filteredPosts;
+  final List<FeedPost> savedFeeds;
 
   final List<FeedCategory> categories;
 
@@ -43,11 +44,13 @@ class FeedReady extends FeedState {
     required this.popularVideos,
     required this.viewRecordedIds,
     this.isRefreshing = false,
+    this.savedFeeds = const [],
   });
 
   FeedReady copyWith({
     List<FeedPost>? allPosts,
     List<FeedPost>? filteredPosts,
+    List<FeedPost>? savedFeeds,
     List<FeedCategory>? categories,
     String? selectedCategoryId,
     List<FeedPost>? popularVideos,
@@ -57,6 +60,7 @@ class FeedReady extends FeedState {
     return FeedReady(
       allPosts: allPosts ?? this.allPosts,
       filteredPosts: filteredPosts ?? this.filteredPosts,
+      savedFeeds: savedFeeds ?? this.savedFeeds,
       categories: categories ?? this.categories,
       selectedCategoryId: selectedCategoryId ?? this.selectedCategoryId,
       popularVideos: popularVideos ?? this.popularVideos,
@@ -67,14 +71,15 @@ class FeedReady extends FeedState {
 
   @override
   List<Object?> get props => [
-        allPosts,
-        filteredPosts,
-        categories,
-        selectedCategoryId,
-        popularVideos,
-        viewRecordedIds,
-        isRefreshing,
-      ];
+    allPosts,
+    filteredPosts,
+    savedFeeds,
+    categories,
+    selectedCategoryId,
+    popularVideos,
+    viewRecordedIds,
+    isRefreshing,
+  ];
 }
 
 class FeedError extends FeedState {

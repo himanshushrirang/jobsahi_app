@@ -45,13 +45,25 @@ class FeedReelOverlay extends StatelessWidget {
                       ),
                 ),
                 const SizedBox(height: 14),
+                // _circleIcon(
+                //   icon: post.savedByMe ? Icons.bookmark : Icons.bookmark_border,
+                //   label: _fmt(post.savesCount),
+                //   color: post.savedByMe ? AppConstants.primaryColor : Colors.black87,
+                //   onTap: () => context.read<FeedBloc>().add(
+                //         ToggleFeedSaveEvent(post.id),
+                //       ),
+                // ),
                 _circleIcon(
-                  icon: post.savedByMe ? Icons.bookmark : Icons.bookmark_border,
-                  label: _fmt(post.savesCount),
-                  color: post.savedByMe ? AppConstants.primaryColor : Colors.black87,
-                  onTap: () => context.read<FeedBloc>().add(
-                        ToggleFeedSaveEvent(post.id),
+                  icon: Icons.comment_rounded,
+                  label: '0',
+                  color: AppConstants.primaryColor,
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Comments coming soon'),
                       ),
+                    );
+                  },
                 ),
                 const SizedBox(height: 14),
                 _circleIcon(

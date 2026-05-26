@@ -62,3 +62,5 @@ class FeedRecordShareEvent extends FeedEvent {
   @override
   List<Object?> get props => [postId];
 }
+
+class LoadSavedFeedsEvent extends FeedEvent {}

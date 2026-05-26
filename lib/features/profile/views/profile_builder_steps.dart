@@ -347,6 +347,7 @@ class _ProfileBuilderStep1View extends StatefulWidget {
 }
 
 class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
+  bool _showValidationErrors = false;
   late final TextEditingController _nameController;
   late final TextEditingController _mobileController;
   late final TextEditingController _skillController;
@@ -534,7 +535,9 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                 controller: _nameController,
                                 textCapitalization: TextCapitalization.words,
                                 decoration: InputDecoration(
-                                  labelText: 'पूरा नाम',
+                                  errorText: _showValidationErrors && name.isEmpty
+                                      ? 'पूरा नाम आवश्यक है'
+                                      : null,
                                   hintText: 'अपना पूरा नाम दर्ज करें',
                                   alignLabelWithHint: true,
                                   isDense: false, // ✅ IMPORTANT
@@ -592,7 +595,10 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                 keyboardType: TextInputType.phone,
                                 maxLength: 10,
                                 decoration: InputDecoration(
-                                  labelText: 'मोबाइल नंबर',
+                                  errorText: _showValidationErrors &&
+                                      (mobile.isEmpty || mobile.length != 10)
+                                      ? 'सही मोबाइल नंबर दर्ज करें'
+                                      : null,
                                   hintText: 'Enter your mobile number',
                                   counterText: "", // remove counter UI
                                   prefixIcon: Icon(Icons.phone),
@@ -620,6 +626,9 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       value: gender,
                                       decoration: InputDecoration(
                                         labelText: 'लिंग',
+                                        errorText: _showValidationErrors && gender == null
+                                            ? 'लिंग चुनें'
+                                            : null,
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             AppConstants.smallBorderRadius,
@@ -651,6 +660,9 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       child: InputDecorator(
                                         decoration: InputDecoration(
                                           labelText: 'जन्म तिथि',
+                                          errorText: _showValidationErrors && dob == null
+                                              ? 'DOB चुनें'
+                                              : null,
                                           border: OutlineInputBorder(
                                             borderRadius: BorderRadius.circular(
                                               AppConstants.smallBorderRadius,
@@ -771,7 +783,17 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                     )
                                     .toList(),
                               ),
-
+                              if (_showValidationErrors && skills.isEmpty)
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    'कम से कम 1 skill जोड़ें',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                               Text(
                                 'शिक्षा',
                                 style: AppConstants.headingStyle.copyWith(
@@ -787,6 +809,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                   'ITI',
                                   'Diploma',
                                 ],
+
                                 selected: education,
                                 onSelected: (v) =>
                                     context.read<ProfileBloc>().add(
@@ -795,15 +818,31 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       ),
                                     ),
                               ),
+                              if (_showValidationErrors && education == null)
+                                const Padding(
+                                  padding: EdgeInsets.only(top: 8),
+                                  child: Text(
+                                    'शिक्षा चुनें',
+                                    style: TextStyle(
+                                      color: Colors.red,
+                                      fontSize: 12,
+                                    ),
+                                  ),
+                                ),
                             ],
                           ),
                         ),
                         actions: NextButton(
-                          onPressed: canContinue
-                              ? () {
-                                  context.push(AppRoutes.profileBuilderStep2);
-                                }
-                              : null,
+                          onPressed: () {
+                            if (!canContinue) {
+                              setState(() {
+                                _showValidationErrors = true;
+                              });
+                              return;
+                            }
+
+                            context.push(AppRoutes.profileBuilderStep2);
+                          },
                         ),
                       ),
                     ),
@@ -837,6 +876,7 @@ class _ProfileBuilderStep2View extends StatefulWidget {
 }
 
 class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
+  bool _showValidationErrors = false;
   final TextEditingController _companyController = TextEditingController();
   final TextEditingController _designationController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
@@ -1130,6 +1170,17 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                     );
                                   },
                                 ),
+                                if (_showValidationErrors && exp == null)
+                                  const Padding(
+                                    padding: EdgeInsets.only(top: 8),
+                                    child: Text(
+                                      'अनुभव चुनें',
+                                      style: TextStyle(
+                                        color: Colors.red,
+                                        fontSize: 12,
+                                      ),
+                                    ),
+                                  ),
 
                                 const SizedBox(height: 20),
                                 // const SizedBox(height: 10),
@@ -1154,6 +1205,19 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                         )
                                         .toList(),
                                   ),
+                                  if (_showValidationErrors &&
+                                      !isExperienced &&
+                                      roles.isEmpty)
+                                    const Padding(
+                                      padding: EdgeInsets.only(top: 8),
+                                      child: Text(
+                                        'कम से कम 1 भूमिका चुनें',
+                                        style: TextStyle(
+                                          color: Colors.red,
+                                          fontSize: 12,
+                                        ),
+                                      ),
+                                    ),
                                 ],
                                 if (isExperienced) ...[
                                   const SizedBox(height: 4),
@@ -1163,6 +1227,11 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                         TextCapitalization.words,
                                     decoration: InputDecoration(
                                       labelText: 'Company Name',
+                                      errorText: _showValidationErrors &&
+                                          isExperienced &&
+                                          companyName.isEmpty
+                                          ? 'Company required'
+                                          : null,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(
                                           AppConstants.smallBorderRadius,
@@ -1179,6 +1248,11 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                         TextCapitalization.words,
                                     decoration: InputDecoration(
                                       labelText: 'Designation',
+                                      errorText: _showValidationErrors &&
+                                          isExperienced &&
+                                          designation.isEmpty
+                                          ? 'Designation required'
+                                          : null,
                                       border: OutlineInputBorder(
                                         borderRadius: BorderRadius.circular(
                                           AppConstants.smallBorderRadius,
@@ -1194,6 +1268,11 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                     child: InputDecorator(
                                       decoration: InputDecoration(
                                         labelText: 'From Date',
+                                        errorText: _showValidationErrors &&
+                                            isExperienced &&
+                                            fromDate.isEmpty
+                                            ? 'From date required'
+                                            : null,
                                         border: OutlineInputBorder(
                                           borderRadius: BorderRadius.circular(
                                             AppConstants.smallBorderRadius,
@@ -1258,7 +1337,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                 if (exp != null) ...[
                                   const SizedBox(height: 18),
                                   Text(
-                                    'रिज़्यूमे अपलोड करेंs',
+                                    'रिज़्यूमे अपलोड करें',
                                     style: AppConstants.headingStyle.copyWith(
                                       fontSize: 16,
                                     ),
@@ -1285,11 +1364,16 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                             ),
                           ),
                           actions: NextButton(
-                            onPressed: canContinue
-                                ? () {
-                                    context.push(AppRoutes.profileBuilderStep3);
-                                  }
-                                : null,
+                            onPressed: () {
+                              if (!canContinue) {
+                                setState(() {
+                                  _showValidationErrors = true;
+                                });
+                                return;
+                              }
+
+                              context.push(AppRoutes.profileBuilderStep3);
+                            },
                           ),
                         ),
                       ),

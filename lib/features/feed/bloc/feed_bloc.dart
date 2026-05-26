@@ -3,7 +3,7 @@ import '../models/feed_models.dart';
 import '../repository/feed_repository.dart';
 import 'feed_event.dart';
 import 'feed_state.dart';
-
+import 'package:flutter/foundation.dart';
 int _engagementScore(FeedPost p) {
   return p.likesCount * 3 + p.viewsCount + p.sharesCount * 2;
 }
@@ -39,6 +39,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     on<ToggleFeedSaveEvent>(_onToggleSave);
     on<FeedRecordViewEvent>(_onRecordView);
     on<FeedRecordShareEvent>(_onRecordShare);
+    on<LoadSavedFeedsEvent>(_onLoadSavedFeeds);
   }
 
   final FeedRepository _repo;
@@ -73,7 +74,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
           isRefreshing: false,
         ),
       );
-    } catch (e) {
+    } catch (e, st) {
+      debugPrint('FEED LOAD ERROR: $e');
+      debugPrint(st.toString());
       emit(FeedError(e.toString()));
     }
   }
@@ -259,5 +262,30 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         popularVideos: ready.popularVideos.map(bump).toList(),
       ),
     );
+  }
+  Future<void> _onLoadSavedFeeds(
+      LoadSavedFeedsEvent event,
+      Emitter<FeedState> emit,
+      ) async {
+    emit(const FeedLoading());
+
+    try {
+      final savedFeeds = await _repo.fetchSavedFeeds();
+
+      emit(
+        FeedReady(
+          allPosts: savedFeeds,
+          filteredPosts: savedFeeds,
+          categories: const [],
+          selectedCategoryId: null,
+          popularVideos: savedFeeds,
+          viewRecordedIds: {},
+          isRefreshing: false,
+          savedFeeds: savedFeeds,
+        ),
+      );
+    } catch (e) {
+      emit(FeedError(e.toString()));
+    }
   }
 }

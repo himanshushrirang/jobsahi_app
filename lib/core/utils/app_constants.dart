@@ -17,6 +17,8 @@ class AppConstants {
   static const Color successColor = Color(0xFF5C9A24);
   static const Color warningColor = Colors.orange;
   static const Color errorColor = Colors.red;
+  static const String feedCommentsEndpoint = '/feed/comments';
+  static const String addFeedCommentEndpoint = '/feed/comment/add';
 
   /// Bottom Navigation Colors
   static const Color bottomNavActiveColor = Color(
@@ -279,7 +281,7 @@ class AppConstants {
   static const String feedSaveEndpoint = '/student/save_feed_post.php';
   static const String feedShareEndpoint = '/student/share_feed_post.php';
   static const String feedViewEndpoint = '/student/view_feed_post.php';
-
+  static const String getSavedFeedPostsEndpoint = 'student/get_saved_feed_posts.php';
   // Interviews
   static const String scheduleInterviewEndpoint = '/interviews/schedule.php';
 
