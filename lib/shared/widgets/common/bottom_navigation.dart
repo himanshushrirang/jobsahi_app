@@ -37,24 +37,20 @@ class CustomBottomNavigation extends StatelessWidget {
   List<BottomNavigationBarItem> _buildNavigationItems(BuildContext context) {
     return [
       BottomNavigationBarItem(
-        icon: Icon(currentIndex == 0 ? Icons.home : Icons.home_outlined),
-        label: context.l10n.home,
-      ),
-      BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 1 ? Icons.work : Icons.work_outline,
+          currentIndex == 0 ? Icons.work : Icons.work_outline,
         ),
         label: 'Jobs',
       ),
       BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 2 ? Icons.dynamic_feed : Icons.dynamic_feed_outlined,
+          currentIndex == 1 ? Icons.dynamic_feed : Icons.dynamic_feed_outlined,
         ),
         label: context.l10n.feed,
       ),
       BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 3
+          currentIndex == 2
               ? Icons.business_center
               : Icons.business_center_outlined,
         ),
@@ -62,12 +58,12 @@ class CustomBottomNavigation extends StatelessWidget {
       ),
       BottomNavigationBarItem(
         icon: Icon(
-          currentIndex == 4 ? Icons.assignment : Icons.assignment_outlined,
+          currentIndex == 3 ? Icons.assignment : Icons.assignment_outlined,
         ),
         label: context.l10n.tracker,
       ),
       BottomNavigationBarItem(
-        icon: Icon(currentIndex == 5 ? Icons.person : Icons.person_outline),
+        icon: Icon(currentIndex == 4 ? Icons.person : Icons.person_outline),
         label: context.l10n.profile,
       ),
     ];

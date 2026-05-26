@@ -280,7 +280,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
             }
             // If can't pop naturally, navigate to home instead of exiting
             if (!context.canPop()) {
-              context.go('/home');
+              context.go('/jobs');
             }
           },
           child: Scaffold(

@@ -213,16 +213,13 @@ class _MainScaffoldState extends State<MainScaffold> {
 
     switch (currentIndex) {
       case 0:
-        // New Home tab — HomeScreen has its own branded AppBar
-        return null;
-      case 1:
         // Jobs tab — show search + filter AppBar
         return CustomAppBar(
           showMenuButton: true,
           customTitle: _buildHomeAppBarTitle(context),
-          onMenuPressed: () => _openMenuFromScreen(context, 1),
+          onMenuPressed: () => _openMenuFromScreen(context, 0),
         );
-      case 2:
+      case 1:
         // Feed tab — menu + title
         return CustomAppBar(
           showMenuButton: true,
@@ -234,9 +231,9 @@ class _MainScaffoldState extends State<MainScaffold> {
               color: AppConstants.textPrimaryColor,
             ),
           ),
-          onMenuPressed: () => _openMenuFromScreen(context, 2),
+          onMenuPressed: () => _openMenuFromScreen(context, 1),
         );
-      case 3:
+      case 2:
         // Campus Drive tab
         return CustomAppBar(
           showMenuButton: true,
@@ -248,15 +245,15 @@ class _MainScaffoldState extends State<MainScaffold> {
               color: AppConstants.textPrimaryColor,
             ),
           ),
-          onMenuPressed: () => _openMenuFromScreen(context, 3),
+          onMenuPressed: () => _openMenuFromScreen(context, 2),
         );
-      case 4:
+      case 3:
         // Application Tracker tab
         return TabAppBar(
           title: context.l10n.jobStatus,
           onBackPressed: () => _handleBackPress(context, currentIndex),
         );
-      case 5:
+      case 4:
         // Profile tab
         return TabAppBar(
           title: context.l10n.profileDetails,
@@ -270,18 +267,16 @@ class _MainScaffoldState extends State<MainScaffold> {
   /// Get current tab index based on route path
   int _getCurrentIndex(String path) {
     int index = 0;
-    if (path.startsWith('/home'))
+    if (path.startsWith('/jobs'))
       index = 0;
-    else if (path.startsWith('/jobs'))
-      index = 1;
     else if (path.startsWith('/feed'))
-      index = 2;
+      index = 1;
     else if (path.startsWith('/campus-drive'))
-      index = 3;
+      index = 2;
     else if (path.startsWith('/application-tracker'))
-      index = 4;
+      index = 3;
     else if (path.startsWith('/profile'))
-      index = 5;
+      index = 4;
     else
       index = 0;
 
@@ -299,7 +294,7 @@ class _MainScaffoldState extends State<MainScaffold> {
     String sourceRoute;
     switch (sourceScreenIndex) {
       case 0:
-        sourceRoute = 'home';
+        sourceRoute = 'jobs';
         break;
       case 1:
         sourceRoute = 'feed';
@@ -308,7 +303,7 @@ class _MainScaffoldState extends State<MainScaffold> {
         sourceRoute = 'campus-drive';
         break;
       default:
-        sourceRoute = 'home';
+        sourceRoute = 'jobs';
     }
     context.go('${AppRoutes.profile}?from=$sourceRoute');
   }

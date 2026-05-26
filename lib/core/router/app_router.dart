@@ -398,11 +398,6 @@ class AppRouter {
         },
         routes: [
           GoRoute(
-            path: '/home',
-            name: 'home',
-            builder: (context, state) => const HomeScreen(),
-          ),
-          GoRoute(
             path: '/jobs',
             name: 'jobs',
             builder: (context, state) => const JobsScreen(),

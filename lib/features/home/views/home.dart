@@ -22,6 +22,7 @@ import '../bloc/notice_event.dart';
 import '../bloc/notice_state.dart';
 import '../models/notice_popup.dart';
 import '../widgets/notice_popup_card.dart';
+import '../widgets/jobs_top_section.dart';
 import '../../../core/extensions/localization_extension.dart';
 
 /// Jobs Screen (formerly HomeScreen)
@@ -695,6 +696,10 @@ class _JobsPageState extends State<JobsPage>
                     curve: Curves.easeInOut,
                     height: filterPadding - 12,
                   ),
+                ),
+                // Banner and Campus Drive dummy at top
+                const SliverToBoxAdapter(
+                  child: JobsTopSection(),
                 ),
                 // Job list as SliverList
                 SliverPadding(

@@ -24,7 +24,7 @@ class TabAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0, // Prevent color change on scroll
       surfaceTintColor: Colors.transparent, // Prevent tint on scroll
       leading: IconButton(
-        onPressed: onBackPressed ?? () => context.go('/home'),
+        onPressed: onBackPressed ?? () => context.go('/jobs'),
         icon: Icon(
           onBackPressed != null ? Icons.arrow_back : Icons.menu,
           color: AppConstants.primaryColor,

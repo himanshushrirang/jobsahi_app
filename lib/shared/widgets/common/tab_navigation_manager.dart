@@ -12,12 +12,11 @@ class TabNavigationManager extends ChangeNotifier {
 
   // Navigation stacks for each tab
   final Map<int, List<String>> _tabStacks = {
-    0: ['/home'],              // Home tab
-    1: ['/jobs'],              // Jobs tab
-    2: ['/feed/reels'],        // Feed tab
-    3: ['/campus-drive'],      // Campus Drive tab
-    4: ['/application-tracker'], // Application Tracker tab
-    5: ['/profile'],           // Profile tab
+    0: ['/jobs'],              // Jobs tab
+    1: ['/feed/reels'],        // Feed tab
+    2: ['/campus-drive'],      // Campus Drive tab
+    3: ['/application-tracker'], // Application Tracker tab
+    4: ['/profile'],           // Profile tab
   };
 
   /// Tab visit history for back navigation
@@ -110,9 +109,9 @@ class TabNavigationManager extends ChangeNotifier {
         notifyListeners();
         return true;
       } else if (_currentTabIndex != 0) {
-        // If no history or already on home, go to home
+        // If no history or already on jobs, go to jobs
         _currentTabIndex = 0;
-        AppRouter.go('/home');
+        AppRouter.go('/jobs');
         notifyListeners();
         return true;
       }
@@ -131,19 +130,17 @@ class TabNavigationManager extends ChangeNotifier {
   String _getDefaultRouteForTab(int tabIndex) {
     switch (tabIndex) {
       case 0:
-        return '/home';
-      case 1:
         return '/jobs';
-      case 2:
+      case 1:
         return '/feed/reels';
-      case 3:
+      case 2:
         return '/campus-drive';
-      case 4:
+      case 3:
         return '/application-tracker';
-      case 5:
+      case 4:
         return '/profile';
       default:
-        return '/home';
+        return '/jobs';
     }
   }
 

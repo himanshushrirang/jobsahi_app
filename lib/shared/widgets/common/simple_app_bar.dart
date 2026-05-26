@@ -116,7 +116,7 @@ class SimpleAppBar extends StatelessWidget implements PreferredSizeWidget {
     if (context.canPop()) {
       context.pop();
     } else {
-      context.go('/home');
+      context.go('/jobs');
     }
   }
 
@@ -158,7 +158,7 @@ class SearchAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: showBackButton
           ? IconButton(
               icon: const Icon(Icons.arrow_back),
-              onPressed: () => context.go('/home'),
+              onPressed: () => context.go('/jobs'),
             )
           : null,
       title: Container(

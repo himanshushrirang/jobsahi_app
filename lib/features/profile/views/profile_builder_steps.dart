@@ -85,25 +85,6 @@ class ProfileBuilderHeader extends StatelessWidget {
           IconButton(
             icon: const Icon(Icons.arrow_back, color: Colors.white, size: 24),
             onPressed: () => context.pop(),
-            // onPressed: () {
-            //   final location = GoRouter.of(context).location;
-
-            //   // STEP 3 → STEP 2
-            //   if (location.contains('step3')) {
-            //     context.go(
-            //       // '${AppRoutes.profileBuilderStep2}?selectedJobType=${Uri.encodeComponent('')}',
-            //       '${AppRoutes.profileBuilderStep2}?selectedJobType=${Uri.encodeComponent(selectedJobType)}',
-            //     );
-            //   }
-            //   // STEP 2 → STEP 1
-            //   else if (location.contains('step2')) {
-            //     context.go(AppRoutes.profileBuilderStep1);
-            //   }
-            //   // STEP 1 → BACK
-            //   else {
-            //     context.pop();
-            //   }
-            // },
           ),
           const Spacer(),
 
@@ -257,34 +238,6 @@ class OptionBuilder extends StatelessWidget {
 }
 
 /// Reusable Next Button
-// class NextButton extends StatelessWidget {
-//   final VoidCallback? onPressed;
-//   final String text;
-
-//   const NextButton({
-//     super.key,
-//     required this.onPressed,
-//     this.text = AppConstants.nextButton,
-//   });
-
-//   @override
-//   Widget build(BuildContext context) {
-//     return ElevatedButton(
-//       onPressed: onPressed,
-//       style: ElevatedButton.styleFrom(
-//         backgroundColor: AppConstants.secondaryColor,
-//         padding: const EdgeInsets.symmetric(
-//           vertical: AppConstants.defaultPadding,
-//         ),
-//         shape: RoundedRectangleBorder(
-//           borderRadius: BorderRadius.circular(AppConstants.smallBorderRadius),
-//         ),
-//       ),
-//       child: Text(text, style: AppConstants.buttonTextStyle),
-//     );
-//   }
-// }
-
 class NextButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final String text;
@@ -304,7 +257,7 @@ class NextButton extends StatelessWidget {
           if (states.contains(MaterialState.pressed)) {
             return AppConstants.secondaryColor.withValues(
               alpha: 0.8,
-            ); // 👈 darker
+            );
           }
           if (states.contains(MaterialState.disabled)) {
             return AppConstants.secondaryColor.withValues(alpha: 0.4);
@@ -312,7 +265,7 @@ class NextButton extends StatelessWidget {
           return AppConstants.secondaryColor;
         }),
         overlayColor: MaterialStateProperty.all(
-          Colors.black.withValues(alpha: 0.1), // 👈 press ripple
+          Colors.black.withValues(alpha: 0.1),
         ),
         padding: MaterialStateProperty.all(
           const EdgeInsets.symmetric(vertical: AppConstants.defaultPadding),
@@ -363,9 +316,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     final initialMobile = current is ProfileBuilderState ? current.mobile : '';
 
     _mobileController = TextEditingController(text: initialMobile);
-    // _companyController = TextEditingController(text: initialCompany);
-    // _jobTitleController = TextEditingController(text: initialJobTitle);
-    // _yearsController = TextEditingController(text: initialYears);
   }
 
   @override
@@ -391,25 +341,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
       );
     }
   }
-
-  // Future<void> _pickResume(BuildContext context) async {
-  //   final result = await FilePicker.platform.pickFiles(
-  //     type: FileType.custom,
-  //     allowedExtensions: ['pdf', 'doc', 'docx'],
-  //     withData: true,
-  //   );
-
-  //   final file = result?.files.single;
-
-  //   if (file != null && context.mounted) {
-  //     context.read<ProfileBloc>().add(
-  //       UpdateProfileBuilderResumeEvent(
-  //         fileName: file.name,
-  //         fileBytes: file.bytes, // ✅ USE THIS
-  //       ),
-  //     );
-  //   }
-  // }
 
   Widget _buildChoiceChips({
     required List<String> options,
@@ -484,20 +415,12 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
         }
         _hadKeyboard = hasKeyboard;
         final education = builderState.education;
-        // final experienceLevel = builderState.experienceLevel;
         final name = builderState.name.trim();
         final gender = builderState.gender;
         final dob = builderState.dateOfBirth;
-        // final languages = builderState.languages;
         final skills = builderState.skills;
         final mobile = builderState.mobile.trim();
-        // final isExperienced = experienceLevel == 'Experienced';
 
-        // final companyOk =
-        //     // !isExperienced ||
-        //     ((builderState.companyName ?? '').trim().isNotEmpty &&
-        //     (builderState.jobTitle ?? '').trim().isNotEmpty &&
-        //     (builderState.yearsOfExperience ?? '').trim().isNotEmpty);
         final canContinue =
             name.isNotEmpty &&
             mobile.length == 10 &&
@@ -558,25 +481,19 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       : null,
                                   hintText: 'पूरा नाम दर्ज करें / Enter your full name',
                                   alignLabelWithHint: true,
-                                  isDense: false, // ✅ IMPORTANT
-
+                                  isDense: false,
                                   contentPadding: EdgeInsets.fromLTRB(
                                     16,
                                     22,
                                     16,
                                     14,
                                   ),
-
-                                  // 👆 top padding increase
                                   floatingLabelBehavior:
                                       FloatingLabelBehavior.auto,
-
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
-                                    gapPadding:
-                                        6, // ✅ VERY IMPORTANT (fixes cut label)
+                                    gapPadding: 6,
                                   ),
-
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     gapPadding: 6,
@@ -585,7 +502,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       width: 2,
                                     ),
                                   ),
-
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(12),
                                     gapPadding: 6,
@@ -594,7 +510,6 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                           .withValues(alpha: 0.4),
                                     ),
                                   ),
-
                                   floatingLabelStyle: TextStyle(
                                     color: AppConstants.secondaryColor,
                                     fontWeight: FontWeight.w600,
@@ -625,7 +540,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                       ? 'सही मोबाइल नंबर दर्ज करें'
                                       : null,
                                   hintText: 'मोबाइल नंबर दर्ज करें / Enter mobile number',
-                                  counterText: "", // remove counter UI
+                                  counterText: "",
                                   prefixIcon: Icon(Icons.phone),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(
@@ -659,7 +574,7 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                         ),
                                         const SizedBox(height: 6),
                                         DropdownButtonFormField<String>(
-                                          value: gender,
+                                          value: (gender != null && gender.isNotEmpty) ? gender : null,
                                           isDense: true,
                                           style: const TextStyle(
                                             color: Colors.black,
@@ -694,13 +609,21 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                                   value: g,
                                                   child: Text(
                                                     g,
-                                                    style: const TextStyle(color: Colors.black),
+                                                    style: TextStyle(color: Colors.black),
                                                   ),
                                                 ),
                                               )
                                               .toList(),
                                           onChanged: (v) {
                                             if (v == null) return;
+                                            if (v == gender && gender != null && gender.isNotEmpty) {
+                                              context.read<ProfileBloc>().add(
+                                                UpdateProfileBuilderGenderEvent(
+                                                  gender: '',
+                                                ),
+                                              );
+                                              return;
+                                            }
                                             context.read<ProfileBloc>().add(
                                               UpdateProfileBuilderGenderEvent(
                                                 gender: v,
@@ -1265,33 +1188,141 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
     'Welder',
     'Machine Operator',
     'Electrician',
-    'Computer Science'
+    'Computer Science',
   ];
 
-  Widget _roleChip(
-    BuildContext context, {
-    required String role,
-    required bool isSelected,
-  }) {
-    return FilterChip(
-      label: Text(role),
-      selected: isSelected,
-      selectedColor: AppConstants.secondaryColor.withValues(alpha: 0.15),
-      checkmarkColor: AppConstants.secondaryColor,
-      labelStyle: TextStyle(
-        fontWeight: FontWeight.w600,
-        color: AppConstants.textPrimaryColor,
+  void _showRoleSelectionSheet(BuildContext context) {
+    String searchQuery = '';
+    final bloc = context.read<ProfileBloc>();
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: isSelected
-              ? AppConstants.secondaryColor
-              : AppConstants.borderColor.withValues(alpha: 0.35),
-        ),
-      ),
-      onSelected: (v) {
-        context.read<ProfileBloc>().add(
-          ToggleProfileBuilderRoleEvent(role: role, isSelected: v),
+      builder: (modalContext) {
+        return BlocProvider.value(
+          value: bloc,
+          child: StatefulBuilder(
+            builder: (context, setModalState) {
+              final builderState = context.watch<ProfileBloc>().state;
+              final currentSelected = builderState is ProfileBuilderState
+                  ? builderState.selectedRoles
+                  : <String>[];
+
+              final filteredRoles = _roles
+                  .where((role) =>
+                      role.toLowerCase().contains(searchQuery.toLowerCase()))
+                  .toList();
+
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  constraints: BoxConstraints(
+                    maxHeight: (MediaQuery.of(context).size.height -
+                            MediaQuery.of(context).viewInsets.bottom) *
+                        0.8,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          margin: const EdgeInsets.only(bottom: 12),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade300,
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                      ),
+                      Text(
+                        'भूमिका चुनें / Select Role',
+                        style: AppConstants.headingStyle.copyWith(fontSize: 18),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        onChanged: (val) {
+                          setModalState(() {
+                            searchQuery = val;
+                          });
+                        },
+                        decoration: InputDecoration(
+                          hintText: 'Search role...',
+                          prefixIcon: const Icon(Icons.search),
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 0,
+                            horizontal: 16,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Expanded(
+                        child: ListView.builder(
+                          itemCount: filteredRoles.length,
+                          itemBuilder: (context, index) {
+                            final roleName = filteredRoles[index];
+                            final isChecked = currentSelected.contains(roleName);
+                            return CheckboxListTile(
+                              title: Text(
+                                roleName,
+                                style: TextStyle(
+                                  color: AppConstants.textPrimaryColor,
+                                  fontWeight:
+                                      isChecked ? FontWeight.bold : FontWeight.normal,
+                                ),
+                              ),
+                              value: isChecked,
+                              activeColor: AppConstants.secondaryColor,
+                              controlAffinity: ListTileControlAffinity.leading,
+                              onChanged: (bool? val) {
+                                context.read<ProfileBloc>().add(
+                                  ToggleProfileBuilderRoleEvent(
+                                    role: roleName,
+                                    isSelected: val ?? false,
+                                  ),
+                                );
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      ElevatedButton(
+                        onPressed: () {
+                          Navigator.pop(context);
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppConstants.secondaryColor,
+                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                        ),
+                        child: const Text(
+                          'Apply / सुरक्षित करें',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         );
       },
     );
@@ -1335,7 +1366,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
         final designation = (builderState.jobTitle ?? '').trim();
         final fromDate = (builderState.yearsOfExperience ?? '').trim();
 
-        final isExperienced = exp == 'Experienced' || exp == 'अनुभवी';
+        final isExperienced = exp == 'Experienced' || exp == 'अनुभवी' || exp == 'अनुभवी (Experienced)';
         final title = exp == null
             ? 'Select experience'
             : (isExperienced
@@ -1388,53 +1419,10 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                           content: SingleChildScrollView(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
-                              // children: [
-                              //   Wrap(
-                              //     spacing: 10,
-                              //     runSpacing: 10,
-                              //     children: _roles
-                              //         .map(
-                              //           (r) => _roleChip(
-                              //             context,
-                              //             role: r,
-                              //             isSelected: roles.contains(r),
-                              //           ),
-                              //         )
-                              //         .toList(),
-                              //   ),
-                              //   if (isExperienced) ...[
-                              //     const SizedBox(height: 18),
-                              //     Text(
-                              //       'Company Type',
-                              //       style: AppConstants.headingStyle.copyWith(
-                              //         fontSize: 16,
-                              //       ),
-                              //     ),
-                              //     const SizedBox(height: 10),
-                              //     OptionBuilder(
-                              //       value: 'Startup',
-                              //       isSelected: companyType == 'Startup',
-                              //       onTap: () => context.read<ProfileBloc>().add(
-                              //         const UpdateProfileBuilderCompanyTypeEvent(
-                              //           companyType: 'Startup',
-                              //         ),
-                              //       ),
-                              //     ),
-                              //     OptionBuilder(
-                              //       value: 'MNC',
-                              //       isSelected: companyType == 'MNC',
-                              //       onTap: () => context.read<ProfileBloc>().add(
-                              //         const UpdateProfileBuilderCompanyTypeEvent(
-                              //           companyType: 'MNC',
-                              //         ),
-                              //       ),
-                              //     ),
-                              //   ],
-                              // ],
                               children: [
-                                // ✅ 1. EXPERIENCE
+                                // ✅ 1. EXPERIENCE LEVEL with bilingual label
                                 Text(
-                                  'अनुभव स्तर चुनें',
+                                  'अनुभव स्तर चुनें (Experience Level)',
                                   style: AppConstants.headingStyle.copyWith(
                                     fontSize: 16,
                                   ),
@@ -1442,24 +1430,26 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                 const SizedBox(height: 10),
 
                                 OptionBuilder(
-                                  value: "फ्रेशर",
-                                  isSelected: exp == "फ्रेशर",
+                                  value: "फ्रेशर (Fresher)",
+                                  isSelected: exp == "फ्रेशर" || exp == "फ्रेशर (Fresher)",
                                   onTap: () {
+                                    final currentValue = (exp == "फ्रेशर" || exp == "फ्रेशर (Fresher)") ? "" : "फ्रेशर (Fresher)";
                                     context.read<ProfileBloc>().add(
                                       UpdateProfileBuilderExperienceLevelEvent(
-                                        experienceLevel: "फ्रेशर",
+                                        experienceLevel: currentValue,
                                       ),
                                     );
                                   },
                                 ),
 
                                 OptionBuilder(
-                                  value: "अनुभवी",
-                                  isSelected: exp == "अनुभवी",
+                                  value: "अनुभवी (Experienced)",
+                                  isSelected: exp == "अनुभवी" || exp == "अनुभवी (Experienced)",
                                   onTap: () {
+                                    final currentValue = (exp == "अनुभवी" || exp == "अनुभवी (Experienced)") ? "" : "अनुभवी (Experienced)";
                                     context.read<ProfileBloc>().add(
                                       UpdateProfileBuilderExperienceLevelEvent(
-                                        experienceLevel: "अनुभवी",
+                                        experienceLevel: currentValue,
                                       ),
                                     );
                                   },
@@ -1477,53 +1467,74 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                   ),
 
                                 const SizedBox(height: 20),
-                                // const SizedBox(height: 10),
+
+                                // ✅ 2. ROLE SELECTION (for freshers) - mandatory like education
                                 if (!isExperienced) ...[
                                   Text(
-                                    'भूमिका चुनें',
+                                    'भूमिका चुनें (Select Role) *',
                                     style: AppConstants.headingStyle.copyWith(
                                       fontSize: 16,
                                     ),
                                   ),
                                   const SizedBox(height: 10),
-                                  Wrap(
-                                    spacing: 10,
-                                    runSpacing: 10,
-                                    children: _roles
-                                        .map(
-                                          (r) => _roleChip(
-                                            context,
-                                            role: r,
-                                            isSelected: roles.contains(r),
+                                  GestureDetector(
+                                    onTap: () => _showRoleSelectionSheet(context),
+                                    child: InputDecorator(
+                                      decoration: InputDecoration(
+                                        errorText: _showValidationErrors &&
+                                                !isExperienced &&
+                                                roles.isEmpty
+                                            ? 'कम से कम 1 भूमिका चुनें / Select at least 1 role'
+                                            : null,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.smallBorderRadius,
                                           ),
-                                        )
-                                        .toList(),
-                                  ),
-                                  if (_showValidationErrors &&
-                                      !isExperienced &&
-                                      roles.isEmpty)
-                                    const Padding(
-                                      padding: EdgeInsets.only(top: 8),
+                                        ),
+                                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                                      ),
                                       child: Text(
-                                        'कम से कम 1 भूमिका चुनें',
+                                        roles.isEmpty
+                                            ? 'भूमिका चुनें / Select Role'
+                                            : roles.join(', '),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
-                                          color: Colors.red,
-                                          fontSize: 12,
+                                          color: roles.isEmpty
+                                              ? AppConstants.textSecondaryColor
+                                              : Colors.black,
+                                          fontWeight: roles.isEmpty
+                                              ? FontWeight.normal
+                                              : FontWeight.w600,
                                         ),
                                       ),
                                     ),
+                                  ),
+                                  // No separate error text - handled via InputDecorator errorText
                                 ],
+
+                                // ✅ 3. WORK EXPERIENCE FIELDS (for experienced) with bilingual labels
                                 if (isExperienced) ...[
-                                  const SizedBox(height: 4),
+                                  const SizedBox(height: 10),
+                                  Text(
+                                    'कंपनी विवरण (Company Details) *',
+                                    style: AppConstants.headingStyle.copyWith(
+                                      fontSize: 16,
+                                      color: AppConstants.textPrimaryColor,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
                                   TextField(
                                     controller: _companyController,
                                     textCapitalization:
                                         TextCapitalization.words,
                                     decoration: InputDecoration(
-                                      labelText: 'Company Name',
+                                      labelText: 'कंपनी का नाम (Company Name)',
+                                      hintText: 'कंपनी का नाम दर्ज करें / Enter company name',
+                                      prefixIcon: const Icon(Icons.business),
                                       errorText: _showValidationErrors &&
-                                          isExperienced &&
-                                          companyName.isEmpty
+                                              isExperienced &&
+                                              companyName.isEmpty
                                           ? 'Company required'
                                           : null,
                                       border: OutlineInputBorder(
@@ -1535,16 +1546,18 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                     onChanged: (_) =>
                                         _emitWorkExperienceUpdate(),
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 14),
                                   TextField(
                                     controller: _designationController,
                                     textCapitalization:
                                         TextCapitalization.words,
                                     decoration: InputDecoration(
-                                      labelText: 'Designation',
+                                      labelText: 'पद का नाम (Designation)',
+                                      hintText: 'पद का नाम दर्ज करें / Enter designation',
+                                      prefixIcon: const Icon(Icons.work),
                                       errorText: _showValidationErrors &&
-                                          isExperienced &&
-                                          designation.isEmpty
+                                              isExperienced &&
+                                              designation.isEmpty
                                           ? 'Designation required'
                                           : null,
                                       border: OutlineInputBorder(
@@ -1556,15 +1569,16 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                     onChanged: (_) =>
                                         _emitWorkExperienceUpdate(),
                                   ),
-                                  const SizedBox(height: 12),
+                                  const SizedBox(height: 14),
                                   InkWell(
                                     onTap: () => _pickFromDate(context),
                                     child: InputDecorator(
                                       decoration: InputDecoration(
-                                        labelText: 'From Date',
+                                        hintText: 'कार्य आरंभ तिथि चुनें / Select from date',
+                                        prefixIcon: const Icon(Icons.calendar_today),
                                         errorText: _showValidationErrors &&
-                                            isExperienced &&
-                                            fromDate.isEmpty
+                                                isExperienced &&
+                                                fromDate.isEmpty
                                             ? 'From date required'
                                             : null,
                                         border: OutlineInputBorder(
@@ -1575,7 +1589,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                       ),
                                       child: Text(
                                         _fromDateController.text.trim().isEmpty
-                                            ? 'Select from date'
+                                            ? 'कार्य आरंभ तिथि / from date'
                                             : _fromDateController.text.trim(),
                                         style: TextStyle(
                                           color:
@@ -1591,67 +1605,117 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                   ),
                                 ],
 
-                                // ✅ 3. COMPANY TYPE (ONLY FOR EXPERIENCED)
-                                // if (exp == "अनुभवी") ...[
-                                //   const SizedBox(height: 18),
-                                //   Text(
-                                //     'कंपनी का प्रकार',
-                                //     style: AppConstants.headingStyle.copyWith(
-                                //       fontSize: 16,
-                                //     ),
-                                //   ),
-                                //   const SizedBox(height: 10),
-
-                                //   OptionBuilder(
-                                //     value: 'Startup',
-                                //     isSelected: companyType == 'Startup',
-                                //     onTap: () {
-                                //       context.read<ProfileBloc>().add(
-                                //         const UpdateProfileBuilderCompanyTypeEvent(
-                                //           companyType: 'Startup',
-                                //         ),
-                                //       );
-                                //     },
-                                //   ),
-
-                                //   OptionBuilder(
-                                //     value: 'MNC',
-                                //     isSelected: companyType == 'MNC',
-                                //     onTap: () {
-                                //       context.read<ProfileBloc>().add(
-                                //         const UpdateProfileBuilderCompanyTypeEvent(
-                                //           companyType: 'MNC',
-                                //         ),
-                                //       );
-                                //     },
-                                //   ),
-                                // ],
-
-                                // ✅ 4. RESUME
+                                // ✅ 4. MODERN RESUME UPLOAD
                                 if (exp != null) ...[
                                   const SizedBox(height: 18),
                                   Text(
-                                    'रिज़्यूमे अपलोड करें',
+                                    'रिज़्यूमे अपलोड करें (Upload Resume)',
                                     style: AppConstants.headingStyle.copyWith(
                                       fontSize: 16,
                                     ),
                                   ),
                                   const SizedBox(height: 10),
 
-                                  Row(
-                                    children: [
-                                      Expanded(
-                                        child: Text(
-                                          builderState.resumeFileName ??
-                                              'कोई फ़ाइल चयनित नहीं',
+                                  // Modern resume upload card
+                                  GestureDetector(
+                                    onTap: () => _pickResume(context),
+                                    child: Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 20,
+                                        horizontal: 16,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: AppConstants.backgroundColor,
+                                        borderRadius: BorderRadius.circular(
+                                          AppConstants.smallBorderRadius,
+                                        ),
+                                        border: Border.all(
+                                          color: AppConstants.secondaryColor
+                                              .withValues(alpha: 0.3),
+                                          width: 1.5,
                                         ),
                                       ),
-                                      const SizedBox(width: 10),
-                                      OutlinedButton(
-                                        onPressed: () => _pickResume(context),
-                                        child: const Text('अपलोड करें'),
+                                      child: Row(
+                                        children: [
+                                          // Upload icon with circle background
+                                          Container(
+                                            width: 48,
+                                            height: 48,
+                                            decoration: BoxDecoration(
+                                              color: AppConstants.secondaryColor
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius: BorderRadius.circular(12),
+                                            ),
+                                            child: Icon(
+                                              builderState.resumeFileName != null
+                                                  ? Icons.description
+                                                  : Icons.cloud_upload_outlined,
+                                              color: AppConstants.secondaryColor,
+                                              size: 24,
+                                            ),
+                                          ),
+                                          const SizedBox(width: 14),
+                                          // File info or upload prompt
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment: CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  builderState.resumeFileName != null
+                                                      ? builderState.resumeFileName!
+                                                      : 'PDF, DOC or DOCX',
+                                                  style: TextStyle(
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: builderState.resumeFileName != null
+                                                        ? AppConstants.textPrimaryColor
+                                                        : AppConstants.textSecondaryColor,
+                                                  ),
+                                                  overflow: TextOverflow.ellipsis,
+                                                ),
+                                                const SizedBox(height: 4),
+                                                Text(
+                                                  builderState.resumeFileName != null
+                                                      ? 'Tap to change file'
+                                                      : 'Max file size: 10MB',
+                                                  style: TextStyle(
+                                                    fontSize: 12,
+                                                    color: AppConstants.textSecondaryColor
+                                                        .withValues(alpha: 0.7),
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          // Upload/Change button
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 14,
+                                              vertical: 8,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: builderState.resumeFileName != null
+                                                  ? AppConstants.secondaryColor
+                                                      .withValues(alpha: 0.1)
+                                                  : AppConstants.secondaryColor,
+                                              borderRadius: BorderRadius.circular(8),
+                                            ),
+                                            child: Text(
+                                              builderState.resumeFileName != null
+                                                  ? 'Change'
+                                                  : 'Upload',
+                                              style: TextStyle(
+                                                fontSize: 13,
+                                                fontWeight: FontWeight.bold,
+                                                color: builderState.resumeFileName != null
+                                                    ? AppConstants.secondaryColor
+                                                    : Colors.white,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
-                                    ],
+                                    ),
                                   ),
                                 ],
                               ],

@@ -43,8 +43,8 @@ class AppRoutes {
   static const String changePassword = '/auth/change-password';
 
   // ==================== MAIN APP ROUTES ====================
-  /// Home screen - main dashboard
-  static const String home = '/home';
+  /// Home screen - main dashboard (redirects to jobs)
+  static const String home = '/jobs';
 
   /// Jobs screen - job listings (moved from home)
   static const String jobs = '/jobs';
