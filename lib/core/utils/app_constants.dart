@@ -64,7 +64,7 @@ class AppConstants {
   static const double largeBorderRadius = 20.0;
 
   /// App Assets - Image paths organized in the assets/images/ folder
-  static const String logoAsset = 'assets/images/logo/jobsahi_logo.png';
+  static const String logoAsset = 'assets/images/logo/new_loader_image.png';
   static const String homeBannerAsset = 'assets/images/home/home.png';
   static const String defaultCompanyLogo = 'assets/images/company/group.png';
   static const String defaultProfileImage =

@@ -213,8 +213,8 @@ class _SplashScreenViewState extends State<_SplashScreenView>
                             children: [
                               // App logo - main branding element with bounce effect
                               Image.asset(
-                                'assets/images/logo/jobsahi_logo.png',
-                                height: 120,
+                                'assets/images/logo/new_loader_image.png',
+                                height: 220,
                               ),
                               const SizedBox(height: 24),
                               // Animated loading indicator with primary green color
