@@ -1821,7 +1821,6 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(
       current.copyWith(
         experienceLevel: event.experienceLevel,
-        selectedRoles: const [],
         companyType: null,
         companyName: null,
         jobTitle: null,

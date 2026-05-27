@@ -1381,11 +1381,11 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
 
         final canContinue =
             exp != null &&
-            (isExperienced
-                ? companyName.isNotEmpty &&
-                      designation.isNotEmpty &&
-                      fromDate.isNotEmpty
-                : roles.isNotEmpty);
+            roles.isNotEmpty &&
+            (!isExperienced ||
+                (companyName.isNotEmpty &&
+                    designation.isNotEmpty &&
+                    fromDate.isNotEmpty));
         return WillPopScope(
           onWillPop: () async {
             context.pop();
@@ -1465,53 +1465,6 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                       ),
                                     ),
                                   ),
-
-                                const SizedBox(height: 20),
-
-                                // ✅ 2. ROLE SELECTION (for freshers) - mandatory like education
-                                if (!isExperienced) ...[
-                                  Text(
-                                    'भूमिका चुनें (Select Role) *',
-                                    style: AppConstants.headingStyle.copyWith(
-                                      fontSize: 16,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  GestureDetector(
-                                    onTap: () => _showRoleSelectionSheet(context),
-                                    child: InputDecorator(
-                                      decoration: InputDecoration(
-                                        errorText: _showValidationErrors &&
-                                                !isExperienced &&
-                                                roles.isEmpty
-                                            ? 'कम से कम 1 भूमिका चुनें / Select at least 1 role'
-                                            : null,
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConstants.smallBorderRadius,
-                                          ),
-                                        ),
-                                        suffixIcon: const Icon(Icons.arrow_drop_down),
-                                      ),
-                                      child: Text(
-                                        roles.isEmpty
-                                            ? 'भूमिका चुनें / Select Role'
-                                            : roles.join(', '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: roles.isEmpty
-                                              ? AppConstants.textSecondaryColor
-                                              : Colors.black,
-                                          fontWeight: roles.isEmpty
-                                              ? FontWeight.normal
-                                              : FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                  // No separate error text - handled via InputDecorator errorText
-                                ],
 
                                 // ✅ 3. WORK EXPERIENCE FIELDS (for experienced) with bilingual labels
                                 if (isExperienced) ...[
@@ -1604,6 +1557,49 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                     ),
                                   ),
                                 ],
+
+                                const SizedBox(height: 20),
+
+                                // ✅ 2. ROLE SELECTION - mandatory for all
+                                Text(
+                                  'भूमिका चुनें (Select Role) *',
+                                  style: AppConstants.headingStyle.copyWith(
+                                    fontSize: 16,
+                                  ),
+                                ),
+                                  const SizedBox(height: 10),
+                                  GestureDetector(
+                                    onTap: () => _showRoleSelectionSheet(context),
+                                    child: InputDecorator(
+                                      decoration: InputDecoration(
+                                        errorText: _showValidationErrors && roles.isEmpty
+                                            ? 'कम से कम 1 भूमिका चुनें / Select at least 1 role'
+                                            : null,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.smallBorderRadius,
+                                          ),
+                                        ),
+                                        suffixIcon: const Icon(Icons.arrow_drop_down),
+                                      ),
+                                      child: Text(
+                                        roles.isEmpty
+                                            ? 'भूमिका चुनें / Select Role'
+                                            : roles.join(', '),
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: roles.isEmpty
+                                              ? AppConstants.textSecondaryColor
+                                              : Colors.black,
+                                          fontWeight: roles.isEmpty
+                                              ? FontWeight.normal
+                                              : FontWeight.w600,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                  // No separate error text - handled via InputDecorator errorText
 
                                 // ✅ 4. MODERN RESUME UPLOAD
                                 if (exp != null) ...[
