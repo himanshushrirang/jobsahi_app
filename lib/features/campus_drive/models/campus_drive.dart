@@ -20,6 +20,7 @@ class CampusDrive {
   final String status;
   final int? totalCompanies;
   final int? totalApplications;
+  final int? totalSelected;
   final bool? hasApplied;
   final String? applicationStatus;
   final String? assignedDay;
@@ -38,6 +39,7 @@ class CampusDrive {
     required this.status,
     this.totalCompanies,
     this.totalApplications,
+    this.totalSelected,
     this.hasApplied,
     this.applicationStatus,
     this.assignedDay,
@@ -82,6 +84,7 @@ class CampusDrive {
       status: json['status']?.toString() ?? 'draft',
       totalCompanies: _toInt(json['total_companies']),
       totalApplications: _toInt(json['total_applications']),
+      totalSelected: _toInt(json['total_selected']),
       hasApplied:
           json['has_applied'] == true ||
           json['has_applied'] == 1 ||
@@ -106,6 +109,7 @@ class CampusDrive {
       'status': status,
       if (totalCompanies != null) 'total_companies': totalCompanies,
       if (totalApplications != null) 'total_applications': totalApplications,
+      if (totalSelected != null) 'total_selected': totalSelected,
       if (hasApplied != null) 'has_applied': hasApplied,
       if (applicationStatus != null) 'application_status': applicationStatus,
       if (assignedDay != null) 'assigned_day': assignedDay,
