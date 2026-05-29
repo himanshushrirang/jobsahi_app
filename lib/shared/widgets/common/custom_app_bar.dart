@@ -34,6 +34,9 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// Background color of the app bar
   final Color? backgroundColor;
 
+  /// Custom actions to display in the app bar
+  final List<Widget>? customActions;
+
   const CustomAppBar({
     super.key,
     this.showSearchBar = false,
@@ -45,6 +48,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.onNotificationPressed,
     this.onMenuPressed,
     this.backgroundColor,
+    this.customActions,
   });
 
   @override
@@ -89,23 +93,23 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
               ? _buildSearchBar()
               : (title != null ? Text(title!) : null)),
       centerTitle: true,
-      actions: showNotificationIcon
-          ? [
-              Padding(
-                padding: const EdgeInsets.only(
-                  top: 8,
-                  bottom: 8,
-                ), // Add padding to actions
-                child: IconButton(
-                  icon: const Icon(
-                    Icons.notifications_outlined,
-                    color: AppConstants.textPrimaryColor,
-                  ),
-                  onPressed: onNotificationPressed,
-                ),
+      actions: [
+        if (customActions != null) ...customActions!,
+        if (showNotificationIcon)
+          Padding(
+            padding: const EdgeInsets.only(
+              top: 8,
+              bottom: 8,
+            ), // Add padding to actions
+            child: IconButton(
+              icon: const Icon(
+                Icons.notifications_outlined,
+                color: AppConstants.textPrimaryColor,
               ),
-            ]
-          : null,
+              onPressed: onNotificationPressed,
+            ),
+          ),
+      ],
       iconTheme: const IconThemeData(color: AppConstants.textPrimaryColor),
     );
   }

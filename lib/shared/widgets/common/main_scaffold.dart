@@ -246,6 +246,20 @@ class _MainScaffoldState extends State<MainScaffold> {
             ),
           ),
           onMenuPressed: () => _openMenuFromScreen(context, 2),
+          customActions: [
+            Padding(
+              padding: const EdgeInsets.only(right: 8.0, top: 8, bottom: 8),
+              child: IconButton(
+                icon: const Icon(
+                  Icons.calendar_month_outlined,
+                  color: AppConstants.textPrimaryColor,
+                ),
+                onPressed: () {
+                  context.push(AppRoutes.campusCalendar);
+                },
+              ),
+            ),
+          ],
         );
       case 3:
         // Application Tracker tab

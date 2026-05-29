@@ -323,24 +323,44 @@ class _JobsTopSectionContentState extends State<_JobsTopSectionContent>
                       ),
                     ],
                   ),
-                  GestureDetector(
-                    onTap: () => context.push(AppRoutes.campusDriveList),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                          horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: AppConstants.primaryColor.withOpacity(0.08),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      child: Text(
-                        'See All',
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: AppConstants.primaryColor,
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => context.push(AppRoutes.campusCalendar),
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: AppConstants.primaryColor.withOpacity(0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.calendar_month_outlined,
+                            size: 16,
+                            color: AppConstants.primaryColor,
+                          ),
                         ),
                       ),
-                    ),
+                      const SizedBox(width: 8),
+                      GestureDetector(
+                        onTap: () => context.push(AppRoutes.campusDriveList),
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: AppConstants.primaryColor.withOpacity(0.08),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'See All',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: AppConstants.primaryColor,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),
@@ -477,9 +497,25 @@ class _LiveCampusDriveCard extends StatelessWidget {
     }
   }
 
+  int _calculateDaysLeft(String? dateStr) {
+    if (dateStr == null || dateStr.isEmpty) return -1;
+    try {
+      final date = DateTime.parse(dateStr);
+      final now = DateTime.now();
+      // Calculate difference starting from today's midnight to the target date's end of day
+      final today = DateTime(now.year, now.month, now.day);
+      final targetDate = DateTime(date.year, date.month, date.day);
+      final difference = targetDate.difference(today).inDays;
+      return difference >= 0 ? difference : -1;
+    } catch (_) {
+      return -1;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final lastDate = summary.endDate.isNotEmpty ? summary.endDate : summary.startDate;
+    final daysLeft = _calculateDaysLeft(lastDate);
 
     return Container(
       width: 290,
@@ -610,6 +646,25 @@ class _LiveCampusDriveCard extends StatelessWidget {
                                         color: AppConstants.textSecondaryColor,
                                       ),
                                     ),
+                                    if (daysLeft >= 0) ...[
+                                      const SizedBox(width: 6),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+                                        decoration: BoxDecoration(
+                                          color: Colors.orange.withValues(alpha: 0.1),
+                                          borderRadius: BorderRadius.circular(4),
+                                          border: Border.all(color: Colors.orange.withValues(alpha: 0.3), width: 0.5),
+                                        ),
+                                        child: Text(
+                                          daysLeft == 0 ? 'Today' : '$daysLeft days left',
+                                          style: const TextStyle(
+                                            fontSize: 9,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.orange,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
                                   ],
                                 ),
                               ],

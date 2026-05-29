@@ -140,6 +140,19 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
     context.read<CampusDriveBloc>().add(const LoadCalendarDrivesEvent());
   }
 
+  DateTime? _findNextDriveDate(Map<DateTime, List<CampusDrive>> groupedDrives) {
+    final driveDates = groupedDrives.keys.toList()..sort();
+    for (final date in driveDates) {
+      if (date.isAfter(_selectedDay)) {
+        final liveDrives = groupedDrives[date]?.where((d) => !_isDriveExpired(d)).toList() ?? [];
+        if (liveDrives.isNotEmpty) {
+          return date;
+        }
+      }
+    }
+    return null;
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -302,14 +315,45 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                if (selectedDayDrives.isEmpty)
+                if (selectedDayDrives.isEmpty) ...[
                   const EmptyStateWidget(
                     icon: Icons.event_busy_outlined,
                     title: 'No campus drives',
                     subtitle:
                     'There are no campus drives scheduled for this date.',
-                  )
-                else
+                  ),
+                  Builder(
+                    builder: (context) {
+                      final nextDate = _findNextDriveDate(groupedDrives);
+                      if (nextDate != null) {
+                        return Padding(
+                          padding: const EdgeInsets.only(top: 8, bottom: 12),
+                          child: Center(
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                setState(() {
+                                  _selectedDay = nextDate;
+                                  _focusedDay = nextDate;
+                                });
+                              },
+                              icon: const Icon(Icons.arrow_forward_rounded, size: 20),
+                              label: Text('Jump to Next Drive (${_formatReadableDate(nextDate)})'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Colors.green.shade600,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ] else
                   ...selectedDayDrives.map(
                         (drive) => Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -408,88 +452,181 @@ class _DriveEventCard extends StatelessWidget {
       padding: const EdgeInsets.all(AppConstants.defaultPadding),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(
-          AppConstants.largeBorderRadius,
-        ),
+        borderRadius: BorderRadius.circular(AppConstants.largeBorderRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+          BoxShadow(
+            color: Colors.black.withOpacity(0.02),
+            blurRadius: 2,
+            offset: const Offset(0, 1),
+          ),
+        ],
+        border: Border.all(color: Colors.grey.withOpacity(0.08)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            drive.title,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 8),
-          Text(locationLabel),
-          const SizedBox(height: 8),
-          Text(dateLabel),
-          if (isExpired) ...[
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppConstants.primaryColor.withOpacity(0.05),
-                borderRadius: BorderRadius.circular(8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  drive.title,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: -0.3,
+                  ),
+                ),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  Column(
+              if (!isExpired)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    color: Colors.red.withOpacity(0.1),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.red.withOpacity(0.2)),
+                  ),
+                  child: const Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Text(
-                        'Applied',
-                        style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: 4),
+                      Icon(Icons.circle, color: Colors.red, size: 8),
+                      SizedBox(width: 6),
                       Text(
-                        '${drive.totalApplications ?? 0}',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                        'Live',
+                        style: TextStyle(
+                          color: Colors.red,
+                          fontSize: 11,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 0.5,
+                        ),
                       ),
                     ],
                   ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          _buildInfoRow(Icons.location_on_outlined, 'Location', locationLabel),
+          const SizedBox(height: 8),
+          _buildInfoRow(Icons.event_outlined, 'Drive Date', dateLabel),
+          const SizedBox(height: 8),
+          _buildInfoRow(
+            Icons.app_registration_outlined,
+            'Reg. Date',
+            '${_formatDateString(drive.startDate)} - ${_formatDateString(drive.endDate)}',
+          ),
+          const SizedBox(height: 16),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 14),
+            decoration: BoxDecoration(
+              color: isExpired ? Colors.grey.shade50 : AppConstants.primaryColor.withOpacity(0.04),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: isExpired ? Colors.grey.shade200 : AppConstants.primaryColor.withOpacity(0.1)),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: [
+                Column(
+                  children: [
+                    Text(
+                      'Applied',
+                      style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w600),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${drive.totalApplications ?? 0}',
+                      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                    ),
+                  ],
+                ),
+                if (isExpired) ...[
                   Container(
-                    height: 30,
+                    height: 36,
                     width: 1,
-                    color: Colors.grey.withOpacity(0.3),
+                    color: Colors.grey.withOpacity(0.2),
                   ),
                   Column(
                     children: [
-                      const Text(
+                      Text(
                         'Selected',
-                        style: TextStyle(fontSize: 12, color: Colors.grey, fontWeight: FontWeight.w600),
+                        style: TextStyle(fontSize: 12, color: Colors.grey.shade600, fontWeight: FontWeight.w600),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         '${drive.totalSelected ?? 0}',
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.green),
+                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.green),
                       ),
                     ],
                   ),
                 ],
-              ),
+              ],
             ),
-          ],
-          const SizedBox(height: 14),
+          ),
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
             child: ElevatedButton(
               onPressed: isExpired ? null : onApply,
               style: ElevatedButton.styleFrom(
-                backgroundColor:
-                isExpired
-                    ? Colors.grey
-                    : AppConstants.primaryColor,
+                backgroundColor: isExpired ? Colors.grey.shade200 : AppConstants.primaryColor,
+                foregroundColor: isExpired ? Colors.grey.shade600 : Colors.white,
+                elevation: isExpired ? 0 : 2,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10),
+                ),
               ),
               child: Text(
-                isExpired ? 'Expired' : 'Apply',
+                isExpired ? 'Expired' : 'Apply Now',
+                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold, letterSpacing: 0.5),
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  String _formatDateString(String dateStr) {
+    if (dateStr.isEmpty) return 'N/A';
+    try {
+      final date = DateTime.parse(dateStr);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return '${date.day} ${months[date.month - 1]} ${date.year}';
+    } catch (e) {
+      return dateStr;
+    }
+  }
+
+  Widget _buildInfoRow(IconData icon, String label, String value) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: Colors.grey.shade600),
+        const SizedBox(width: 8),
+        Expanded(
+          child: RichText(
+            text: TextSpan(
+              style: TextStyle(color: Colors.grey.shade800, fontSize: 13, height: 1.4),
+              children: [
+                TextSpan(
+                  text: '$label: ',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                TextSpan(
+                  text: value,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
