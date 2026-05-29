@@ -235,6 +235,9 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                       titleCentered: true,
                       formatButtonVisible: false,
                     ),
+                    calendarStyle: const CalendarStyle(
+                      outsideDaysVisible: false,
+                    ),
                     calendarBuilders: CalendarBuilders(
                       defaultBuilder: (context, day, focusedDay) {
                         final events = _eventsForDay(day, groupedDrives);
@@ -280,6 +283,7 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
                           isExpired: hasExpired,
                         );
                       },
+                      outsideBuilder: (context, day, focusedDay) => const SizedBox.shrink(),
                     ),
                     onDaySelected: (selectedDay, focusedDay) {
                       setState(() {
