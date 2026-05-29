@@ -621,17 +621,17 @@ class _LiveCampusDriveCard extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  'Last Date:',
-                                  style: TextStyle(
-                                    fontSize: 10,
-                                    color: AppConstants.textSecondaryColor.withValues(alpha: 0.7),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
                                 Row(
                                   children: [
+                                    Text(
+                                      'Last Date:',
+                                      style: TextStyle(
+                                        fontSize: 10,
+                                        color: AppConstants.textSecondaryColor.withValues(alpha: 0.7),
+                                        fontWeight: FontWeight.w500,
+                                      ),
+                                    ),
+                                    const SizedBox(width: 4),
                                     Icon(
                                       Icons.calendar_today_outlined,
                                       size: 11,
@@ -646,27 +646,27 @@ class _LiveCampusDriveCard extends StatelessWidget {
                                         color: AppConstants.textSecondaryColor,
                                       ),
                                     ),
-                                    if (daysLeft >= 0) ...[
-                                      const SizedBox(width: 6),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-                                        decoration: BoxDecoration(
-                                          color: Colors.orange.withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(4),
-                                          border: Border.all(color: Colors.orange.withValues(alpha: 0.3), width: 0.5),
-                                        ),
-                                        child: Text(
-                                          daysLeft == 0 ? 'Today' : '$daysLeft days left',
-                                          style: const TextStyle(
-                                            fontSize: 9,
-                                            fontWeight: FontWeight.w700,
-                                            color: Colors.orange,
-                                          ),
-                                        ),
-                                      ),
-                                    ],
                                   ],
                                 ),
+                                if (daysLeft >= 0) ...[
+                                  const SizedBox(height: 4),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                    decoration: BoxDecoration(
+                                      color: Colors.orange.withValues(alpha: 0.1),
+                                      borderRadius: BorderRadius.circular(4),
+                                      border: Border.all(color: Colors.orange.withValues(alpha: 0.3), width: 0.5),
+                                    ),
+                                    child: Text(
+                                      daysLeft == 0 ? 'Today' : '$daysLeft days left',
+                                      style: const TextStyle(
+                                        fontSize: 9,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.orange,
+                                      ),
+                                    ),
+                                  ),
+                                ],
                               ],
                             ),
                           ),

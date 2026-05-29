@@ -127,6 +127,7 @@ flutter:
     - assets/images/
     - assets/images/location_icon.png
     - assets/images/logo/
+    - assets/images/logo/new_loader_image.png
     - assets/images/onboarding/
     - assets/images/home/
     - assets/images/banner/
