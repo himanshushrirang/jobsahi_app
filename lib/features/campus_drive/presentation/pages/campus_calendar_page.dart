@@ -44,8 +44,8 @@ class _CampusCalendarPageState extends State<CampusCalendarPage> {
   DateTime? _parseDriveDate(CampusDrive drive) {
     final possibleDates = [
       drive.assignedDate,
-      drive.startDate,
       drive.endDate,
+      drive.startDate,
     ];
 
     for (final rawDate in possibleDates) {
