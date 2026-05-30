@@ -34,7 +34,7 @@ bool _responseSuccess(Map<String, dynamic> json) {
 }
 
 abstract class FeedRepository {
-  Future<List<Map<String, dynamic>>> fetchComments(String postId);
+  Future<List<FeedComment>> fetchComments(String postId);
 
   Future<void> addComment(String postId, String comment);
 
@@ -296,19 +296,24 @@ class FeedRepositoryImpl implements FeedRepository {
   }
 
   @override
-  Future<List<Map<String, dynamic>>> fetchComments(String postId) async {
+  Future<List<FeedComment>> fetchComments(String postId) async {
     try {
       final response = await _api.get(
         AppConstants.feedCommentsEndpoint,
         queryParameters: {
-          'feed_post_id': postId,
+          'post_id': postId,
         },
       );
 
       final data = response.data;
 
-      if (data is Map<String, dynamic>) {
-        return _extractObjectList(data) ?? [];
+      if (data is Map<String, dynamic> && data['status'] == true) {
+        final commentsData = data['comments'];
+        if (commentsData is List) {
+          return commentsData
+              .map((e) => FeedComment.fromJson(e as Map<String, dynamic>))
+              .toList();
+        }
       }
 
       return [];
@@ -321,10 +326,12 @@ class FeedRepositoryImpl implements FeedRepository {
   @override
   Future<void> addComment(String postId, String comment) async {
     try {
+      final studentId = await _prefs.getUserId();
       await _api.post(
         AppConstants.addFeedCommentEndpoint,
         data: {
-          'feed_post_id': postId,
+          'post_id': postId,
+          'student_id': studentId,
           'comment': comment,
         },
       );

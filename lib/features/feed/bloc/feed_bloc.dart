@@ -39,6 +39,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     on<ToggleFeedSaveEvent>(_onToggleSave);
     on<FeedRecordViewEvent>(_onRecordView);
     on<FeedRecordShareEvent>(_onRecordShare);
+    on<FeedRecordCommentEvent>(_onRecordComment);
     on<LoadSavedFeedsEvent>(_onLoadSavedFeeds);
   }
 
@@ -263,6 +264,26 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       ),
     );
   }
+  Future<void> _onRecordComment(
+    FeedRecordCommentEvent event,
+    Emitter<FeedState> emit,
+  ) async {
+    if (state is! FeedReady) return;
+    final ready = state as FeedReady;
+    FeedPost bump(FeedPost p) {
+      if (p.id != event.postId) return p;
+      return p.copyWith(commentsCount: p.commentsCount + 1);
+    }
+
+    emit(
+      ready.copyWith(
+        allPosts: ready.allPosts.map(bump).toList(),
+        filteredPosts: ready.filteredPosts.map(bump).toList(),
+        popularVideos: ready.popularVideos.map(bump).toList(),
+      ),
+    );
+  }
+
   Future<void> _onLoadSavedFeeds(
       LoadSavedFeedsEvent event,
       Emitter<FeedState> emit,

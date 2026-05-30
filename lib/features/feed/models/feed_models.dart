@@ -76,6 +76,7 @@ class FeedPost extends Equatable {
   final int savesCount;
   final int sharesCount;
   final int viewsCount;
+  final int commentsCount;
   final DateTime? createdAt;
   final bool likedByMe;
   final bool savedByMe;
@@ -92,6 +93,7 @@ class FeedPost extends Equatable {
     this.savesCount = 0,
     this.sharesCount = 0,
     this.viewsCount = 0,
+    this.commentsCount = 0,
     this.createdAt,
     this.likedByMe = false,
     this.savedByMe = false,
@@ -109,6 +111,7 @@ class FeedPost extends Equatable {
     int? savesCount,
     int? sharesCount,
     int? viewsCount,
+    int? commentsCount,
     DateTime? createdAt,
     bool? likedByMe,
     bool? savedByMe,
@@ -125,6 +128,7 @@ class FeedPost extends Equatable {
       savesCount: savesCount ?? this.savesCount,
       sharesCount: sharesCount ?? this.sharesCount,
       viewsCount: viewsCount ?? this.viewsCount,
+      commentsCount: commentsCount ?? this.commentsCount,
       createdAt: createdAt ?? this.createdAt,
       likedByMe: likedByMe ?? this.likedByMe,
       savedByMe: savedByMe ?? this.savedByMe,
@@ -186,6 +190,9 @@ class FeedPost extends Equatable {
           0,
       viewsCount:
           _intAny(json, ['views_count', 'view_count', 'viewsCount', 'views']) ??
+          0,
+      commentsCount:
+          _intAny(json, ['comments_count', 'comment_count', 'commentsCount', 'comments']) ??
           0,
       createdAt: _parseDate(
         _readString(json, ['created_at', 'createdAt', 'date']),
@@ -264,6 +271,7 @@ class FeedPost extends Equatable {
         savesCount,
         sharesCount,
         viewsCount,
+        commentsCount,
         createdAt,
         likedByMe,
         savedByMe,
@@ -286,4 +294,34 @@ class FeedCategory extends Equatable {
 
   @override
   List<Object?> get props => [id, name];
+}
+
+/// Comment for a feed post.
+class FeedComment extends Equatable {
+  final int id;
+  final String comment;
+  final String? fullName;
+  final String? profileImage;
+  final DateTime? createdAt;
+
+  const FeedComment({
+    required this.id,
+    required this.comment,
+    this.fullName,
+    this.profileImage,
+    this.createdAt,
+  });
+
+  factory FeedComment.fromJson(Map<String, dynamic> json) {
+    return FeedComment(
+      id: int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      comment: _readString(json, ['comment', 'text', 'content']) ?? '',
+      fullName: _readString(json, ['full_name', 'name', 'student_name']),
+      profileImage: _readString(json, ['profile_image', 'avatar', 'image']),
+      createdAt: FeedPost._parseDate(_readString(json, ['created_at', 'createdAt', 'date'])),
+    );
+  }
+
+  @override
+  List<Object?> get props => [id, comment, fullName, profileImage, createdAt];
 }

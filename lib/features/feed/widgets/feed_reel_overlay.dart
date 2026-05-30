@@ -5,6 +5,7 @@ import '../bloc/feed_bloc.dart';
 import '../bloc/feed_event.dart';
 import '../models/feed_models.dart';
 import '../utils/feed_share.dart';
+import 'feed_comments_bottom_sheet.dart';
 
 /// Right-side actions + bottom caption/meta for one reel page.
 class FeedReelOverlay extends StatelessWidget {
@@ -55,14 +56,10 @@ class FeedReelOverlay extends StatelessWidget {
                 // ),
                 _circleIcon(
                   icon: Icons.comment_rounded,
-                  label: '0',
+                  label: _fmt(post.commentsCount),
                   color: AppConstants.primaryColor,
                   onTap: () {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Comments coming soon'),
-                      ),
-                    );
+                    FeedCommentsBottomSheet.show(context, post.id);
                   },
                 ),
                 const SizedBox(height: 14),

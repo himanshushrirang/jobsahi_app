@@ -17,8 +17,8 @@ class AppConstants {
   static const Color successColor = Color(0xFF5C9A24);
   static const Color warningColor = Colors.orange;
   static const Color errorColor = Colors.red;
-  static const String feedCommentsEndpoint = '/feed/comments';
-  static const String addFeedCommentEndpoint = '/feed/comment/add';
+  static const String feedCommentsEndpoint = '/student/get_feed_comments.php';
+  static const String addFeedCommentEndpoint = '/student/add_feed_comment.php';
 
   /// Bottom Navigation Colors
   static const Color bottomNavActiveColor = Color(

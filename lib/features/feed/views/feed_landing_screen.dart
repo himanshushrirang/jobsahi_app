@@ -377,23 +377,34 @@ class _HorizontalCard extends StatelessWidget {
                       children: [
                         const Icon(
                           Icons.favorite_border,
-                          size: 14,
+                          size: 13,
                           color: AppConstants.textSecondaryColor,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
                           '${post.likesCount}',
                           style: AppConstants.captionStyle,
                         ),
-                        const SizedBox(width: 10),
+                        const SizedBox(width: 8),
                         const Icon(
                           Icons.visibility_outlined,
-                          size: 14,
+                          size: 13,
                           color: AppConstants.textSecondaryColor,
                         ),
-                        const SizedBox(width: 4),
+                        const SizedBox(width: 3),
                         Text(
                           '${post.viewsCount}',
+                          style: AppConstants.captionStyle,
+                        ),
+                        const SizedBox(width: 8),
+                        const Icon(
+                          Icons.comment_outlined,
+                          size: 13,
+                          color: AppConstants.textSecondaryColor,
+                        ),
+                        const SizedBox(width: 3),
+                        Text(
+                          '${post.commentsCount}',
                           style: AppConstants.captionStyle,
                         ),
                       ],
@@ -466,6 +477,26 @@ class _GridCard extends StatelessWidget {
                       ),
                       Text(
                         ' ${post.likesCount}',
+                        style: AppConstants.captionStyle,
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.visibility_outlined,
+                        size: 13,
+                        color: AppConstants.textSecondaryColor,
+                      ),
+                      Text(
+                        ' ${post.viewsCount}',
+                        style: AppConstants.captionStyle,
+                      ),
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.comment_outlined,
+                        size: 13,
+                        color: AppConstants.textSecondaryColor,
+                      ),
+                      Text(
+                        ' ${post.commentsCount}',
                         style: AppConstants.captionStyle,
                       ),
                     ],
