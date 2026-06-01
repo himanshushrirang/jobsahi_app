@@ -16,6 +16,7 @@ import '../bloc/campus_drive_bloc.dart';
 import '../bloc/campus_drive_event.dart';
 import '../bloc/campus_drive_state.dart';
 import '../models/campus_drive.dart';
+import '../../../core/services/app_review_service.dart';
 
 class CampusDriveDetailsScreen extends StatefulWidget {
   final String driveId;
@@ -267,6 +268,9 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
               title: context.l10n.appliedSuccessTitle,
               message: context.l10n.appliedSuccessMsg,
               onConfirm: () {
+                // Request app review after successful application
+                AppReviewService.requestAppReview();
+                
                 final driveId = int.tryParse(widget.driveId);
                 if (driveId != null) {
                   context.read<CampusDriveBloc>().add(

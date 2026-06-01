@@ -22,6 +22,7 @@ import 'features/feed/bloc/feed_bloc.dart';
 import 'shared/services/api_service.dart';
 import 'shared/services/inactivity_service.dart';
 import 'shared/services/fcm_service.dart';
+import 'core/services/app_review_service.dart';
 
 /// The main function - this is where the Flutter app starts
 /// It calls runApp() which inflates the given widget and attaches it to the screen
@@ -105,6 +106,8 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Check and request app review conditionally
+    AppReviewService.checkAndRequestReviewConditionally();
   }
 
   @override
