@@ -12,6 +12,8 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/no_internet_widget.dart';
 import '../../../core/extensions/localization_extension.dart';
+import '../../../core/utils/application_utils.dart';
+import 'package:share_plus/share_plus.dart';
 import '../bloc/campus_drive_bloc.dart';
 import '../bloc/campus_drive_event.dart';
 import '../bloc/campus_drive_state.dart';
@@ -303,32 +305,59 @@ class _CampusDriveCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  // Status badge
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: drive.status.toLowerCase() == 'live'
-                          ? AppConstants.successColor.withOpacity(0.1)
-                          : drive.status.toLowerCase() == 'closed'
-                              ? Colors.red.withOpacity(0.1)
-                              : Colors.grey.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text(
-                      drive.status.toUpperCase(),
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.bold,
-                        color: drive.status.toLowerCase() == 'live'
-                            ? AppConstants.successColor
-                            : drive.status.toLowerCase() == 'closed'
-                                ? Colors.red
-                                : Colors.grey,
+                  // Status badge and Share
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: drive.status.toLowerCase() == 'live'
+                              ? AppConstants.successColor.withOpacity(0.1)
+                              : drive.status.toLowerCase() == 'closed'
+                                  ? Colors.red.withOpacity(0.1)
+                                  : Colors.grey.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          drive.status.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.bold,
+                            color: drive.status.toLowerCase() == 'live'
+                                ? AppConstants.successColor
+                                : drive.status.toLowerCase() == 'closed'
+                                    ? Colors.red
+                                    : Colors.grey,
+                          ),
+                        ),
                       ),
-                    ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: () {
+                          final encodedId = ApplicationUtils.encodeDriveId(drive.id.toString());
+                          Share.share(
+                            '🚀 New Campus Drive Alert!\n\n'
+                            '🎓 ${drive.title}\n'
+                            '📍 ${drive.city} | 🏢 By ${drive.organizer}\n\n'
+                            'Check details and apply here:\n'
+                            'https://jobsahi.com/campus-drive/$encodedId',
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(20),
+                        child: const Padding(
+                          padding: EdgeInsets.all(4.0),
+                          child: Icon(
+                            Icons.share_outlined,
+                            size: 20,
+                            color: AppConstants.secondaryColor,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ],
               ),

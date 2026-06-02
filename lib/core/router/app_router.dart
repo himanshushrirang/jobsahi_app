@@ -9,6 +9,7 @@ import '../../shared/services/app_preferences.dart';
 import '../../shared/services/inactivity_service.dart';
 import '../../shared/services/api_service.dart';
 import '../di/injection_container.dart';
+import '../utils/application_utils.dart';
 
 // Import all screen classes
 // Authentication screens
@@ -266,6 +267,10 @@ class AppRouter {
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
       if (path.startsWith('/skill-test/')) {
+        final id = state.pathParameters['id'];
+        if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+      }
+      if (path.startsWith('/campus-drive/')) {
         final id = state.pathParameters['id'];
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
@@ -703,7 +708,8 @@ class AppRouter {
         path: AppRoutes.campusDriveDetails,
         name: 'campusDriveDetails',
         builder: (context, state) {
-          final id = state.pathParameters['id'] ?? '0';
+          final encodedId = state.pathParameters['id'] ?? '0';
+          final id = ApplicationUtils.decodeDriveId(encodedId);
           return CampusDriveDetailsScreen(driveId: id);
         },
       ),

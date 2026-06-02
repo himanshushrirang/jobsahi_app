@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -660,5 +661,34 @@ class ApplicationUtils {
     );
 
     return result ?? false;
+  }
+
+  /// Encodes a numeric ID for URL sharing (obfuscation using base64Url)
+  static String encodeDriveId(String id) {
+    try {
+      final bytes = utf8.encode('cd_$id');
+      return base64Url.encode(bytes).replaceAll('=', '');
+    } catch (e) {
+      return id;
+    }
+  }
+
+  /// Decodes an obfuscated drive ID back to its numeric value
+  static String decodeDriveId(String encodedId) {
+    try {
+      if (int.tryParse(encodedId) != null) return encodedId;
+      
+      String normalized = encodedId;
+      while (normalized.length % 4 != 0) {
+        normalized += '=';
+      }
+      final decoded = utf8.decode(base64Url.decode(normalized));
+      if (decoded.startsWith('cd_')) {
+        return decoded.substring(3);
+      }
+      return encodedId;
+    } catch (e) {
+      return encodedId;
+    }
   }
 }

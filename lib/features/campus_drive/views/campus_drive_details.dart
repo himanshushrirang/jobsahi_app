@@ -17,6 +17,7 @@ import '../bloc/campus_drive_event.dart';
 import '../bloc/campus_drive_state.dart';
 import '../models/campus_drive.dart';
 import '../../../core/services/app_review_service.dart';
+import 'package:share_plus/share_plus.dart';
 
 class CampusDriveDetailsScreen extends StatefulWidget {
   final String driveId;
@@ -242,6 +243,32 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
         foregroundColor: AppConstants.textPrimaryColor,
         elevation: 0,
         centerTitle: true,
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.share_outlined),
+            onPressed: () {
+              final state = context.read<CampusDriveBloc>().state;
+              final drive = state.selectedDriveDetails?.drive;
+              final encodedId = ApplicationUtils.encodeDriveId(widget.driveId);
+              
+              if (drive != null) {
+                Share.share(
+                  '🚀 New Campus Drive Alert!\n\n'
+                  '🎓 ${drive.title}\n'
+                  '📍 ${drive.city} | 🏢 By ${drive.organizer}\n\n'
+                  'Check details and apply here:\n'
+                  'https://jobsahi.com/campus-drive/$encodedId',
+                );
+              } else {
+                Share.share(
+                  '🚀 New Campus Drive Alert!\n\n'
+                  'Check details here:\n'
+                  'https://jobsahi.com/campus-drive/$encodedId',
+                );
+              }
+            },
+          ),
+        ],
       ),
       body: BlocConsumer<CampusDriveBloc, CampusDriveState>(
         listener: (context, state) {
