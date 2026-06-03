@@ -104,7 +104,7 @@ class _FeedVideoLayerState extends State<FeedVideoLayer> {
     }
     return SizedBox.expand(
       child: FittedBox(
-        fit: BoxFit.cover,
+        fit: BoxFit.contain,
         child: SizedBox(
           width: c.value.size.width,
           height: c.value.size.height,
