@@ -11,6 +11,7 @@ import '../bloc/feed_bloc.dart';
 import '../bloc/feed_event.dart';
 import '../bloc/feed_state.dart';
 import '../models/feed_models.dart';
+import '../widgets/feed_media_widgets.dart';
 
 /// Discovery hub: categories, popular videos, latest posts.
 class FeedLandingScreen extends StatefulWidget {
@@ -345,23 +346,15 @@ class _HorizontalCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    _thumb(post),
-                    Positioned(
-                      top: 8,
-                      right: 8,
-                      child: _typeBadge(post.mediaType),
-                    ),
-                  ],
-                ),
+                child: _thumb(post),
               ),
               Padding(
                 padding: const EdgeInsets.all(8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    _typeBadgeLight(post.mediaType),
+                    const SizedBox(height: 6),
                     Text(
                       post.caption.isNotEmpty ? post.caption : '—',
                       maxLines: 2,
@@ -440,23 +433,15 @@ class _GridCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Expanded(
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  _thumb(post),
-                  Positioned(
-                    top: 6,
-                    right: 6,
-                    child: _typeBadge(post.mediaType),
-                  ),
-                ],
-              ),
+              child: _thumb(post),
             ),
             Padding(
               padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
+                  _typeBadgeLight(post.mediaType),
+                  const SizedBox(height: 6),
                   Text(
                     post.caption.isNotEmpty ? post.caption : 'Post',
                     maxLines: 2,
@@ -512,8 +497,10 @@ class _GridCard extends StatelessWidget {
 }
 
 Widget _thumb(FeedPost post) {
-  if (post.mediaType == FeedMediaType.video ||
-      post.mediaType == FeedMediaType.image ||
+  if (post.mediaType == FeedMediaType.video) {
+    return FeedVideoThumbnail(url: post.mediaUrl);
+  }
+  if (post.mediaType == FeedMediaType.image ||
       post.mediaType == FeedMediaType.unknown) {
     return CachedNetworkImage(
       imageUrl: post.mediaUrl,
@@ -568,6 +555,45 @@ Widget _typeBadge(FeedMediaType t) {
             color: Colors.white,
             fontSize: 10,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+Widget _typeBadgeLight(FeedMediaType t) {
+  String label;
+  IconData icon;
+  switch (t) {
+    case FeedMediaType.video:
+      label = 'Video';
+      icon = Icons.play_arrow_rounded;
+      break;
+    case FeedMediaType.pdf:
+      label = 'PDF';
+      icon = Icons.picture_as_pdf;
+      break;
+    default:
+      label = 'Image';
+      icon = Icons.image_outlined;
+  }
+  return Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+    decoration: BoxDecoration(
+      color: AppConstants.primaryColor.withValues(alpha: 0.1),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: AppConstants.primaryColor),
+        const SizedBox(width: 4),
+        Text(
+          label,
+          style: const TextStyle(
+            color: AppConstants.primaryColor,
+            fontSize: 10,
+            fontWeight: FontWeight.w700,
           ),
         ),
       ],

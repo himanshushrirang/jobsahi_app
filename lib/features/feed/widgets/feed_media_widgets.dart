@@ -215,3 +215,66 @@ Future<void> openPdfUrl(String url) async {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 }
+
+/// Video thumbnail widget that initializes a VideoPlayer and pauses it at the first frame.
+class FeedVideoThumbnail extends StatefulWidget {
+  final String url;
+  const FeedVideoThumbnail({super.key, required this.url});
+
+  @override
+  State<FeedVideoThumbnail> createState() => _FeedVideoThumbnailState();
+}
+
+class _FeedVideoThumbnailState extends State<FeedVideoThumbnail> {
+  VideoPlayerController? _controller;
+  bool _initialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.url))
+      ..initialize().then((_) {
+        if (mounted) {
+          setState(() {
+            _initialized = true;
+          });
+        }
+      }).catchError((_) {
+        // Handle error silently for thumbnail
+      });
+  }
+
+  @override
+  void dispose() {
+    _controller?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_initialized || _controller == null) {
+      return Container(
+        color: AppConstants.backgroundColor,
+        child: const Center(
+          child: SizedBox(
+            width: 24,
+            height: 24,
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+      );
+    }
+    return SizedBox.expand(
+      child: ClipRect(
+        child: FittedBox(
+          fit: BoxFit.cover,
+          child: SizedBox(
+            width: _controller!.value.size.width,
+            height: _controller!.value.size.height,
+            child: VideoPlayer(_controller!),
+          ),
+        ),
+      ),
+    );
+  }
+}
