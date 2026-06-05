@@ -27,7 +27,7 @@ class FeedReelOverlay extends StatelessWidget {
         children: [
           Positioned(
             right: 8,
-            bottom: 110,
+            bottom: 24,
             child: Column(
               children: [
                 if (post.mediaType == FeedMediaType.video)
@@ -36,33 +36,25 @@ class FeedReelOverlay extends StatelessWidget {
                     label: muted ? 'Sound' : 'Mute',
                     onTap: onToggleMute,
                   ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 20),
                 _circleIcon(
                   icon: post.likedByMe ? Icons.favorite : Icons.favorite_border,
                   label: _fmt(post.likesCount),
-                  color: post.likedByMe ? Colors.redAccent : AppConstants.primaryColor,
+                  color: post.likedByMe ? Colors.redAccent : Colors.white,
                   onTap: () => context.read<FeedBloc>().add(
                         ToggleFeedLikeEvent(post.id),
                       ),
                 ),
-                const SizedBox(height: 14),
-                // _circleIcon(
-                //   icon: post.savedByMe ? Icons.bookmark : Icons.bookmark_border,
-                //   label: _fmt(post.savesCount),
-                //   color: post.savedByMe ? AppConstants.primaryColor : Colors.black87,
-                //   onTap: () => context.read<FeedBloc>().add(
-                //         ToggleFeedSaveEvent(post.id),
-                //       ),
-                // ),
+                const SizedBox(height: 20),
                 _circleIcon(
                   icon: Icons.comment_rounded,
                   label: _fmt(post.commentsCount),
-                  color: AppConstants.primaryColor,
+                  color: Colors.white,
                   onTap: () {
                     FeedCommentsBottomSheet.show(context, post.id);
                   },
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 20),
                 _circleIcon(
                   icon: Icons.share_rounded,
                   label: _fmt(post.sharesCount),
@@ -82,27 +74,20 @@ class FeedReelOverlay extends StatelessWidget {
             bottom: 24,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
-              child: Container(
-                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
-                decoration: BoxDecoration(
-                  color: Colors.black.withValues(alpha: 0.42),
-                  borderRadius: BorderRadius.circular(AppConstants.borderRadius),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.1)),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
                   if (post.categoryName != null &&
                       post.categoryName!.trim().isNotEmpty)
                     Container(
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
+                        horizontal: 8,
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: AppConstants.primaryColor.withValues(alpha: 0.3),
-                        borderRadius: BorderRadius.circular(20),
+                        color: Colors.black.withValues(alpha: 0.5),
+                        borderRadius: BorderRadius.circular(4),
                       ),
                       child: Text(
                         post.categoryName!,
@@ -116,46 +101,33 @@ class FeedReelOverlay extends StatelessWidget {
                   if (post.categoryName != null &&
                       post.categoryName!.trim().isNotEmpty)
                     const SizedBox(height: 8),
-                  Text(
-                    post.caption,
-                    maxLines: 4,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 15,
-                      height: 1.35,
-                      fontWeight: FontWeight.w500,
-                      shadows: [
-                        Shadow(
-                          blurRadius: 8,
-                          color: Colors.black54,
-                        ),
-                      ],
-                    ),
-                  ),
+                  _ExpandableCaption(text: post.caption),
                   const SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(
-                        Icons.remove_red_eye_outlined,
+                      const Icon(
+                        Icons.play_arrow_rounded,
                         size: 16,
-                        color: Colors.white.withValues(alpha: 0.9),
+                        color: Colors.white,
+                        shadows: [Shadow(blurRadius: 4, color: Colors.black)],
                       ),
                       const SizedBox(width: 4),
                       Text(
                         '${_fmt(post.viewsCount)} views',
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.9),
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 13,
+                          shadows: [Shadow(blurRadius: 4, color: Colors.black)],
                         ),
                       ),
                       const SizedBox(width: 14),
                       Text(
                         _mediaLabel(post.mediaType),
-                        style: TextStyle(
-                          color: Colors.white.withValues(alpha: 0.85),
+                        style: const TextStyle(
+                          color: Colors.white,
                           fontSize: 12,
                           fontWeight: FontWeight.w600,
+                          shadows: [Shadow(blurRadius: 4, color: Colors.black)],
                         ),
                       ),
                     ],
@@ -163,7 +135,6 @@ class FeedReelOverlay extends StatelessWidget {
                 ],
               ),
             ),
-          ),
           ),
         ],
       ),
@@ -197,32 +168,96 @@ class FeedReelOverlay extends StatelessWidget {
   }) {
     return Column(
       children: [
-        Material(
-          color: Colors.white.withValues(alpha: 0.92),
-          shape: const CircleBorder(),
-          elevation: 1,
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(icon, color: color, size: 26),
+        InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Icon(
+              icon,
+              color: color,
+              size: 32,
+              shadows: const [
+                Shadow(blurRadius: 10, color: Colors.black54),
+                Shadow(blurRadius: 2, color: Colors.black54),
+              ],
             ),
           ),
         ),
-        const SizedBox(height: 4),
+        const SizedBox(height: 2),
         Text(
           label,
-          style: TextStyle(
-            color: Colors.white.withValues(alpha: 0.97),
-            fontSize: 11,
+          style: const TextStyle(
+            color: Colors.white,
+            fontSize: 12,
             fontWeight: FontWeight.w600,
-            shadows: const [
-              Shadow(blurRadius: 6, color: Colors.black54),
+            shadows: [
+              Shadow(blurRadius: 6, color: Colors.black),
+              Shadow(blurRadius: 2, color: Colors.black),
             ],
           ),
         ),
       ],
+    );
+  }
+}
+
+class _ExpandableCaption extends StatefulWidget {
+  final String text;
+  const _ExpandableCaption({required this.text});
+
+  @override
+  State<_ExpandableCaption> createState() => _ExpandableCaptionState();
+}
+
+class _ExpandableCaptionState extends State<_ExpandableCaption> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _expanded = !_expanded;
+        });
+      },
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            widget.text,
+            maxLines: _expanded ? null : 1,
+            overflow: _expanded ? null : TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 15,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
+              shadows: [
+                Shadow(
+                  blurRadius: 6,
+                  color: Colors.black,
+                ),
+              ],
+            ),
+          ),
+          if (!_expanded && widget.text.length > 40)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text(
+                'see more',
+                style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.7),
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  shadows: const [
+                    Shadow(blurRadius: 4, color: Colors.black),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
     );
   }
 }

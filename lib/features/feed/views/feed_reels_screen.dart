@@ -224,15 +224,13 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
                     alignment: Alignment.topLeft,
                     child: Padding(
                       padding: const EdgeInsets.only(left: 12, top: 4),
-                      child: Material(
-                        color: Colors.white.withValues(alpha: 0.9),
-                        shape: const CircleBorder(),
-                        elevation: 1,
-                        child: IconButton(
-                          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-                          color: AppConstants.primaryColor,
-                          onPressed: _handlePop,
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.arrow_back_ios_new_rounded,
+                          shadows: [Shadow(blurRadius: 4, color: Colors.black)],
                         ),
+                        color: Colors.white,
+                        onPressed: _handlePop,
                       ),
                     ),
                   ),
