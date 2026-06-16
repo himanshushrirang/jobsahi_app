@@ -5,6 +5,7 @@ import '../bloc/feed_bloc.dart';
 import '../bloc/feed_event.dart';
 import '../bloc/feed_state.dart';
 import '../models/feed_models.dart';
+import '../../../shared/widgets/common/no_internet_widget.dart';
 
 class SavedFeedsScreen extends StatefulWidget {
   const SavedFeedsScreen({super.key});
@@ -36,8 +37,9 @@ class _SavedFeedsScreenState extends State<SavedFeedsScreen> {
           }
 
           if (state is FeedError) {
-            return Center(
-              child: Text(state.message),
+            return NoInternetErrorWidget(
+              errorMessage: state.message,
+              onRetry: () => context.read<FeedBloc>().add(LoadSavedFeedsEvent()),
             );
           }
 

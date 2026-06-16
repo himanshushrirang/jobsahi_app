@@ -7,6 +7,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/extensions/localization_extension.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/loaders/jobsahi_loader.dart';
+import '../../../shared/widgets/common/no_internet_widget.dart';
 import '../bloc/feed_bloc.dart';
 import '../bloc/feed_event.dart';
 import '../bloc/feed_state.dart';
@@ -46,27 +47,11 @@ class _FeedLandingScreenState extends State<FeedLandingScreen> {
           return const Center(child: JobsahiLoader());
         }
         if (state is FeedError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    state.message,
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(color: AppConstants.textSecondaryColor),
-                  ),
-                  const SizedBox(height: 16),
-                  FilledButton(
-                    onPressed: () => context.read<FeedBloc>().add(
-                          const LoadFeedEvent(forceRefresh: true),
-                        ),
-                    child: Text(context.l10n.retry),
-                  ),
-                ],
-              ),
-            ),
+          return NoInternetErrorWidget(
+            errorMessage: state.message,
+            onRetry: () => context.read<FeedBloc>().add(
+                  const LoadFeedEvent(forceRefresh: true),
+                ),
           );
         }
         if (state is! FeedReady) {

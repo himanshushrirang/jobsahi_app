@@ -40,6 +40,8 @@ class HomeLoaded extends HomeState {
   final int previousPage; // For animation direction
   final int? loadingPage; // For loader indicator
   final Map<int, List<Map<String, dynamic>>> cachedPages; // Page cache
+  final bool isOffline; // To trigger offline snackbar
+  final String? errorMessage;
 
   const HomeLoaded({
     this.selectedTabIndex = 0,
@@ -58,6 +60,8 @@ class HomeLoaded extends HomeState {
     this.previousPage = 1,
     this.loadingPage,
     this.cachedPages = const {},
+    this.isOffline = false,
+    this.errorMessage,
   });
 
   @override
@@ -78,6 +82,8 @@ class HomeLoaded extends HomeState {
     previousPage,
     loadingPage,
     cachedPages,
+    isOffline,
+    errorMessage,
   ];
 
   /// Copy with method for immutable state updates
@@ -98,6 +104,8 @@ class HomeLoaded extends HomeState {
     int? previousPage,
     int? loadingPage,
     Map<int, List<Map<String, dynamic>>>? cachedPages,
+    bool? isOffline,
+    String? errorMessage,
   }) {
     return HomeLoaded(
       selectedTabIndex: selectedTabIndex ?? this.selectedTabIndex,
@@ -116,6 +124,8 @@ class HomeLoaded extends HomeState {
       previousPage: previousPage ?? this.previousPage,
       loadingPage: loadingPage,
       cachedPages: cachedPages ?? this.cachedPages,
+      isOffline: isOffline ?? this.isOffline,
+      errorMessage: errorMessage,
     );
   }
 }

@@ -154,7 +154,7 @@ class _LearningCenterPageViewState extends State<_LearningCenterPageView> {
         errorMessage: state.message,
         onRetry: () {
           context.read<CoursesBloc>().add(
-            const LoadCoursesEvent(forceRefresh: false),
+            const LoadCoursesEvent(forceRefresh: true),
           );
         },
         showImage: true,

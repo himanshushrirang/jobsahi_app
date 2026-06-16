@@ -263,16 +263,24 @@ class AppRouter {
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
       if (path.startsWith('/courses/')) {
-        final id = state.pathParameters['id'];
-        if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+        if (path == AppRoutes.savedCourses) {
+          // allow
+        } else {
+          final id = state.pathParameters['id'];
+          if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+        }
       }
       if (path.startsWith('/skill-test/')) {
         final id = state.pathParameters['id'];
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
       if (path.startsWith('/campus-drive/')) {
-        final id = state.pathParameters['id'];
-        if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+        if (path == AppRoutes.campusCalendar || path == AppRoutes.myCampusApplications) {
+          // allow
+        } else {
+          final id = state.pathParameters['id'];
+          if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+        }
       }
 
       return null;

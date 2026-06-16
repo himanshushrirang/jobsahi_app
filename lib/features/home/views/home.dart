@@ -13,6 +13,7 @@ import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/custom_tab_structure.dart';
 import '../../../shared/widgets/cards/job_card.dart';
 import '../../../shared/widgets/activity_tracker.dart';
+import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/services/home_cache_service.dart';
 import '../bloc/home_bloc.dart';
 import '../bloc/home_event.dart';
@@ -185,9 +186,22 @@ class _JobsPageState extends State<JobsPage>
         ),
         BlocListener<HomeBloc, HomeState>(
           listener: (context, state) {
-            if (!_noticeLoadRequested && state is HomeLoaded) {
-              _noticeLoadRequested = true;
-              context.read<NoticeBloc>().add(const LoadActiveNoticeEvent());
+            if (state is HomeLoaded) {
+              if (state.isOffline && state.errorMessage != null) {
+                TopSnackBar.showOffline(
+                  context,
+                  message: state.errorMessage!,
+                  onRefresh: () {
+                    context.read<HomeBloc>().add(const LoadHomeDataEvent());
+                  },
+                );
+              } else if (!state.isOffline && state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+                TopSnackBar.showError(context, message: state.errorMessage!);
+              }
+              if (!_noticeLoadRequested) {
+                _noticeLoadRequested = true;
+                context.read<NoticeBloc>().add(const LoadActiveNoticeEvent());
+              }
             }
           },
         ),

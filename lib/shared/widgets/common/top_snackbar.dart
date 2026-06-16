@@ -15,6 +15,8 @@ class TopSnackBar {
     required Color backgroundColor,
     IconData? icon,
     Duration duration = const Duration(seconds: 5),
+    bool showCloseButton = true,
+    Widget? action,
   }) {
     // Remove existing overlay if any
     hide(context);
@@ -116,23 +118,29 @@ class TopSnackBar {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  const SizedBox(width: 12),
-                                  // Close button (no background)
-                                  Material(
-                                    color: Colors.transparent,
-                                    child: InkWell(
-                                      onTap: () => hide(context),
-                                      borderRadius: BorderRadius.circular(8),
-                                      child: Padding(
-                                        padding: const EdgeInsets.all(4),
-                                        child: Icon(
-                                          Icons.close_rounded,
-                                          color: Colors.grey.shade600,
-                                          size: 20,
+                                  if (action != null) ...[
+                                    const SizedBox(width: 8),
+                                    action,
+                                  ],
+                                  if (showCloseButton) ...[
+                                    const SizedBox(width: 12),
+                                    // Close button (no background)
+                                    Material(
+                                      color: Colors.transparent,
+                                      child: InkWell(
+                                        onTap: () => hide(context),
+                                        borderRadius: BorderRadius.circular(8),
+                                        child: Padding(
+                                          padding: const EdgeInsets.all(4),
+                                          child: Icon(
+                                            Icons.close_rounded,
+                                            color: Colors.grey.shade600,
+                                            size: 20,
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ],
                               ),
                             ),
@@ -282,6 +290,49 @@ class TopSnackBar {
       backgroundColor: AppConstants.errorColor,
       icon: Icons.location_off_outlined,
       duration: duration,
+    );
+  }
+
+  /// Show offline warning snackbar at top with a Refresh button and no close button
+  static void showOffline(
+    BuildContext context, {
+    required VoidCallback onRefresh,
+    String message = 'No Internet Connection',
+  }) {
+    show(
+      context,
+      message: message,
+      backgroundColor: const Color(0xFFD32F2F), // Dark red
+      icon: Icons.wifi_off_rounded,
+      duration: const Duration(seconds: 15), // Longer display for offline bar
+      showCloseButton: false,
+      action: Container(
+        margin: const EdgeInsets.only(left: 4),
+        child: ElevatedButton(
+          onPressed: () {
+            hide(context);
+            onRefresh();
+          },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF4CAF50), // Green Refresh button
+            foregroundColor: Colors.white,
+            elevation: 2,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            minimumSize: Size.zero,
+            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8),
+            ),
+          ),
+          child: const Text(
+            'Refresh',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

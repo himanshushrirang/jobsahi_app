@@ -13,6 +13,7 @@ import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/no_internet_widget.dart';
 import '../../../core/extensions/localization_extension.dart';
 import '../../../core/utils/application_utils.dart';
+import '../../../core/utils/network_error_helper.dart';
 import 'package:share_plus/share_plus.dart';
 import '../bloc/campus_drive_bloc.dart';
 import '../bloc/campus_drive_event.dart';
@@ -120,10 +121,23 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
 
   Widget _buildAllDrivesTab() {
     return BlocConsumer<CampusDriveBloc, CampusDriveState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         if (state.status == CampusDriveStatus.failure &&
             state.errorMessage != null) {
-          TopSnackBar.showError(context, message: state.errorMessage!);
+          final isNetworkError = NetworkErrorHelper.isNetworkError(state.errorMessage);
+          final hasInternet = await NetworkErrorHelper.checkInternetConnectivity();
+          
+          if (isNetworkError && !hasInternet && state.liveDrives.isNotEmpty) {
+            TopSnackBar.showOffline(
+              context,
+              message: state.errorMessage!,
+              onRefresh: () {
+                context.read<CampusDriveBloc>().add(const LoadLiveDrivesEvent());
+              },
+            );
+          } else {
+            TopSnackBar.showError(context, message: state.errorMessage!);
+          }
         }
       },
       builder: (context, state) {
@@ -139,10 +153,10 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
 
         if (state.status == CampusDriveStatus.failure &&
             state.liveDrives.isEmpty) {
-          return NoInternetWidget(
-            message:
+          return NoInternetErrorWidget(
+            errorMessage:
                 state.errorMessage ?? context.l10n.failedLoadCampus,
-            onRefresh: () {
+            onRetry: () {
               context.read<CampusDriveBloc>().add(const LoadLiveDrivesEvent());
             },
           );

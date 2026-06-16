@@ -78,7 +78,11 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
     } catch (e, st) {
       debugPrint('FEED LOAD ERROR: $e');
       debugPrint(st.toString());
-      emit(FeedError(e.toString()));
+      if (prev is FeedReady) {
+        emit(prev.copyWith(isRefreshing: false));
+      } else {
+        emit(FeedError(e.toString()));
+      }
     }
   }
 

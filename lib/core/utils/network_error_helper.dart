@@ -1,3 +1,5 @@
+import 'dart:io';
+
 /// Network Error Helper Utility
 /// Provides functions to detect and format network-related errors
 class NetworkErrorHelper {
@@ -71,6 +73,19 @@ class NetworkErrorHelper {
     }
 
     return error.toString();
+  }
+
+  /// Verifies if the device actually has internet access by trying to look up a reliable domain.
+  /// Returns true if internet is available, false if offline.
+  static Future<bool> checkInternetConnectivity() async {
+    try {
+      final result = await InternetAddress.lookup('google.com');
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } on SocketException catch (_) {
+      return false;
+    } catch (_) {
+      return false;
+    }
   }
 }
 

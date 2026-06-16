@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import '../../../core/utils/app_constants.dart';
+import 'top_snackbar.dart';
 
 /// No Internet Connection Widget
 /// A reusable widget that displays when there's no internet connection
 /// Shows the oops image, error message, and supports pull-to-refresh
-class NoInternetWidget extends StatelessWidget {
+class NoInternetWidget extends StatefulWidget {
   /// Callback function when refresh is triggered
   final VoidCallback? onRefresh;
 
@@ -30,161 +31,60 @@ class NoInternetWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    return enablePullToRefresh
-        ? RefreshIndicator(
-            onRefresh: () async {
-              if (onRefresh != null) {
-                onRefresh!();
-              }
-              // Add a small delay to show the refresh indicator
-              await Future.delayed(const Duration(milliseconds: 500));
-            },
-            color: const Color(0xFFFF5C9A24),
-            backgroundColor: Colors.white,
-            child: _buildContent(),
-          )
-        : _buildContent();
+  State<NoInternetWidget> createState() => _NoInternetWidgetState();
+}
+
+class _NoInternetWidgetState extends State<NoInternetWidget> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _showOfflineSnackbar();
+    });
   }
 
-  /// Builds the main content of the no internet widget
-  Widget _buildContent() {
+  @override
+  void dispose() {
+    TopSnackBar.hide(context);
+    super.dispose();
+  }
+
+  void _showOfflineSnackbar() {
+    if (widget.onRefresh != null) {
+      TopSnackBar.showOffline(
+        context,
+        onRefresh: widget.onRefresh!,
+        message: widget.message ?? 'No Internet Connection',
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       height: double.infinity,
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Main content section - centered
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              // Oops Image and Title together with Stack
-              if (showImage) ...[
-                Stack(
-                  alignment: Alignment.bottomCenter,
-                  children: [
-                    Container(
-                      margin: const EdgeInsets.only(bottom: 16),
-                      child: Image.asset(
-                        'assets/images/oops_image.png',
-                        fit: BoxFit.contain,
-                        height: 300,
-                        errorBuilder: (context, error, stackTrace) {
-                          // Fallback icon if image fails to load
-                          return Container(
-                            height: 300,
-                            width: 300,
-                            decoration: BoxDecoration(
-                              color: Colors.grey.shade100,
-                              borderRadius: BorderRadius.circular(
-                                AppConstants.largeBorderRadius,
-                              ),
-                            ),
-                            child: const Icon(
-                              Icons.wifi_off,
-                              size: 120,
-                              color: Color(0xFFFF5C9A24),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                    // Error Title positioned at bottom of image
-                    Positioned(
-                      bottom: 0,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: Text(
-                          title ?? 'No internet connection!',
-                          style: const TextStyle(
-                            fontSize: 24,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFFFF5C9A24),
-                            backgroundColor: Colors.white,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ] else ...[
-                // Error Title
-                Text(
-                  title ?? 'No internet connection!',
-                  style: const TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFFF5C9A24),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-              ],
-
-              const SizedBox(height: AppConstants.defaultPadding),
-
-              // Error Message
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppConstants.defaultPadding,
-                ),
-                child: Text(
-                  message ??
-                      'Something went wrong. Try refreshing the page or checking your internet connection. We\'ll see you in a moment!',
-                  style: const TextStyle(
-                    fontSize: 16,
-                    color: Color(0xFFFF5C9A24),
-                    height: 1.5,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
+      color: Colors.white,
+      child: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 64,
+              color: Colors.grey.shade300,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'Waiting for connection...',
+              style: TextStyle(
+                fontSize: 14,
+                color: Colors.grey.shade400,
+                fontWeight: FontWeight.w500,
               ),
-
-              const SizedBox(height: AppConstants.largePadding),
-
-              // Pull to refresh instruction
-              if (enablePullToRefresh) ...[
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppConstants.defaultPadding,
-                    vertical: AppConstants.smallPadding,
-                  ),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFF5C9A24).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(
-                      AppConstants.borderRadius,
-                    ),
-                    border: Border.all(
-                      color: const Color(0xFFFF5C9A24).withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        Icons.refresh,
-                        color: const Color(0xFFFF5C9A24),
-                        size: 20,
-                      ),
-                      const SizedBox(width: AppConstants.smallPadding),
-                      Text(
-                        'Pull down to refresh',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: const Color(0xFFFF5C9A24),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ],
+            ),
+          ],
+        ),
       ),
     );
   }

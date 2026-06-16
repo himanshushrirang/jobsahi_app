@@ -9,6 +9,7 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/empty_state_widget.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
 import '../../../shared/widgets/cards/shortlisted_job_card.dart';
+import '../../../core/utils/network_error_helper.dart';
 import '../bloc/jobs_bloc.dart';
 import '../bloc/jobs_event.dart';
 import '../bloc/jobs_state.dart';
@@ -214,7 +215,7 @@ class _ApplicationTrackerScreenViewState
         }
       },
       child: BlocListener<JobsBloc, JobsState>(
-        listener: (context, state) {
+        listener: (context, state) async {
           if (state is ApplicationViewed) {
             TopSnackBar.showInfo(
               context,
@@ -227,7 +228,20 @@ class _ApplicationTrackerScreenViewState
                   'Apply for more jobs functionality will be implemented here',
             );
           } else if (state is JobsError) {
-            TopSnackBar.showError(context, message: state.message);
+            final isNetworkError = NetworkErrorHelper.isNetworkError(state.message);
+            final hasInternet = await NetworkErrorHelper.checkInternetConnectivity();
+            
+            if (isNetworkError && !hasInternet) {
+              TopSnackBar.showOffline(
+                context,
+                message: state.message,
+                onRefresh: () {
+                  context.read<JobsBloc>().add(const LoadApplicationTrackerEvent());
+                },
+              );
+            } else {
+              TopSnackBar.showError(context, message: state.message);
+            }
           }
         },
         child: KeyboardDismissWrapper(
