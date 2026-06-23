@@ -43,7 +43,14 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
       
       final result = await _repository.getLiveDrives(page: 1, limit: 5);
       final drives = result['drives'] as List;
-      final drivesList = drives.cast<CampusDrive>();
+      final drivesList = List<CampusDrive>.from(drives);
+      
+      // Sort drives by startDate in ascending order
+      drivesList.sort((a, b) {
+        final dateA = DateTime.tryParse(a.startDate) ?? DateTime(0);
+        final dateB = DateTime.tryParse(b.startDate) ?? DateTime(0);
+        return dateA.compareTo(dateB);
+      });
       
       // Safe int conversion
       int _toInt(dynamic value) {
@@ -110,7 +117,14 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         lastDateFilter: event.lastDateFilter ?? state.lastDateFilter,
       );
       final drives = result['drives'] as List;
-      final drivesList = drives.cast<CampusDrive>();
+      final drivesList = List<CampusDrive>.from(drives);
+      
+      // Sort drives by startDate in ascending order
+      drivesList.sort((a, b) {
+        final dateA = DateTime.tryParse(a.startDate) ?? DateTime(0);
+        final dateB = DateTime.tryParse(b.startDate) ?? DateTime(0);
+        return dateA.compareTo(dateB);
+      });
       
       // Safe int conversion
       int _toInt(dynamic value) {

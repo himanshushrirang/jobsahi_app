@@ -82,13 +82,9 @@ class CoursesBloc extends Bloc<CoursesEvent, CoursesState> {
         }
       }
 
-      // Only show loading if we don't have cached data
-      if (!loadedFromCache) {
-        if (state is CoursesInitial) {
-          emit(const CoursesLoading());
-        } else if (state is! CoursesLoaded && !event.forceRefresh) {
-          emit(const CoursesLoading());
-        }
+      // Show loading if we don't have cached data or if we are forcing a refresh
+      if (!loadedFromCache || event.forceRefresh) {
+        emit(const CoursesLoading());
       }
 
       // Fetch courses from API (force refresh if requested)

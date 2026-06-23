@@ -3,6 +3,8 @@ import 'dart:io';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import '../../../core/constants/app_routes.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../core/extensions/localization_extension.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -414,7 +416,13 @@ class _EnhancedProfileDetailsViewState
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints(),
                       icon: const Icon(Icons.arrow_back, color: Colors.white),
-                      onPressed: () => Navigator.of(context).pop(),
+                      onPressed: () {
+                        if (context.canPop()) {
+                          context.pop();
+                        } else {
+                          context.go(AppRoutes.home);
+                        }
+                      },
                     )
                   else
                     const SizedBox(width: 48), // Spacer for alignment

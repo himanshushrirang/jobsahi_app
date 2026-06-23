@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -10,6 +11,7 @@ import '../../shared/services/app_preferences.dart';
 import '../../features/profile/bloc/profile_bloc.dart';
 import '../../features/profile/bloc/profile_event.dart';
 import '../../features/profile/bloc/profile_state.dart';
+import '../../shared/widgets/common/top_snackbar.dart';
 
 /// Application Utilities
 /// Contains common utility functions used across the application
@@ -43,6 +45,21 @@ class ApplicationUtils {
     final appPrefs = sl<AppPreferences>();
     final isLoggedIn = await appPrefs.isLoggedIn();
     if (!isLoggedIn) return;
+
+    // Check internet connection first
+    final hasInternet = await _checkInternetConnection();
+    if (!hasInternet) {
+      debugPrint(
+        '⚠️ [ApplicationUtils] Dashboard entry: no internet connection. Showing offline snackbar.',
+      );
+      if (context.mounted) {
+        TopSnackBar.showOffline(
+          context,
+          onRefresh: () => promptPhoneOnDashboardEntry(context: context),
+        );
+      }
+      return;
+    }
 
     final profileBloc = context.read<ProfileBloc>();
 
@@ -91,6 +108,18 @@ class ApplicationUtils {
     }
     return null;
   }
+
+  /// Checks if the device has an active internet connection
+  static Future<bool> _checkInternetConnection() async {
+    try {
+      final result = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 4));
+      return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
+    } catch (_) {
+      return false;
+    }
+  }
+
+
 
   /// Forces a profile refresh and waits for the next loaded/error state.
   /// This ensures the phone number check is based on API response.

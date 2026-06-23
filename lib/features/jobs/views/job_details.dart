@@ -9,6 +9,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/simple_app_bar.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../core/utils/network_error_helper.dart';
 import '../../../shared/data/job_data.dart';
 import '../../../shared/data/user_data.dart';
 import '../bloc/jobs_bloc.dart';
@@ -141,10 +142,26 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
       listener: (context, state) {
         // Show snackbar on error but keep showing basic job info
         if (state is JobsError) {
-          TopSnackBar.showError(
-            context,
-            message: '${state.message} (पुनः प्रयास करें)',
-          );
+          NetworkErrorHelper.checkInternetConnectivity().then((hasInternet) {
+            final isNetworkError = NetworkErrorHelper.isNetworkError(state.message);
+            if (isNetworkError && !hasInternet) {
+              TopSnackBar.showOffline(
+                context,
+                message: state.message,
+                onRefresh: () {
+                  final jobId = widget.job['id']?.toString() ?? '';
+                  if (jobId.isNotEmpty) {
+                    context.read<JobsBloc>().add(LoadJobDetailsEvent(jobId: jobId));
+                  }
+                },
+              );
+            } else {
+              TopSnackBar.showError(
+                context,
+                message: '${state.message} (पुनः प्रयास करें)',
+              );
+            }
+          });
         }
         // Removed snackbars for JobSavedState and JobUnsavedState
       },

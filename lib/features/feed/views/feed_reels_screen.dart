@@ -12,6 +12,7 @@ import '../bloc/feed_state.dart';
 import '../models/feed_models.dart';
 import '../widgets/feed_media_widgets.dart';
 import '../widgets/feed_reel_overlay.dart';
+import '../../../shared/widgets/common/no_internet_widget.dart';
 
 /// Full-screen vertical reels experience.
 class FeedReelsScreen extends StatefulWidget {
@@ -127,27 +128,11 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
               );
             }
             if (state is FeedError) {
-              return Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(24),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(color: Colors.white70),
-                      ),
-                      const SizedBox(height: 16),
-                      FilledButton(
-                        onPressed: () => context.read<FeedBloc>().add(
-                              const LoadFeedEvent(forceRefresh: true),
-                            ),
-                        child: Text(context.l10n.retry),
-                      ),
-                    ],
-                  ),
-                ),
+              return NoInternetErrorWidget(
+                errorMessage: state.message,
+                onRetry: () => context.read<FeedBloc>().add(
+                      const LoadFeedEvent(forceRefresh: true),
+                    ),
               );
             }
             if (state is! FeedReady) {

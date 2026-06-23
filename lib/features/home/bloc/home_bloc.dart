@@ -214,24 +214,29 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             cachedData['savedJobIds'] ?? [],
           );
 
-          final sortedJobs = _sortJobsByFeaturedAndRecent(
-            allJobs,
-            featuredJobs,
-          );
-          emit(
-            HomeLoaded(
-              recommendedJobs: sortedJobs,
-              filteredJobs: sortedJobs,
-              featuredJobs: featuredJobs,
-              savedJobIds: savedJobIds.toSet(),
-              allJobs: sortedJobs,
-              currentPage: 1,
-              totalPages: 1,
-              totalCount: allJobs.length,
-            ),
-          );
-          return;
-        }
+            final sortedJobs = _sortJobsByFeaturedAndRecent(
+              allJobs,
+              featuredJobs,
+            );
+            
+            final hasInternet = await NetworkErrorHelper.checkInternetConnectivity();
+            
+            emit(
+              HomeLoaded(
+                recommendedJobs: sortedJobs,
+                filteredJobs: sortedJobs,
+                featuredJobs: featuredJobs,
+                savedJobIds: savedJobIds.toSet(),
+                allJobs: sortedJobs,
+                currentPage: 1,
+                totalPages: 1,
+                totalCount: allJobs.length,
+                isOffline: !hasInternet,
+                errorMessage: NetworkErrorHelper.extractErrorMessage(e),
+              ),
+            );
+            return;
+          }
       } catch (cacheError) {
         debugPrint('🔴 [Home] Cache fallback also failed: $cacheError');
       }

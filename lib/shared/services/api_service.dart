@@ -21,12 +21,13 @@ class ApiService {
       baseUrl: AppConstants.baseUrl,
       connectTimeout: const Duration(
         seconds: 30,
-      ), // Reduced from 30 to 15 seconds
+      ), // Increased to 30 seconds for slow backend
       receiveTimeout: const Duration(
         seconds: 30,
-      ),
-      sendTimeout: const Duration(seconds: 30),// Reduced from 30 to 15 seconds
-      // sendTimeout: const Duration(seconds: 10), // Reduced from 30 to 10 seconds
+      ), // Increased to 30 seconds
+      sendTimeout: const Duration(
+        seconds: 30,
+      ), // Increased to 30 seconds
       headers: {
         'Content-Type': 'application/json',
         'Accept': 'application/json',
