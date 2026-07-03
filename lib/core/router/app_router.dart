@@ -81,6 +81,7 @@ import '../../features/skill_test/views/skills_test_faq.dart';
 // Campus Drive screens
 import '../../features/campus_drive/views/campus_drive_list.dart';
 import '../../features/campus_drive/views/campus_drive_details.dart';
+import '../../features/campus_drive/views/campus_company_details.dart';
 import '../../features/campus_drive/views/application_details_screen.dart';
 import '../../features/campus_drive/presentation/pages/campus_calendar_page.dart';
 
@@ -719,6 +720,19 @@ class AppRouter {
           final encodedId = state.pathParameters['id'] ?? '0';
           final id = ApplicationUtils.decodeDriveId(encodedId);
           return CampusDriveDetailsScreen(driveId: id);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.campusCompanyDetails,
+        name: 'campusCompanyDetails',
+        builder: (context, state) {
+          final encodedId = state.pathParameters['id'] ?? '0';
+          final companyId = state.pathParameters['companyId'] ?? '0';
+          return CampusCompanyDetailsScreen(
+            driveId: encodedId,
+            companyId: companyId,
+          );
         },
       ),
 

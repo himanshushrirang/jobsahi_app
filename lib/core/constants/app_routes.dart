@@ -152,6 +152,9 @@ class AppRoutes {
   /// Campus drive details with dynamic ID
   static const String campusDriveDetails = '/campus-drive/:id';
 
+  /// Campus company details
+  static const String campusCompanyDetails = '/campus-drive/:id/company/:companyId';
+
   /// My campus applications
   static const String myCampusApplications = '/campus-drive/my-applications';
 

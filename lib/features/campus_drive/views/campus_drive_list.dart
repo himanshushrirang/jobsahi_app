@@ -518,17 +518,17 @@ class _PaginationControls extends StatelessWidget {
 
     // Calculate which page numbers to show
     List<int> pageNumbers = [];
-    const int maxPagesToShow = 5;
+    const int maxPagesToShow = 3;
     
     if (totalPages <= maxPagesToShow) {
       pageNumbers = List.generate(totalPages, (index) => index + 1);
     } else {
-      if (currentPage <= 3) {
+      if (currentPage <= 2) {
         pageNumbers = List.generate(maxPagesToShow, (index) => index + 1);
-      } else if (currentPage >= totalPages - 2) {
+      } else if (currentPage >= totalPages - 1) {
         pageNumbers = List.generate(maxPagesToShow, (index) => totalPages - maxPagesToShow + 1 + index);
       } else {
-        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 2 + index);
+        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 1 + index);
       }
     }
 

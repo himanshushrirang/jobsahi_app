@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app_constants.dart';
@@ -111,6 +112,11 @@ class ApplicationUtils {
 
   /// Checks if the device has an active internet connection
   static Future<bool> _checkInternetConnection() async {
+    if (kIsWeb) {
+      // dart:io InternetAddress is not supported on Web.
+      // For now, assume web has internet since it's running in browser.
+      return true; 
+    }
     try {
       final result = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 4));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;

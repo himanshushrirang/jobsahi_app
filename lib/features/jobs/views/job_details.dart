@@ -20,6 +20,7 @@ import 'about_company.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/services/job_sharing_service.dart';
 import '../../../core/extensions/localization_extension.dart';
+import '../../../shared/widgets/common/qr_share_dialog.dart';
 
 class JobDetailsScreen extends StatefulWidget {
   /// Job data to display
@@ -505,8 +506,22 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                       color: Colors.transparent,
                       shape: const CircleBorder(),
                       child: InkWell(
-                        onTap: () =>
-                            _shareJob(context, currentJob, companyInfo),
+                        onTap: () {
+                          final jobId = currentJob['id']?.toString() ?? '';
+                          if (jobId.isNotEmpty) {
+                            final url = 'https://jobsahi.com/jobs/details/$jobId';
+                            QrShareDialog.show(
+                              context,
+                              url: url,
+                              title: currentJob['title']?.toString() ?? 'Job Details',
+                            );
+                          } else {
+                            TopSnackBar.showError(
+                              context,
+                              message: 'Unable to get Job ID.',
+                            );
+                          }
+                        },
                         customBorder: const CircleBorder(),
                         splashColor: Colors.grey.shade300,
                         highlightColor: Colors.grey.shade200,
@@ -519,7 +534,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
-                                Icons.share,
+                                Icons.qr_code_2,
                                 color: Colors.grey.shade600,
                                 size: 20,
                               ),
