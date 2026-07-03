@@ -26,6 +26,17 @@ class SelectFeedCategoryEvent extends FeedEvent {
   List<Object?> get props => [categoryId];
 }
 
+/// Ensure a specific post (opened via shared deep link) is present and
+/// visible in the feed; fetches it by id if it isn't already loaded.
+class EnsureFeedPostEvent extends FeedEvent {
+  final String postId;
+
+  const EnsureFeedPostEvent(this.postId);
+
+  @override
+  List<Object?> get props => [postId];
+}
+
 class ToggleFeedLikeEvent extends FeedEvent {
   final String postId;
 

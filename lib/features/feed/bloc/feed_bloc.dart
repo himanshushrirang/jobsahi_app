@@ -34,6 +34,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       : _repo = feedRepository,
         super(const FeedInitial()) {
     on<LoadFeedEvent>(_onLoad);
+    on<EnsureFeedPostEvent>(_onEnsurePost);
     on<SelectFeedCategoryEvent>(_onSelectCategory);
     on<ToggleFeedLikeEvent>(_onToggleLike);
     on<ToggleFeedSaveEvent>(_onToggleSave);
@@ -84,6 +85,39 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         emit(FeedError(e.toString()));
       }
     }
+  }
+
+  /// Make sure a shared post (deep link) is loaded and visible: fetch it by
+  /// id if missing, then clear any category filter so it can be shown.
+  Future<void> _onEnsurePost(
+    EnsureFeedPostEvent event,
+    Emitter<FeedState> emit,
+  ) async {
+    if (state is! FeedReady) return;
+    var ready = state as FeedReady;
+
+    if (!ready.allPosts.any((p) => p.id == event.postId)) {
+      final post = await _repo.fetchPostById(event.postId);
+      if (post == null) return;
+      if (state is! FeedReady) return;
+      ready = state as FeedReady;
+      if (!ready.allPosts.any((p) => p.id == event.postId)) {
+        ready = ready.copyWith(allPosts: [post, ...ready.allPosts]);
+      }
+    }
+
+    emit(
+      FeedReady(
+        allPosts: ready.allPosts,
+        filteredPosts: ready.allPosts,
+        savedFeeds: ready.savedFeeds,
+        categories: ready.categories,
+        selectedCategoryId: null,
+        popularVideos: _popularFrom(ready.allPosts),
+        viewRecordedIds: ready.viewRecordedIds,
+        isRefreshing: false,
+      ),
+    );
   }
 
   Future<void> _onSelectCategory(

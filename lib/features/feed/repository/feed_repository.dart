@@ -46,6 +46,9 @@ abstract class FeedRepository {
     String? categoryId,
   });
 
+  /// Fetch a single post by id (used for shared post deep links).
+  Future<FeedPost?> fetchPostById(String postId);
+
   Future<List<FeedCategory>> fetchCategories();
 
   Future<FeedPost?> toggleLike(
@@ -158,6 +161,37 @@ class FeedRepositoryImpl implements FeedRepository {
         .toList();
 
     return _applyInteractionCache(posts);
+  }
+
+  @override
+  Future<FeedPost?> fetchPostById(String postId) async {
+    try {
+      final response = await _api.get(
+        AppConstants.getFeedPostsEndpoint,
+        queryParameters: {'post_id': postId},
+      );
+
+      final data = response.data;
+
+      if (data is! Map<String, dynamic>) return null;
+
+      final list = _extractObjectList(data);
+
+      if (list == null || list.isEmpty) return null;
+
+      final posts = list
+          .map(FeedPost.fromJson)
+          .where((p) => p.id == postId && p.isActive && p.mediaUrl.isNotEmpty)
+          .toList();
+
+      if (posts.isEmpty) return null;
+
+      final cached = await _applyInteractionCache(posts);
+      return cached.first;
+    } catch (e) {
+      debugPrint('fetchPostById error: $e');
+      return null;
+    }
   }
 
   @override

@@ -88,6 +88,7 @@ import '../../features/campus_drive/presentation/pages/campus_calendar_page.dart
 // Feed
 import '../../features/feed/views/feed_landing_screen.dart';
 import '../../features/feed/views/feed_reels_screen.dart';
+import '../../features/feed/utils/feed_share_codec.dart';
 
 // Import data classes
 import '../../shared/data/job_data.dart';
@@ -272,6 +273,10 @@ class AppRouter {
         }
       }
       if (path.startsWith('/skill-test/')) {
+        final id = state.pathParameters['id'];
+        if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+      }
+      if (path.startsWith('/feed/post/')) {
         final id = state.pathParameters['id'];
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
@@ -464,6 +469,16 @@ class AppRouter {
               int.tryParse(state.uri.queryParameters['initialIndex'] ?? '0') ??
               0;
           return FeedReelsScreen(initialIndex: idx);
+        },
+      ),
+
+      // Shared feed post deep link (https://jobsahi.com/feed/post/{token})
+      GoRoute(
+        path: AppRoutes.feedPost,
+        name: 'feedPost',
+        builder: (context, state) {
+          final token = state.pathParameters['id'] ?? '';
+          return FeedReelsScreen(initialPostId: decodeFeedShareId(token));
         },
       ),
 

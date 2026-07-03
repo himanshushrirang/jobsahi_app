@@ -18,7 +18,14 @@ import '../../../shared/widgets/common/no_internet_widget.dart';
 class FeedReelsScreen extends StatefulWidget {
   final int initialIndex;
 
-  const FeedReelsScreen({super.key, this.initialIndex = 0});
+  /// When set (shared post deep link), start on the post with this id.
+  final String? initialPostId;
+
+  const FeedReelsScreen({
+    super.key,
+    this.initialIndex = 0,
+    this.initialPostId,
+  });
 
   @override
   State<FeedReelsScreen> createState() => _FeedReelsScreenState();
@@ -30,6 +37,7 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
   bool _muted = true;
   Timer? _viewTimer;
   bool _didApplyInitialPage = false;
+  bool _requestedSharedPost = false;
 
   @override
   void initState() {
@@ -40,12 +48,47 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final bloc = context.read<FeedBloc>();
-      if (bloc.state is FeedInitial || bloc.state is FeedError) {
+      final state = bloc.state;
+      if (state is FeedInitial || state is FeedError) {
         bloc.add(const LoadFeedEvent());
+      } else if (state is FeedReady && !_didApplyInitialPage) {
+        _tryApplyInitialTarget(state);
       } else {
-        _scheduleViewForCurrent(context.read<FeedBloc>());
+        _scheduleViewForCurrent(bloc);
       }
     });
+  }
+
+  /// Jump to the initial reel once the feed is ready. Returns false while
+  /// still waiting for the shared post to be fetched into the feed.
+  bool _tryApplyInitialTarget(FeedReady state) {
+    if (state.filteredPosts.isEmpty) return false;
+    final last = state.filteredPosts.length - 1;
+    int target;
+    final pid = widget.initialPostId;
+    if (pid != null && pid.isNotEmpty) {
+      final idx = state.filteredPosts.indexWhere((p) => p.id == pid);
+      if (idx >= 0) {
+        target = idx;
+      } else if (!_requestedSharedPost) {
+        _requestedSharedPost = true;
+        context.read<FeedBloc>().add(EnsureFeedPostEvent(pid));
+        return false;
+      } else {
+        // Shared post unavailable (deleted/inactive) — start at the top.
+        target = widget.initialIndex.clamp(0, last);
+      }
+    } else {
+      target = widget.initialIndex.clamp(0, last);
+    }
+    _didApplyInitialPage = true;
+    _current = target;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_pageController.hasClients) return;
+      _pageController.jumpToPage(target);
+      _scheduleViewForCurrent(context.read<FeedBloc>());
+    });
+    return true;
   }
 
   @override
@@ -95,15 +138,7 @@ class _FeedReelsScreenState extends State<FeedReelsScreen> {
           listener: (context, state) {
             if (state is FeedReady && state.filteredPosts.isNotEmpty) {
               if (!_didApplyInitialPage) {
-                _didApplyInitialPage = true;
-                final last = state.filteredPosts.length - 1;
-                final target = widget.initialIndex.clamp(0, last);
-                _current = target;
-                WidgetsBinding.instance.addPostFrameCallback((_) {
-                  if (!mounted || !_pageController.hasClients) return;
-                  _pageController.jumpToPage(target);
-                  _scheduleViewForCurrent(context.read<FeedBloc>());
-                });
+                _tryApplyInitialTarget(state);
               } else {
                 _scheduleViewForCurrent(context.read<FeedBloc>());
               }

@@ -69,6 +69,13 @@ class AppRoutes {
     return '$feedReels?$qStr';
   }
 
+  /// Single feed post opened via shared deep link
+  /// (https://jobsahi.com/feed/post/{id})
+  static const String feedPost = '/feed/post/:id';
+
+  /// Build the in-app path for a specific shared feed post.
+  static String feedPostWith(String postId) => '/feed/post/$postId';
+
   /// Application tracker
   static const String applicationTracker = '/application-tracker';
 
