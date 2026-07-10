@@ -1,7 +1,9 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:dio/dio.dart';
+import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/api_service.dart';
+import '../../../shared/utils/api_error_helper.dart';
 import '../../../shared/utils/api_error_helper.dart';
 
 /// Auth-specific API service
@@ -944,20 +946,36 @@ class AuthApiService {
       debugPrint('🔵 Request data: $requestData');
 
       final response = await _apiService.post(
-        '/user/create_user.php',
+        AppConstants.createUserEndpoint,
         data: jsonEncode(requestData),
       );
 
       debugPrint('🔵 Create Account API Status: ${response.statusCode}');
       debugPrint('🔵 Create Account API Response: ${response.data}');
 
-      final responseData = response.data;
-      return CreateAccountResponse.fromJson(responseData);
+      final decodedResponse = response.data is Map<String, dynamic>
+          ? response.data
+          : ApiService.tryDecodeJson(response.data.toString());
+
+      if (decodedResponse is! Map<String, dynamic>) {
+        return CreateAccountResponse(
+          success: false,
+          message: 'Invalid response from server. Please try again.',
+        );
+      }
+
+      return CreateAccountResponse.fromJson(decodedResponse);
     } catch (e) {
       debugPrint('🔴 Error creating account: $e');
+      final raw = e.toString();
+      final extracted = raw.contains('Exception:')
+          ? raw.split('Exception:').last.trim()
+          : raw;
       return CreateAccountResponse(
         success: false,
-        message: 'Account creation failed: ${e.toString()}',
+        message: sanitizeApiUserMessage(extracted).isNotEmpty
+            ? sanitizeApiUserMessage(extracted)
+            : 'Account creation failed. Please try again.',
       );
     }
   }

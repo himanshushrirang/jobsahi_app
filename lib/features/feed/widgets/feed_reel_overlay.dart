@@ -56,6 +56,17 @@ class FeedReelOverlay extends StatelessWidget {
                 ),
                 const SizedBox(height: 20),
                 _circleIcon(
+                  icon: post.savedByMe
+                      ? Icons.bookmark
+                      : Icons.bookmark_border,
+                  label: _fmt(post.savesCount),
+                  color: post.savedByMe ? AppConstants.primaryColor : Colors.white,
+                  onTap: () => context.read<FeedBloc>().add(
+                        ToggleFeedSaveEvent(post.id),
+                      ),
+                ),
+                const SizedBox(height: 20),
+                _circleIcon(
                   icon: Icons.share_rounded,
                   label: _fmt(post.sharesCount),
                   onTap: () async {

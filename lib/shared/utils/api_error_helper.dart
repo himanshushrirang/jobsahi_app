@@ -9,6 +9,8 @@ String sanitizeApiUserMessage(String message, {int? statusCode}) {
 
   if (lower.contains('<html') ||
       lower.contains('doctype') ||
+      lower.contains('checking your browser') ||
+      lower.contains('just a moment') ||
       lower.contains('exception')) {
     return genericHttpErrorMessage(statusCode);
   }
@@ -23,7 +25,7 @@ String genericHttpErrorMessage(int? statusCode) {
     case 401:
       return 'Unauthorized';
     case 403:
-      return 'Forbidden';
+      return 'Unable to reach server. Please try again.';
     case 404:
       return 'Not found';
     case 500:

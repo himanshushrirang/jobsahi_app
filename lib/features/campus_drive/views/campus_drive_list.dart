@@ -180,7 +180,38 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
             context.read<CampusDriveBloc>().add(const RefreshLiveDrivesEvent());
           },
           color: AppConstants.secondaryColor,
-          child: AnimatedSwitcher(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                child: Align(
+                  alignment: Alignment.centerRight,
+                  child: OutlinedButton.icon(
+                    onPressed: () {
+                      context.read<CampusDriveBloc>().add(
+                            const ToggleDriveSortOrderEvent(),
+                          );
+                    },
+                    icon: Icon(
+                      state.sortAscending
+                          ? Icons.arrow_upward_rounded
+                          : Icons.arrow_downward_rounded,
+                      size: 18,
+                    ),
+                    label: Text(
+                      state.sortAscending
+                          ? 'Date: Oldest first'
+                          : 'Date: Newest first',
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppConstants.secondaryColor,
+                      side: const BorderSide(color: AppConstants.secondaryColor),
+                    ),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: AnimatedSwitcher(
             duration: const Duration(milliseconds: 300),
             transitionBuilder: (Widget child, Animation<double> animation) {
               // Use the pre-calculated direction from state
@@ -203,6 +234,7 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
             },
             child: ListView.builder(
               key: ValueKey<int>(state.currentPage),
+              physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsets.all(AppConstants.defaultPadding),
               itemCount: state.liveDrives.length + (state.totalPages > 1 ? 1 : 0),
               itemBuilder: (context, index) {
@@ -226,6 +258,9 @@ class _CampusDriveListScreenState extends State<CampusDriveListScreen>
                 );
               },
             ),
+                ),
+              ),
+            ],
           ),
         );
       },
@@ -518,17 +553,17 @@ class _PaginationControls extends StatelessWidget {
 
     // Calculate which page numbers to show
     List<int> pageNumbers = [];
-    const int maxPagesToShow = 5;
+    const int maxPagesToShow = 3;
     
     if (totalPages <= maxPagesToShow) {
       pageNumbers = List.generate(totalPages, (index) => index + 1);
     } else {
-      if (currentPage <= 3) {
+      if (currentPage <= 2) {
         pageNumbers = List.generate(maxPagesToShow, (index) => index + 1);
-      } else if (currentPage >= totalPages - 2) {
+      } else if (currentPage >= totalPages - 1) {
         pageNumbers = List.generate(maxPagesToShow, (index) => totalPages - maxPagesToShow + 1 + index);
       } else {
-        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 2 + index);
+        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 1 + index);
       }
     }
 

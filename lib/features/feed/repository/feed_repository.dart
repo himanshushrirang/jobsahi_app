@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/utils/app_constants.dart';
@@ -21,6 +20,27 @@ List<Map<String, dynamic>>? _extractObjectList(Map<String, dynamic> json) {
   return null;
 }
 
+List<Map<String, dynamic>>? _extractCommentsList(Map<String, dynamic> json) {
+  final direct = json['comments'];
+  if (direct is List) {
+    return direct
+        .map((e) => e is Map<String, dynamic> ? e : <String, dynamic>{})
+        .toList();
+  }
+
+  final data = json['data'];
+  if (data is Map<String, dynamic>) {
+    final nested = data['comments'];
+    if (nested is List) {
+      return nested
+          .map((e) => e is Map<String, dynamic> ? e : <String, dynamic>{})
+          .toList();
+    }
+  }
+
+  return null;
+}
+
 bool _responseSuccess(Map<String, dynamic> json) {
   final st = json['status'];
   if (st is bool) return st;
@@ -33,6 +53,11 @@ bool _responseSuccess(Map<String, dynamic> json) {
   return true;
 }
 
+bool _interactionSucceeded(Map<String, dynamic>? data) {
+  if (data == null) return false;
+  return _responseSuccess(data);
+}
+
 abstract class FeedRepository {
   Future<List<FeedComment>> fetchComments(String postId);
 
@@ -40,23 +65,16 @@ abstract class FeedRepository {
 
   Future<List<FeedPost>> fetchSavedFeeds();
 
-  Future<List<FeedPost>> fetchPosts({
-    int page,
-    int limit,
-    String? categoryId,
-  });
+  Future<List<FeedPost>> fetchPosts({int page, int limit, String? categoryId});
+
+  /// Fetch a single post by id (used for shared post deep links).
+  Future<FeedPost?> fetchPostById(String postId);
 
   Future<List<FeedCategory>> fetchCategories();
 
-  Future<FeedPost?> toggleLike(
-      String postId, {
-        required bool currentlyLiked,
-      });
+  Future<FeedPost?> toggleLike(String postId, {required bool currentlyLiked});
 
-  Future<FeedPost?> toggleSave(
-      String postId, {
-        required bool currentlySaved,
-      });
+  Future<FeedPost?> toggleSave(String postId, {required bool currentlySaved});
 
   Future<void> recordView(String postId);
 
@@ -96,10 +114,7 @@ class FeedRepositoryImpl implements FeedRepository {
       final liked = p.likedByMe || likedIds.contains(p.id);
       final saved = p.savedByMe || savedIds.contains(p.id);
 
-      return p.copyWith(
-        likedByMe: liked,
-        savedByMe: saved,
-      );
+      return p.copyWith(likedByMe: liked, savedByMe: saved);
     }).toList();
   }
 
@@ -137,9 +152,8 @@ class FeedRepositoryImpl implements FeedRepository {
       queryParameters: query,
     );
 
-    final data = response.data;
-
-    if (data is! Map<String, dynamic>) {
+    final data = ApiService.tryParseMap(response.data);
+    if (data == null) {
       throw Exception('Invalid feed response');
     }
 
@@ -161,15 +175,42 @@ class FeedRepositoryImpl implements FeedRepository {
   }
 
   @override
-  Future<List<FeedCategory>> fetchCategories() async {
+  Future<FeedPost?> fetchPostById(String postId) async {
     try {
       final response = await _api.get(
-        AppConstants.getFeedCategoriesEndpoint,
+        AppConstants.getFeedPostsEndpoint,
+        queryParameters: {'post_id': postId},
       );
 
-      final data = response.data;
+      final data = ApiService.tryParseMap(response.data);
+      if (data == null) return null;
 
-      if (data is! Map<String, dynamic>) {
+      final list = _extractObjectList(data);
+
+      if (list == null || list.isEmpty) return null;
+
+      final posts = list
+          .map(FeedPost.fromJson)
+          .where((p) => p.id == postId && p.isActive && p.mediaUrl.isNotEmpty)
+          .toList();
+
+      if (posts.isEmpty) return null;
+
+      final cached = await _applyInteractionCache(posts);
+      return cached.first;
+    } catch (e) {
+      debugPrint('fetchPostById error: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<List<FeedCategory>> fetchCategories() async {
+    try {
+      final response = await _api.get(AppConstants.getFeedCategoriesEndpoint);
+
+      final data = ApiService.tryParseMap(response.data);
+      if (data == null) {
         return [];
       }
 
@@ -189,9 +230,9 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<FeedPost?> toggleLike(
-      String postId, {
-        required bool currentlyLiked,
-      }) async {
+    String postId, {
+    required bool currentlyLiked,
+  }) async {
     try {
       final response = await _api.post(
         AppConstants.feedLikeEndpoint,
@@ -209,15 +250,21 @@ class FeedRepositoryImpl implements FeedRepository {
         active: !currentlyLiked,
       );
 
-      final data = response.data;
+      final data = ApiService.tryParseMap(response.data);
 
-      if (data is Map<String, dynamic>) {
+      if (data != null && _interactionSucceeded(data)) {
         final inner = data['data'];
         if (inner is Map<String, dynamic>) {
           return FeedPost.fromJson(inner);
         }
+        return null;
       }
 
+      await _cacheToggle(
+        type: 'liked',
+        postId: postId,
+        active: currentlyLiked,
+      );
       return null;
     } catch (e) {
       debugPrint('toggleLike error: $e');
@@ -227,9 +274,9 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<FeedPost?> toggleSave(
-      String postId, {
-        required bool currentlySaved,
-      }) async {
+    String postId, {
+    required bool currentlySaved,
+  }) async {
     try {
       final response = await _api.post(
         AppConstants.feedSaveEndpoint,
@@ -241,19 +288,20 @@ class FeedRepositoryImpl implements FeedRepository {
         },
       );
 
-      await _cacheToggle(
-        type: 'saved',
-        postId: postId,
-        active: !currentlySaved,
-      );
+      final data = ApiService.tryParseMap(response.data);
 
-      final data = response.data;
+      if (data != null && _interactionSucceeded(data)) {
+        await _cacheToggle(
+          type: 'saved',
+          postId: postId,
+          active: !currentlySaved,
+        );
 
-      if (data is Map<String, dynamic>) {
         final inner = data['data'];
         if (inner is Map<String, dynamic>) {
           return FeedPost.fromJson(inner);
         }
+        return null;
       }
 
       return null;
@@ -268,11 +316,7 @@ class FeedRepositoryImpl implements FeedRepository {
     try {
       await _api.post(
         AppConstants.feedViewEndpoint,
-        data: {
-          'feed_post_id': postId,
-          'feed_id': postId,
-          'post_id': postId,
-        },
+        data: {'feed_post_id': postId, 'feed_id': postId, 'post_id': postId},
       );
     } catch (e) {
       debugPrint('recordView error: $e');
@@ -284,11 +328,7 @@ class FeedRepositoryImpl implements FeedRepository {
     try {
       await _api.post(
         AppConstants.feedShareEndpoint,
-        data: {
-          'feed_post_id': postId,
-          'feed_id': postId,
-          'post_id': postId,
-        },
+        data: {'feed_post_id': postId, 'feed_id': postId, 'post_id': postId},
       );
     } catch (e) {
       debugPrint('recordShare error: $e');
@@ -300,52 +340,59 @@ class FeedRepositoryImpl implements FeedRepository {
     try {
       final response = await _api.get(
         AppConstants.feedCommentsEndpoint,
-        queryParameters: {
-          'post_id': postId,
-        },
+        queryParameters: {'post_id': postId},
       );
 
-      final data = response.data;
-
-      if (data is Map<String, dynamic> && data['status'] == true) {
-        final commentsData = data['comments'];
-        if (commentsData is List) {
-          return commentsData
-              .map((e) => FeedComment.fromJson(e as Map<String, dynamic>))
-              .toList();
-        }
+      final data = ApiService.tryParseMap(response.data);
+      if (data == null) {
+        throw Exception('Invalid comments response');
       }
 
-      return [];
+      if (!_responseSuccess(data)) {
+        throw Exception(
+          data['message']?.toString() ?? 'Failed to load comments',
+        );
+      }
+
+      final commentsData = _extractCommentsList(data);
+      if (commentsData == null) return [];
+
+      return commentsData.map(FeedComment.fromJson).toList();
     } catch (e) {
       debugPrint('fetchComments error: $e');
-      return [];
+      rethrow;
     }
   }
 
   @override
   Future<void> addComment(String postId, String comment) async {
-    try {
-      final studentId = await _prefs.getUserId();
-      await _api.post(
-        AppConstants.addFeedCommentEndpoint,
-        data: {
-          'post_id': postId,
-          'student_id': studentId,
-          'comment': comment,
-        },
+    final studentId = await _prefs.getUserId();
+    if (studentId == null || studentId.isEmpty) {
+      throw Exception('Please log in to comment');
+    }
+
+    final response = await _api.post(
+      AppConstants.addFeedCommentEndpoint,
+      data: {
+        'post_id': postId,
+        'feed_post_id': postId,
+        'student_id': studentId,
+        'comment': comment.trim(),
+      },
+    );
+
+    final data = ApiService.tryParseMap(response.data);
+    if (data == null || !_responseSuccess(data)) {
+      throw Exception(
+        data?['message']?.toString() ?? 'Failed to add comment',
       );
-    } catch (e) {
-      debugPrint('addComment error: $e');
     }
   }
 
   @override
   Future<List<FeedPost>> fetchSavedFeeds() async {
     try {
-      final response = await _api.get(
-        AppConstants.getSavedFeedPostsEndpoint,
-      );
+      final response = await _api.get(AppConstants.getSavedFeedPostsEndpoint);
 
       final data = response.data;
 

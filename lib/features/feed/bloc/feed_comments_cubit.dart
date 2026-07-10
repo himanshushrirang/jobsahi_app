@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../shared/services/api_service.dart';
 import '../repository/feed_repository.dart';
 import 'feed_comments_state.dart';
-import '../models/feed_models.dart';
 
 class FeedCommentsCubit extends Cubit<FeedCommentsState> {
   final FeedRepository _repository;
@@ -22,25 +22,29 @@ class FeedCommentsCubit extends Cubit<FeedCommentsState> {
       final comments = await _repository.fetchComments(_postId);
       emit(FeedCommentsLoaded(comments: comments));
     } catch (e) {
-      emit(FeedCommentsError('Failed to load comments: $e'));
+      emit(FeedCommentsError(ApiService.feedErrorMessage(e)));
     }
   }
 
   Future<void> addComment(String commentText) async {
     if (state is! FeedCommentsLoaded) return;
-    
+
     final currentState = state as FeedCommentsLoaded;
     if (commentText.trim().isEmpty) return;
 
-    emit(currentState.copyWith(isAddingComment: true));
+    emit(currentState.copyWith(isAddingComment: true, clearSubmitError: true));
 
     try {
       await _repository.addComment(_postId, commentText);
-      // Fetch fresh comments after adding to get the new comment with user details
       final newComments = await _repository.fetchComments(_postId);
       emit(FeedCommentsLoaded(comments: newComments, isAddingComment: false));
     } catch (e) {
-      emit(FeedCommentsError('Failed to add comment: $e'));
+      emit(
+        currentState.copyWith(
+          isAddingComment: false,
+          submitError: ApiService.feedErrorMessage(e),
+        ),
+      );
     }
   }
 }

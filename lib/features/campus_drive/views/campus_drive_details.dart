@@ -18,6 +18,7 @@ import '../bloc/campus_drive_state.dart';
 import '../models/campus_drive.dart';
 import '../../../core/services/app_review_service.dart';
 import 'package:share_plus/share_plus.dart';
+import '../../../shared/widgets/common/qr_share_dialog.dart';
 
 class CampusDriveDetailsScreen extends StatefulWidget {
   final String driveId;
@@ -245,27 +246,33 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
         centerTitle: true,
         actions: [
           IconButton(
-            icon: const Icon(Icons.share_outlined),
+            icon: const Icon(Icons.share),
+            onPressed: () {
+              final encodedId = ApplicationUtils.encodeDriveId(widget.driveId);
+              final shareUrl = 'https://jobsahi.com/campus-drive/$encodedId';
+              
+              final state = context.read<CampusDriveBloc>().state;
+              final driveTitle = state.selectedDriveDetails?.drive.title ?? 'Campus Drive';
+              
+              Share.share(
+                'Check out this $driveTitle on Jobsahi!\n\n$shareUrl',
+                subject: driveTitle,
+              );
+            },
+          ),
+          IconButton(
+            icon: const Icon(Icons.qr_code_2),
             onPressed: () {
               final state = context.read<CampusDriveBloc>().state;
               final drive = state.selectedDriveDetails?.drive;
               final encodedId = ApplicationUtils.encodeDriveId(widget.driveId);
+              final url = 'https://jobsahi.com/campus-drive/$encodedId';
               
-              if (drive != null) {
-                Share.share(
-                  '🚀 New Campus Drive Alert!\n\n'
-                  '🎓 ${drive.title}\n'
-                  '📍 ${drive.city} | 🏢 By ${drive.organizer}\n\n'
-                  'Check details and apply here:\n'
-                  'https://jobsahi.com/campus-drive/$encodedId',
-                );
-              } else {
-                Share.share(
-                  '🚀 New Campus Drive Alert!\n\n'
-                  'Check details here:\n'
-                  'https://jobsahi.com/campus-drive/$encodedId',
-                );
-              }
+              QrShareDialog.show(
+                context,
+                url: url,
+                title: drive != null ? drive.title : 'Campus Drive',
+              );
             },
           ),
         ],
@@ -1018,15 +1025,15 @@ class _CampusDriveDetailsScreenState extends State<CampusDriveDetailsScreen> {
     // Calculate which page numbers to show
     List<int> pageNumbers = [];
     
-    if (totalPages <= 5) {
+    if (totalPages <= 4) {
       pageNumbers = List.generate(totalPages, (index) => index + 1);
     } else {
-      if (_currentPage <= 3) {
-        pageNumbers = [1, 2, 3, 4, -1, totalPages];
-      } else if (_currentPage >= totalPages - 2) {
-        pageNumbers = [1, -1, totalPages - 3, totalPages - 2, totalPages - 1, totalPages];
+      if (_currentPage <= 2) {
+        pageNumbers = [1, 2, 3, -1, totalPages];
+      } else if (_currentPage >= totalPages - 1) {
+        pageNumbers = [1, -1, totalPages - 2, totalPages - 1, totalPages];
       } else {
-        pageNumbers = [1, -1, _currentPage - 1, _currentPage, _currentPage + 1, -1, totalPages];
+        pageNumbers = [1, -1, _currentPage, -1, totalPages];
       }
     }
 
@@ -1241,9 +1248,21 @@ class _CompanyCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppConstants.borderRadius),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(AppConstants.defaultPadding),
-        child: Column(
+      child: InkWell(
+        onTap: () {
+          final encodedId = ApplicationUtils.encodeDriveId(company.driveId.toString());
+          context.pushNamed(
+            'campusCompanyDetails',
+            pathParameters: {
+              'id': encodedId,
+              'companyId': company.companyId.toString(),
+            },
+          );
+        },
+        borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+        child: Padding(
+          padding: const EdgeInsets.all(AppConstants.defaultPadding),
+          child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
@@ -1320,6 +1339,34 @@ class _CompanyCard extends StatelessWidget {
                         ),
                     ],
                   ),
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    IconButton(
+                      icon: const Icon(Icons.share, color: AppConstants.secondaryColor),
+                      onPressed: () {
+                        final encodedId = ApplicationUtils.encodeDriveId(company.driveId.toString());
+                        final url = 'https://jobsahi.com/campus-drive/$encodedId/company/${company.companyId}';
+                        Share.share(
+                          'Check out ${company.companyName} on Jobsahi!\n\n$url',
+                          subject: company.companyName,
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.qr_code_2, color: AppConstants.secondaryColor),
+                      onPressed: () {
+                        final encodedId = ApplicationUtils.encodeDriveId(company.driveId.toString());
+                        final url = 'https://jobsahi.com/campus-drive/$encodedId/company/${company.companyId}';
+                        QrShareDialog.show(
+                          context,
+                          url: url,
+                          title: company.companyName,
+                        );
+                      },
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -1436,34 +1483,27 @@ class _CompanyCard extends StatelessWidget {
                 ],
               ),
             ],
-
             // Preference Selection Button
             if (showSelection) ...[
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
                   onPressed: disabled ? null : () => onSelect(company.id),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: isSelected(company.id)
-                        ? AppConstants.successColor
-                        : AppConstants.successColor.withOpacity(0.1),
-                    foregroundColor: isSelected(company.id)
                         ? Colors.white
-                        : AppConstants.successColor,
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                        : AppConstants.secondaryColor,
+                    foregroundColor: isSelected(company.id)
+                        ? AppConstants.secondaryColor
+                        : Colors.white,
+                    side: isSelected(company.id)
+                        ? const BorderSide(color: AppConstants.secondaryColor)
+                        : null,
+                    elevation: isSelected(company.id) ? 0 : 1,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(
-                        AppConstants.smallBorderRadius,
-                      ),
-                      side: BorderSide(
-                        color: isSelected(company.id)
-                            ? AppConstants.successColor
-                            : AppConstants.successColor.withOpacity(0.3),
-                        width: 1,
-                      ),
+                      borderRadius: BorderRadius.circular(8),
                     ),
-                    elevation: isSelected(company.id) ? 2 : 0,
                     disabledBackgroundColor: Colors.grey.shade200,
                     disabledForegroundColor: Colors.grey.shade500,
                   ),
@@ -1487,6 +1527,7 @@ class _CompanyCard extends StatelessWidget {
             ],
           ],
         ),
+      ),
       ),
     );
   }

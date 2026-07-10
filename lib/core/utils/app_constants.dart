@@ -229,9 +229,9 @@ class AppConstants {
   /// Must be the directory that contains `auth/`, `jobs/`, etc. (almost always ends with `/api/`).
   /// If you use only `https://jobsahi.com/` (no `api`), requests hit the public site and every
   /// endpoint returns HTML — the app will show generic errors instead of real API messages.
-  static const String baseUrl = 'https://jobsahi.com/api/';
-  // static const String baseUrl =
-      // 'https://magenta-buffalo-115920.hostingersite.com/api/';
+  // static const String baseUrl = 'https://jobsahi.com/api/';
+  static const String baseUrl =
+      'https://magenta-buffalo-115920.hostingersite.com/api/';
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';
@@ -281,7 +281,8 @@ class AppConstants {
   static const String feedSaveEndpoint = '/student/save_feed_post.php';
   static const String feedShareEndpoint = '/student/share_feed_post.php';
   static const String feedViewEndpoint = '/student/view_feed_post.php';
-  static const String getSavedFeedPostsEndpoint = 'student/get_saved_feed_posts.php';
+  static const String getSavedFeedPostsEndpoint =
+      'student/get_saved_feed_posts.php';
   // Interviews
   static const String scheduleInterviewEndpoint = '/interviews/schedule.php';
 

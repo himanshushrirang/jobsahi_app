@@ -378,6 +378,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           // Contact info
           final contactEmail = profile.contactInfo?.contactEmail ?? '';
           final contactPhone = profile.contactInfo?.contactPhone ?? '';
+          final primaryPhone = profile.personalInfo.phoneNumber.trim();
+          final resolvedPhone = primaryPhone.isNotEmpty
+              ? primaryPhone
+              : contactPhone.trim();
 
           // Fix: If bio is same as user name (backend default), set it to empty
           final bioValue = profile.additionalInfo.bio.trim();
@@ -421,9 +425,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             'id': profile.userId.toString(),
             'name': apiName ?? '',
             'email': apiEmail ?? '',
-            'phone': profile.personalInfo.phoneNumber,
+            'phone': resolvedPhone,
+            'phone_number': resolvedPhone,
             'contactEmail': contactEmail,
             'contactPhone': contactPhone,
+            'contact_phone': contactPhone,
             'location': profile.personalInfo.location,
             'gender': profile.personalInfo.gender,
             'dateOfBirth': profile.personalInfo.dateOfBirth,

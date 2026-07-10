@@ -2,7 +2,9 @@ import 'package:dio/dio.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart' show kIsWeb, debugPrint;
 import '../../core/utils/app_constants.dart';
+import 'api_service.dart';
 import 'app_preferences.dart';
+import 'dio_http_config.dart';
 
 class FileUploadService {
   final Dio _dio;
@@ -17,13 +19,14 @@ class FileUploadService {
               connectTimeout: const Duration(seconds: 30),
               receiveTimeout: const Duration(seconds: 30),
               sendTimeout: const Duration(seconds: 30),
-              headers: {
-                'Content-Type': 'application/json',
-                'Accept': 'application/json',
-              },
+              headers: ApiService.defaultHeaders(),
+              responseType: ResponseType.plain,
+              followRedirects: true,
             ),
           ),
-      _appPreferences = appPreferences ?? AppPreferences.instance;
+      _appPreferences = appPreferences ?? AppPreferences.instance {
+    configureDioHttpClient(_dio, ApiService.browserUserAgent);
+  }
 
   /// Get Auth Headers
   Future<Map<String, String>> _getAuthHeaders() async {
@@ -35,6 +38,10 @@ class FileUploadService {
       'Authorization': 'Bearer $token',
       'Content-Type': 'multipart/form-data',
     };
+  }
+
+  Map<String, dynamic>? _parseUploadResponse(dynamic data) {
+    return ApiService.tryParseMap(data);
   }
 
   /// Upload Resume to R2
@@ -85,15 +92,17 @@ class FileUploadService {
       debugPrint('🔵 [FileUpload] Response status: ${response.statusCode}');
       debugPrint('🔵 [FileUpload] Response data: ${response.data}');
 
-      if (response.statusCode == 200 && response.data['success'] == true) {
+      final body = _parseUploadResponse(response.data);
+      if (response.statusCode == 200 &&
+          body != null &&
+          body['success'] == true) {
         return {
           'success': true,
-          'data': response.data['data'],
-          'message': response.data['message'] ?? 'Resume uploaded successfully',
+          'data': body['data'],
+          'message': body['message'] ?? 'Resume uploaded successfully',
         };
       } else {
-        final errorMsg =
-            response.data['message'] ?? 'Upload failed. Please try again.';
+        final errorMsg = body?['message'] ?? 'Upload failed. Please try again.';
         throw Exception(errorMsg);
       }
     } catch (e) {
@@ -153,16 +162,17 @@ class FileUploadService {
       debugPrint('🔵 [FileUpload] Response status: ${response.statusCode}');
       debugPrint('🔵 [FileUpload] Response data: ${response.data}');
 
-      if (response.statusCode == 200 && response.data['success'] == true) {
+      final body = _parseUploadResponse(response.data);
+      if (response.statusCode == 200 &&
+          body != null &&
+          body['success'] == true) {
         return {
           'success': true,
-          'data': response.data['data'],
-          'message':
-              response.data['message'] ?? 'Certificate uploaded successfully',
+          'data': body['data'],
+          'message': body['message'] ?? 'Certificate uploaded successfully',
         };
       } else {
-        final errorMsg =
-            response.data['message'] ?? 'Upload failed. Please try again.';
+        final errorMsg = body?['message'] ?? 'Upload failed. Please try again.';
         throw Exception(errorMsg);
       }
     } catch (e) {
@@ -215,9 +225,7 @@ class FileUploadService {
         );
       }
 
-      final formData = FormData.fromMap({
-        'profile_image': multipartFile,
-      });
+      final formData = FormData.fromMap({'profile_image': multipartFile});
 
       debugPrint('🔵 [FileUpload] Uploading profile image: ${file.name}');
 
@@ -235,16 +243,17 @@ class FileUploadService {
       debugPrint('🔵 [FileUpload] Response status: ${response.statusCode}');
       debugPrint('🔵 [FileUpload] Response data: ${response.data}');
 
-      if (response.statusCode == 200 && response.data['success'] == true) {
+      final body = _parseUploadResponse(response.data);
+      if (response.statusCode == 200 &&
+          body != null &&
+          body['success'] == true) {
         return {
           'success': true,
-          'data': response.data['data'],
-          'message':
-              response.data['message'] ?? 'Profile image uploaded successfully',
+          'data': body['data'],
+          'message': body['message'] ?? 'Profile image uploaded successfully',
         };
       } else {
-        final errorMsg =
-            response.data['message'] ?? 'Upload failed. Please try again.';
+        final errorMsg = body?['message'] ?? 'Upload failed. Please try again.';
         throw Exception(errorMsg);
       }
     } catch (e) {

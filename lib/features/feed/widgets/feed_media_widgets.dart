@@ -115,7 +115,7 @@ class _FeedVideoLayerState extends State<FeedVideoLayer> {
   }
 }
 
-/// Image layer for reels.
+/// Image layer for reels — full-screen portrait crop (9:16 style).
 class FeedImageLayer extends StatelessWidget {
   final String url;
 
@@ -123,19 +123,33 @@ class FeedImageLayer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return CachedNetworkImage(
-      imageUrl: url,
-      fit: BoxFit.cover,
-      width: double.infinity,
-      height: double.infinity,
-      placeholder: (_, __) => const Center(
-        child: CircularProgressIndicator(color: Colors.white),
-      ),
-      errorWidget: (_, __, ___) => Center(
-        child: Icon(
-          Icons.broken_image_outlined,
-          color: Colors.white.withValues(alpha: 0.85),
-          size: 56,
+    return SizedBox.expand(
+      child: ClipRect(
+        child: CachedNetworkImage(
+          imageUrl: url,
+          fit: BoxFit.cover,
+          alignment: Alignment.center,
+          placeholder: (_, __) => const Center(
+            child: CircularProgressIndicator(color: Colors.white),
+          ),
+          errorWidget: (_, __, ___) => Center(
+            child: Icon(
+              Icons.broken_image_outlined,
+              color: Colors.white.withValues(alpha: 0.85),
+              size: 56,
+            ),
+          ),
+          imageBuilder: (context, imageProvider) => Container(
+            width: double.infinity,
+            height: double.infinity,
+            decoration: BoxDecoration(
+              image: DecorationImage(
+                image: imageProvider,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+              ),
+            ),
+          ),
         ),
       ),
     );

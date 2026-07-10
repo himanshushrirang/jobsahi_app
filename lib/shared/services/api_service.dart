@@ -9,12 +9,49 @@ import '../../features/profile/models/profile_update_response.dart';
 import '../../features/home/models/notice_popup.dart';
 import 'app_preferences.dart';
 import '../../features/jobs/models/job_application_response.dart';
+import '../utils/api_error_helper.dart';
+import 'dio_http_config.dart';
 
 /// API Service for making HTTP requests
 class ApiService {
   static final ApiService _instance = ApiService._internal();
   factory ApiService() => _instance;
-  ApiService._internal();
+
+  static const String browserUserAgent =
+      'Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 '
+      '(KHTML, like Gecko) Chrome/125.0.0.0 Mobile Safari/537.36';
+
+  static const Set<String> _publicGetPaths = {
+    'student/get_feed_posts.php',
+    'student/get_feed_categories.php',
+    'student/get_feed_comments.php',
+    'student/get_saved_feed_posts.php',
+    'campus_drive/candidate/get_live_drives.php',
+    'campus_drive/candidate/get_live_drives_summary.php',
+    'jobs/jobs.php',
+    'banners/get_active.php',
+    'courses/courses.php',
+    'notices/get_active.php',
+  };
+
+  bool _initialized = false;
+
+  static Map<String, String> defaultHeaders({
+    bool includeJsonContentType = false,
+  }) {
+    final headers = <String, String>{
+      'Accept': 'application/json, text/plain, */*',
+      'Accept-Language': 'en-US,en;q=0.9',
+      'User-Agent': browserUserAgent,
+      'X-Requested-With': 'XMLHttpRequest',
+      'Referer': 'https://magenta-buffalo-115920.hostingersite.com/',
+      'Origin': 'https://magenta-buffalo-115920.hostingersite.com',
+    };
+    if (includeJsonContentType) {
+      headers['Content-Type'] = 'application/json';
+    }
+    return headers;
+  }
 
   final Dio _dio = Dio(
     BaseOptions(
@@ -22,29 +59,58 @@ class ApiService {
       connectTimeout: const Duration(
         seconds: 30,
       ), // Increased to 30 seconds for slow backend
-      receiveTimeout: const Duration(
-        seconds: 30,
-      ), // Increased to 30 seconds
-      sendTimeout: const Duration(
-        seconds: 30,
-      ), // Increased to 30 seconds
-      headers: {
-        'Content-Type': 'application/json',
-        'Accept': 'application/json',
-      },
+      receiveTimeout: const Duration(seconds: 30), // Increased to 30 seconds
+      sendTimeout: const Duration(seconds: 30), // Increased to 30 seconds
+      headers: defaultHeaders(),
+      responseType: ResponseType.plain,
+      followRedirects: true,
+      validateStatus: (status) => status != null && status < 500,
     ),
   );
 
+  ApiService._internal() {
+    configureDioHttpClient(_dio, browserUserAgent);
+  }
+
   /// Initialize the API service
   Future<void> initialize() async {
-    // Add interceptors for logging and error handling
-    _dio.interceptors.add(
-      LogInterceptor(requestBody: true, responseBody: true, error: true),
-    );
+    if (_initialized) {
+      await _restoreAuthToken();
+      return;
+    }
 
-    // Add error handling interceptor
     _dio.interceptors.add(
       InterceptorsWrapper(
+        onRequest: (options, handler) {
+          final method = options.method.toUpperCase();
+          if (method == 'GET' || method == 'DELETE') {
+            options.headers.remove('Content-Type');
+          } else if (options.data != null && options.data is! FormData) {
+            options.headers['Content-Type'] = 'application/json';
+          }
+
+          if (method == 'GET' && _isPublicGetPath(options.path)) {
+            options.headers.remove('Authorization');
+            options.headers.remove('authorization');
+          }
+
+          handler.next(options);
+        },
+        onResponse: (response, handler) {
+          response.data = _normalizeResponseData(response.data, response);
+          if (response.statusCode != null && response.statusCode! >= 400) {
+            handler.reject(
+              DioException(
+                requestOptions: response.requestOptions,
+                response: response,
+                type: DioExceptionType.badResponse,
+                message: 'HTTP ${response.statusCode}',
+              ),
+            );
+            return;
+          }
+          handler.next(response);
+        },
         onError: (error, handler) {
           debugPrint('API Error: ${error.message}');
           debugPrint('API Error Response: ${error.response?.data}');
@@ -52,6 +118,14 @@ class ApiService {
         },
       ),
     );
+
+    _dio.interceptors.add(_RetryOnForbiddenInterceptor(_dio));
+
+    _dio.interceptors.add(
+      LogInterceptor(requestBody: true, responseBody: true, error: true),
+    );
+
+    _initialized = true;
 
     // Restore authentication token if user is logged in
     await _restoreAuthToken();
@@ -104,10 +178,10 @@ class ApiService {
   }) async {
     try {
       final response = await _dio.get(
-        endpoint,
+        _normalizeEndpoint(endpoint),
         queryParameters: queryParameters,
       );
-      return response;
+      return _prepareResponse(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -121,11 +195,11 @@ class ApiService {
   }) async {
     try {
       final response = await _dio.post(
-        endpoint,
+        _normalizeEndpoint(endpoint),
         data: data,
         queryParameters: queryParameters,
       );
-      return response;
+      return _prepareResponse(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -139,11 +213,11 @@ class ApiService {
   }) async {
     try {
       final response = await _dio.patch(
-        endpoint,
+        _normalizeEndpoint(endpoint),
         data: data,
         queryParameters: queryParameters,
       );
-      return response;
+      return _prepareResponse(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -157,11 +231,11 @@ class ApiService {
   }) async {
     try {
       final response = await _dio.put(
-        endpoint,
+        _normalizeEndpoint(endpoint),
         data: data,
         queryParameters: queryParameters,
       );
-      return response;
+      return _prepareResponse(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
@@ -174,13 +248,96 @@ class ApiService {
   }) async {
     try {
       final response = await _dio.delete(
-        endpoint,
+        _normalizeEndpoint(endpoint),
         queryParameters: queryParameters,
       );
-      return response;
+      return _prepareResponse(response);
     } on DioException catch (e) {
       throw _handleDioError(e);
     }
+  }
+
+  Response _prepareResponse(Response response) {
+    response.data = _normalizeResponseData(response.data, response);
+    return response;
+  }
+
+  String _normalizeEndpoint(String endpoint) {
+    if (endpoint.startsWith('http://') || endpoint.startsWith('https://')) {
+      return endpoint;
+    }
+
+    return endpoint.startsWith('/') ? endpoint.substring(1) : endpoint;
+  }
+
+  static bool _isPublicGetPath(String path) {
+    var normalized = path.startsWith('/') ? path.substring(1) : path;
+    normalized = normalized.split('?').first;
+    if (_publicGetPaths.contains(normalized)) return true;
+    return _publicGetPaths.any((p) => normalized.endsWith('/$p') || normalized.endsWith(p));
+  }
+
+  static String feedErrorMessage(Object error) {
+    final raw = error.toString();
+    final extracted = raw.contains('Exception:')
+        ? raw.split('Exception:').last.trim()
+        : raw;
+    final cleaned = sanitizeApiUserMessage(extracted);
+    return cleaned.isNotEmpty
+        ? cleaned
+        : 'Something went wrong. Please try again.';
+  }
+
+  dynamic _normalizeResponseData(dynamic data, Response response) {
+    if (data is Map || data is List) return data;
+    if (data is String) {
+      return tryDecodeJson(data) ?? data;
+    }
+    return data;
+  }
+
+  static Map<String, dynamic>? tryParseMap(dynamic data) {
+    if (data is Map<String, dynamic>) return data;
+    if (data is Map) return Map<String, dynamic>.from(data);
+    if (data is String) {
+      final decoded = tryDecodeJson(data);
+      if (decoded is Map<String, dynamic>) return decoded;
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    }
+    return null;
+  }
+
+  static dynamic tryDecodeJson(String raw) {
+    final trimmed = raw.trim();
+    if (trimmed.isEmpty) return null;
+
+    try {
+      return jsonDecode(trimmed);
+    } catch (_) {
+      final objectStart = trimmed.indexOf('{');
+      final objectEnd = trimmed.lastIndexOf('}');
+      if (objectStart != -1 && objectEnd > objectStart) {
+        final jsonObject = trimmed.substring(objectStart, objectEnd + 1);
+        try {
+          return jsonDecode(jsonObject);
+        } catch (_) {
+          return null;
+        }
+      }
+
+      final listStart = trimmed.indexOf('[');
+      final listEnd = trimmed.lastIndexOf(']');
+      if (listStart != -1 && listEnd > listStart) {
+        final jsonList = trimmed.substring(listStart, listEnd + 1);
+        try {
+          return jsonDecode(jsonList);
+        } catch (_) {
+          return null;
+        }
+      }
+    }
+
+    return null;
   }
 
   /// Handle Dio errors and convert them to meaningful exceptions
@@ -199,19 +356,15 @@ class ApiService {
 
       case DioExceptionType.badResponse:
         final statusCode = error.response?.statusCode;
-        final responseData = error.response?.data;
+        final responseData = _normalizeResponseData(
+          error.response?.data,
+          error.response ?? Response(requestOptions: error.requestOptions),
+        );
 
-        // Try to extract message from different response formats
-        String message = 'Server error occurred';
-        if (responseData is Map<String, dynamic>) {
-          message =
-              responseData['message'] ??
-              responseData['msg'] ??
-              responseData['error'] ??
-              'Server error occurred';
-        } else if (responseData is String) {
-          message = responseData;
-        }
+        final message = parseUserFacingApiErrorMessage(
+          statusCode,
+          responseData,
+        );
 
         debugPrint('Bad Response - Status: $statusCode, Message: $message');
 
@@ -221,7 +374,7 @@ class ApiService {
           case 401:
             return Exception('Unauthorized: $message');
           case 403:
-            return Exception('Forbidden: $message');
+            return Exception(message);
           case 404:
             return Exception('Not found: $message');
           case 500:
@@ -243,6 +396,29 @@ class ApiService {
         final errorMsg = error.message ?? 'Unknown error';
         return Exception('An unexpected error occurred: $errorMsg');
     }
+  }
+}
+
+class _RetryOnForbiddenInterceptor extends Interceptor {
+  _RetryOnForbiddenInterceptor(this._dio);
+
+  final Dio _dio;
+
+  @override
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    final statusCode = err.response?.statusCode;
+    if (statusCode == 403 && err.requestOptions.extra['retried403'] != true) {
+      err.requestOptions.extra['retried403'] = true;
+      await Future<void>.delayed(const Duration(milliseconds: 700));
+      try {
+        final response = await _dio.fetch(err.requestOptions);
+        handler.resolve(response);
+        return;
+      } catch (_) {
+        // Fall through to the original error.
+      }
+    }
+    handler.next(err);
   }
 }
 
@@ -307,7 +483,7 @@ class User {
 
   factory User.fromJson(Map<String, dynamic> json) {
     return User(
-      id: json['id']?.toString() ?? '',
+      id: json['id']?.toString() ?? json['user_id']?.toString() ?? '',
       name: json['name'] ?? json['user_name'] ?? '',
       email: json['email'] ?? '',
       phone: json['phone'] ?? json['phone_number'] ?? '',
@@ -458,10 +634,26 @@ class CreateAccountResponse {
   });
 
   factory CreateAccountResponse.fromJson(Map<String, dynamic> json) {
+    bool success = false;
+    if (json.containsKey('success')) {
+      success = json['success'] == true || json['success'] == 'success';
+    } else if (json.containsKey('status')) {
+      success = json['status'] == true || json['status'] == 'success';
+    }
+
+    User? user;
+    if (json['user'] is Map<String, dynamic>) {
+      user = User.fromJson(json['user']);
+    } else if (json['data'] is Map<String, dynamic>) {
+      user = User.fromJson(json['data']);
+    } else if (json.containsKey('user_id') || json.containsKey('email')) {
+      user = User.fromJson(json);
+    }
+
     return CreateAccountResponse(
-      success: json['success'] ?? false,
+      success: success,
       message: json['message'] ?? '',
-      user: json['user'] != null ? User.fromJson(json['user']) : null,
+      user: user,
     );
   }
 }
@@ -893,7 +1085,9 @@ extension NoticeApi on ApiService {
             data['status'] == 1;
 
         if (!success) {
-          throw Exception(data['message']?.toString() ?? 'Failed to fetch notices');
+          throw Exception(
+            data['message']?.toString() ?? 'Failed to fetch notices',
+          );
         }
 
         final dynamic listData =
@@ -906,12 +1100,15 @@ extension NoticeApi on ApiService {
         if (listData is! List) return const <NoticePopup>[];
 
         return listData
-            .map((item) => item is Map<String, dynamic>
-                ? item
-                : Map<String, dynamic>.from(item as Map))
+            .map(
+              (item) => item is Map<String, dynamic>
+                  ? item
+                  : Map<String, dynamic>.from(item as Map),
+            )
             .where((item) {
               // Defensive filtering: render only active notices if flag is present.
-              final rawActive = item['is_active'] ?? item['active'] ?? item['status'];
+              final rawActive =
+                  item['is_active'] ?? item['active'] ?? item['status'];
               if (rawActive == null) return true;
               final value = rawActive.toString().trim().toLowerCase();
               return rawActive == true ||
@@ -921,8 +1118,10 @@ extension NoticeApi on ApiService {
                   value == 'active';
             })
             .map(NoticePopup.fromJson)
-            .where((notice) =>
-                notice.title.isNotEmpty || notice.description.isNotEmpty)
+            .where(
+              (notice) =>
+                  notice.title.isNotEmpty || notice.description.isNotEmpty,
+            )
             .toList();
       }
       throw Exception('Server error: ${response.statusCode}');
@@ -968,18 +1167,9 @@ extension StudentProfileApi on ApiService {
       );
 
       final rawData = response.data;
-      late final Map<String, dynamic> jsonData;
+      final jsonData = ApiService.tryParseMap(rawData);
 
-      if (rawData is Map<String, dynamic>) {
-        jsonData = rawData;
-      } else if (rawData is String) {
-        try {
-          jsonData = jsonDecode(rawData) as Map<String, dynamic>;
-        } catch (e) {
-          debugPrint('🔴 [StudentProfile] Failed to decode JSON string: $e');
-          throw Exception('Invalid response format from server');
-        }
-      } else {
+      if (jsonData == null) {
         debugPrint(
           '🔴 [StudentProfile] Unexpected response type: ${rawData.runtimeType}',
         );

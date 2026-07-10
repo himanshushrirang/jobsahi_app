@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'package:url_launcher/url_launcher.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -255,52 +256,86 @@ class _JobsPageState extends State<JobsPage>
               length: 2,
               child: Builder(
                 builder: (BuildContext innerContext) {
-                  return Stack(
-                    children: <Widget>[
-                      CustomTabStructure(
-                        tabs: <TabConfig>[
-                          TabConfig(title: context.l10n.allJobs),
-                          TabConfig(title: context.l10n.savedJobs),
-                        ],
-                        tabContents: <Widget>[
-                          _buildAllJobsTab(),
-                          _buildSavedJobsTab(),
-                        ],
-                      ),
-                      Positioned(
-                        top: 56,
-                        left: 0,
-                        right: 0,
-                        child: BlocBuilder<HomeBloc, HomeState>(
-                          builder: (BuildContext context, HomeState state) {
-                            if (state is HomeLoaded) {
-                              final bool showFilters = state.showFilters;
-                              return TweenAnimationBuilder<double>(
-                                tween: Tween<double>(
-                                  begin: 0.0,
-                                  end: showFilters ? 1.0 : 0.0,
-                                ),
-                                duration: const Duration(milliseconds: 300),
-                                curve: Curves.easeInOut,
-                                builder: (BuildContext context, double value, Widget? child) {
-                                  return ClipRect(
-                                    child: Transform.translate(
-                                      offset: Offset(0, -80 * (1 - value)),
-                                      child: Opacity(
-                                        opacity: value,
-                                        child: child,
-                                      ),
-                                    ),
-                                  );
-                                },
-                                child: _buildFiltersSection(),
-                              );
-                            }
-                            return const SizedBox.shrink();
-                          },
+                  return NestedScrollView(
+                    headerSliverBuilder: (BuildContext context, bool innerBoxIsScrolled) {
+                      return [
+                        const SliverToBoxAdapter(
+                          child: JobsTopSection(),
                         ),
-                      ),
-                    ],
+                        SliverPersistentHeader(
+                          pinned: true,
+                          delegate: _SliverAppBarDelegate(
+                            minHeight: 56.0,
+                            maxHeight: 56.0,
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                color: AppConstants.cardBackgroundColor,
+                                border: Border(
+                                  bottom: BorderSide(color: Colors.grey, width: 0.5),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 8.0),
+                                child: TabBar(
+                                  labelColor: AppConstants.primaryColor,
+                                  unselectedLabelColor: AppConstants.textSecondaryColor,
+                                  indicatorColor: AppConstants.primaryColor,
+                                  indicatorWeight: 3,
+                                  dividerColor: Colors.transparent,
+                                  tabs: [
+                                    Tab(text: context.l10n.allJobs),
+                                    Tab(text: context.l10n.savedJobs),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ];
+                    },
+                    body: Stack(
+                      children: <Widget>[
+                        TabBarView(
+                          children: <Widget>[
+                            _buildAllJobsTab(),
+                            _buildSavedJobsTab(),
+                          ],
+                        ),
+                        Positioned(
+                          top: 0,
+                          left: 0,
+                          right: 0,
+                          child: BlocBuilder<HomeBloc, HomeState>(
+                            builder: (BuildContext context, HomeState state) {
+                              if (state is HomeLoaded) {
+                                final bool showFilters = state.showFilters;
+                                return TweenAnimationBuilder<double>(
+                                  tween: Tween<double>(
+                                    begin: 0.0,
+                                    end: showFilters ? 1.0 : 0.0,
+                                  ),
+                                  duration: const Duration(milliseconds: 300),
+                                  curve: Curves.easeInOut,
+                                  builder: (BuildContext context, double value, Widget? child) {
+                                    return ClipRect(
+                                      child: Transform.translate(
+                                        offset: Offset(0, -80 * (1 - value)),
+                                        child: Opacity(
+                                          opacity: value,
+                                          child: child,
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                  child: _buildFiltersSection(),
+                                );
+                              }
+                              return const SizedBox.shrink();
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
                   );
                 },
               ),
@@ -429,7 +464,7 @@ class _JobsPageState extends State<JobsPage>
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         if (state is HomeLoaded) {
-          return _buildRecommendedJobsSection(state.filteredJobs);
+          return _buildRecommendedJobsSection(state.filteredJobs, isSavedJobsTab: false);
         }
         return const SizedBox.shrink();
       },
@@ -453,8 +488,8 @@ class _JobsPageState extends State<JobsPage>
           // Note: Saved jobs tab doesn't apply search/filters since we load all jobs initially
           // and filters are applied server-side for All Jobs tab
 
-          // Use the same recommended jobs section builder (replica of All Jobs)
-          return _buildRecommendedJobsSection(savedJobs);
+          // Use the recommended jobs section builder but hide pagination
+          return _buildRecommendedJobsSection(savedJobs, isSavedJobsTab: true);
         }
         return const SizedBox.shrink();
       },
@@ -613,7 +648,7 @@ class _JobsPageState extends State<JobsPage>
   }
 
   /// Builds the recommended jobs section
-  Widget _buildRecommendedJobsSection(List<Map<String, dynamic>> jobs) {
+  Widget _buildRecommendedJobsSection(List<Map<String, dynamic>> jobs, {bool isSavedJobsTab = false}) {
     return RefreshIndicator(
       color: AppConstants.successColor,
       onRefresh: () async {
@@ -715,10 +750,8 @@ class _JobsPageState extends State<JobsPage>
                     height: filterPadding - 12,
                   ),
                 ),
-                // Banner and Campus Drive dummy at top
-                const SliverToBoxAdapter(
-                  child: JobsTopSection(),
-                ),
+                // JobsTopSection has been moved outside the CustomScrollView to headerSliverBuilder
+                // so it appears above the tabs.
                 // Job list as SliverList
                 SliverPadding(
                   padding: const EdgeInsets.fromLTRB(
@@ -772,8 +805,8 @@ class _JobsPageState extends State<JobsPage>
                   }, childCount: jobs.length),
                 ),
               ),
-              // Pagination controls
-              if (state is HomeLoaded && state.totalPages > 1)
+              // Pagination controls (only show for All Jobs tab, not Saved Jobs)
+              if (!isSavedJobsTab && state is HomeLoaded && state.totalPages > 1)
                 SliverToBoxAdapter(
                   child: _buildPaginationControls(state),
                 ),
@@ -792,22 +825,22 @@ class _JobsPageState extends State<JobsPage>
 
     // Calculate which page numbers to show
     List<int> pageNumbers = [];
-    const int maxPagesToShow = 5;
+    const int maxPagesToShow = 3;
     
     if (totalPages <= maxPagesToShow) {
       // Show all pages
       pageNumbers = List.generate(totalPages, (index) => index + 1);
     } else {
       // Show pages with ellipsis
-      if (currentPage <= 3) {
-        // Show: 1 2 3 4 5
+      if (currentPage <= 2) {
+        // Show: 1 2 3
         pageNumbers = List.generate(maxPagesToShow, (index) => index + 1);
-      } else if (currentPage >= totalPages - 2) {
-        // Show: n-4 n-3 n-2 n-1 n
+      } else if (currentPage >= totalPages - 1) {
+        // Show: n-2 n-1 n
         pageNumbers = List.generate(maxPagesToShow, (index) => totalPages - maxPagesToShow + 1 + index);
       } else {
-        // Show: current-2 current-1 current current+1 current+2
-        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 2 + index);
+        // Show: current-1 current current+1
+        pageNumbers = List.generate(maxPagesToShow, (index) => currentPage - 1 + index);
       }
     }
 
@@ -1674,4 +1707,34 @@ class _SnappingScrollPhysics extends ScrollPhysics {
 
   @override
   bool get allowImplicitScrolling => false;
+}
+
+class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
+  final double minHeight;
+  final double maxHeight;
+  final Widget child;
+
+  _SliverAppBarDelegate({
+    required this.minHeight,
+    required this.maxHeight,
+    required this.child,
+  });
+
+  @override
+  double get minExtent => minHeight;
+
+  @override
+  double get maxExtent => math.max(maxHeight, minHeight);
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
+    return SizedBox.expand(child: child);
+  }
+
+  @override
+  bool shouldRebuild(_SliverAppBarDelegate oldDelegate) {
+    return maxHeight != oldDelegate.maxHeight ||
+        minHeight != oldDelegate.minHeight ||
+        child != oldDelegate.child;
+  }
 }

@@ -39,6 +39,9 @@ class CampusDriveState extends Equatable {
   /// Cache for all loaded pages - key: page number, value: list of drives
   final Map<int, List<CampusDrive>> cachedPages;
 
+  /// Sort live drives by start date (true = ascending, false = descending).
+  final bool sortAscending;
+
   const CampusDriveState({
     this.status = CampusDriveStatus.initial,
     this.liveDrives = const [],
@@ -61,6 +64,7 @@ class CampusDriveState extends Equatable {
     this.previousPage = 1,
     this.loadingPage,
     this.cachedPages = const {},
+    this.sortAscending = true,
   });
 
   CampusDriveState copyWith({
@@ -85,6 +89,7 @@ class CampusDriveState extends Equatable {
     int? previousPage,
     int? loadingPage,
     Map<int, List<CampusDrive>>? cachedPages,
+    bool? sortAscending,
   }) {
     return CampusDriveState(
       status: status ?? this.status,
@@ -108,6 +113,7 @@ class CampusDriveState extends Equatable {
       previousPage: previousPage ?? this.previousPage,
       loadingPage: loadingPage,
       cachedPages: cachedPages ?? this.cachedPages,
+      sortAscending: sortAscending ?? this.sortAscending,
     );
   }
 
@@ -134,5 +140,6 @@ class CampusDriveState extends Equatable {
         previousPage,
         loadingPage,
         cachedPages,
+        sortAscending,
       ];
 }

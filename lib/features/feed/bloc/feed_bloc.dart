@@ -1,39 +1,38 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../../../shared/services/api_service.dart';
 import '../models/feed_models.dart';
 import '../repository/feed_repository.dart';
 import 'feed_event.dart';
 import 'feed_state.dart';
 import 'package:flutter/foundation.dart';
+
 int _engagementScore(FeedPost p) {
   return p.likesCount * 3 + p.viewsCount + p.sharesCount * 2;
 }
 
 List<FeedPost> _popularFrom(List<FeedPost> source) {
-  final videos =
-      source.where((p) => p.mediaType == FeedMediaType.video).toList();
+  final videos = source
+      .where((p) => p.mediaType == FeedMediaType.video)
+      .toList();
   final pool = videos.isNotEmpty ? videos : source;
-  final sorted = [...pool]..sort(
-      (a, b) => _engagementScore(b).compareTo(_engagementScore(a)),
-    );
+  final sorted = [...pool]
+    ..sort((a, b) => _engagementScore(b).compareTo(_engagementScore(a)));
   return sorted.take(12).toList();
 }
 
 List<FeedPost> _applyCategory(List<FeedPost> all, String? categoryId) {
   if (categoryId == null || categoryId.isEmpty) return all;
   return all
-      .where(
-        (p) =>
-            p.categoryId == categoryId ||
-            p.categoryName == categoryId,
-      )
+      .where((p) => p.categoryId == categoryId || p.categoryName == categoryId)
       .toList();
 }
 
 class FeedBloc extends Bloc<FeedEvent, FeedState> {
   FeedBloc({required FeedRepository feedRepository})
-      : _repo = feedRepository,
-        super(const FeedInitial()) {
+    : _repo = feedRepository,
+      super(const FeedInitial()) {
     on<LoadFeedEvent>(_onLoad);
+    on<EnsureFeedPostEvent>(_onEnsurePost);
     on<SelectFeedCategoryEvent>(_onSelectCategory);
     on<ToggleFeedLikeEvent>(_onToggleLike);
     on<ToggleFeedSaveEvent>(_onToggleSave);
@@ -81,9 +80,42 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       if (prev is FeedReady) {
         emit(prev.copyWith(isRefreshing: false));
       } else {
-        emit(FeedError(e.toString()));
+        emit(FeedError(ApiService.feedErrorMessage(e)));
       }
     }
+  }
+
+  /// Make sure a shared post (deep link) is loaded and visible: fetch it by
+  /// id if missing, then clear any category filter so it can be shown.
+  Future<void> _onEnsurePost(
+    EnsureFeedPostEvent event,
+    Emitter<FeedState> emit,
+  ) async {
+    if (state is! FeedReady) return;
+    var ready = state as FeedReady;
+
+    if (!ready.allPosts.any((p) => p.id == event.postId)) {
+      final post = await _repo.fetchPostById(event.postId);
+      if (post == null) return;
+      if (state is! FeedReady) return;
+      ready = state as FeedReady;
+      if (!ready.allPosts.any((p) => p.id == event.postId)) {
+        ready = ready.copyWith(allPosts: [post, ...ready.allPosts]);
+      }
+    }
+
+    emit(
+      FeedReady(
+        allPosts: ready.allPosts,
+        filteredPosts: ready.allPosts,
+        savedFeeds: ready.savedFeeds,
+        categories: ready.categories,
+        selectedCategoryId: null,
+        popularVideos: _popularFrom(ready.allPosts),
+        viewRecordedIds: ready.viewRecordedIds,
+        isRefreshing: false,
+      ),
+    );
   }
 
   Future<void> _onSelectCategory(
@@ -114,7 +146,11 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       );
     } catch (e) {
       if (event.categoryId == null || event.categoryId!.isEmpty) {
-        emit(FeedError('Could not refresh feed: $e'));
+        emit(
+          FeedError(
+            'Could not refresh feed: ${ApiService.feedErrorMessage(e)}',
+          ),
+        );
         return;
       }
       final filtered = _applyCategory(current.allPosts, event.categoryId);
@@ -141,7 +177,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       final liked = !p.likedByMe;
       return p.copyWith(
         likedByMe: liked,
-        likesCount: liked ? p.likesCount + 1 : (p.likesCount > 0 ? p.likesCount - 1 : 0),
+        likesCount: liked
+            ? p.likesCount + 1
+            : (p.likesCount > 0 ? p.likesCount - 1 : 0),
       );
     }
 
@@ -168,10 +206,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       }
     }
     if (original == null) return;
-    await _repo.toggleLike(
-      event.postId,
-      currentlyLiked: original.likedByMe,
-    );
+    await _repo.toggleLike(event.postId, currentlyLiked: original.likedByMe);
   }
 
   Future<void> _onToggleSave(
@@ -216,9 +251,28 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       }
     }
     if (original == null) return;
-    await _repo.toggleSave(
+    final snapshot = original;
+    final result = await _repo.toggleSave(
       event.postId,
-      currentlySaved: original.savedByMe,
+      currentlySaved: snapshot.savedByMe,
+    );
+    if (result != null || state is! FeedReady) return;
+
+    final reverted = state as FeedReady;
+    FeedPost revert(FeedPost p) {
+      if (p.id != event.postId) return p;
+      return p.copyWith(
+        savedByMe: snapshot.savedByMe,
+        savesCount: snapshot.savesCount,
+      );
+    }
+
+    emit(
+      reverted.copyWith(
+        allPosts: reverted.allPosts.map(revert).toList(),
+        filteredPosts: reverted.filteredPosts.map(revert).toList(),
+        popularVideos: reverted.popularVideos.map(revert).toList(),
+      ),
     );
   }
 
@@ -268,6 +322,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
       ),
     );
   }
+
   Future<void> _onRecordComment(
     FeedRecordCommentEvent event,
     Emitter<FeedState> emit,
@@ -289,9 +344,9 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
   }
 
   Future<void> _onLoadSavedFeeds(
-      LoadSavedFeedsEvent event,
-      Emitter<FeedState> emit,
-      ) async {
+    LoadSavedFeedsEvent event,
+    Emitter<FeedState> emit,
+  ) async {
     emit(const FeedLoading());
 
     try {
@@ -310,7 +365,7 @@ class FeedBloc extends Bloc<FeedEvent, FeedState> {
         ),
       );
     } catch (e) {
-      emit(FeedError(e.toString()));
+      emit(FeedError(ApiService.feedErrorMessage(e)));
     }
   }
 }

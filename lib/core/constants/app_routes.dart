@@ -69,6 +69,13 @@ class AppRoutes {
     return '$feedReels?$qStr';
   }
 
+  /// Single feed post opened via shared deep link
+  /// (https://jobsahi.com/feed/post/{id})
+  static const String feedPost = '/feed/post/:id';
+
+  /// Build the in-app path for a specific shared feed post.
+  static String feedPostWith(String postId) => '/feed/post/$postId';
+
   /// Application tracker
   static const String applicationTracker = '/application-tracker';
 
@@ -151,6 +158,9 @@ class AppRoutes {
 
   /// Campus drive details with dynamic ID
   static const String campusDriveDetails = '/campus-drive/:id';
+
+  /// Campus company details
+  static const String campusCompanyDetails = '/campus-drive/:id/company/:companyId';
 
   /// My campus applications
   static const String myCampusApplications = '/campus-drive/my-applications';

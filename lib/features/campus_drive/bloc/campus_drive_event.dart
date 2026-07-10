@@ -121,3 +121,8 @@ class ApplyLastDateFilterEvent extends CampusDriveEvent {
   @override
   List<Object?> get props => [lastDate];
 }
+
+/// Toggle ascending / descending sort by drive start date.
+class ToggleDriveSortOrderEvent extends CampusDriveEvent {
+  const ToggleDriveSortOrderEvent();
+}

@@ -74,8 +74,18 @@ class _FeedCommentsBottomSheetState extends State<FeedCommentsBottomSheet> {
   Widget build(BuildContext context) {
     // Determine bottom padding for keyboard
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
-    
-    return Container(
+
+    return BlocListener<FeedCommentsCubit, FeedCommentsState>(
+      listenWhen: (prev, curr) =>
+          curr is FeedCommentsLoaded && curr.submitError != null,
+      listener: (context, state) {
+        if (state is FeedCommentsLoaded && state.submitError != null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text(state.submitError!)),
+          );
+        }
+      },
+      child: Container(
       height: MediaQuery.of(context).size.height * 0.75,
       padding: EdgeInsets.only(bottom: bottomInset),
       decoration: const BoxDecoration(
@@ -286,6 +296,7 @@ class _FeedCommentsBottomSheetState extends State<FeedCommentsBottomSheet> {
           ),
         ],
       ),
+    ),
     );
   }
 }

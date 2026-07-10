@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'app_constants.dart';
@@ -12,11 +13,20 @@ import '../../features/profile/bloc/profile_bloc.dart';
 import '../../features/profile/bloc/profile_event.dart';
 import '../../features/profile/bloc/profile_state.dart';
 import '../../shared/widgets/common/top_snackbar.dart';
+import '../../shared/utils/api_error_helper.dart';
 
 /// Application Utilities
 /// Contains common utility functions used across the application
 class ApplicationUtils {
   static bool _dashboardPhonePromptShown = false;
+  static const List<String> _phoneKeys = [
+    'phone',
+    'phone_number',
+    'mobile',
+    'mobile_number',
+    'contactPhone',
+    'contact_phone',
+  ];
 
   /// Validate phone number (10 digits, not all zeros)
   static bool _isValidPhone(String? val) {
@@ -46,6 +56,14 @@ class ApplicationUtils {
     final isLoggedIn = await appPrefs.isLoggedIn();
     if (!isLoggedIn) return;
 
+    final localPhone = await appPrefs.getUserPhone();
+    if (_isValidPhone(localPhone)) {
+      debugPrint(
+        '🔵 [ApplicationUtils] Dashboard entry: valid phone found locally.',
+      );
+      return;
+    }
+
     // Check internet connection first
     final hasInternet = await _checkInternetConnection();
     if (!hasInternet) {
@@ -74,7 +92,7 @@ class ApplicationUtils {
       return;
     }
 
-    final phone = _getPhoneFromProfile(resolvedState.userProfile);
+    final phone = getPhoneFromProfile(resolvedState.userProfile);
     debugPrint('🔵 [ApplicationUtils] Dashboard entry API phone: "$phone"');
 
     if (phone == null || phone.isEmpty) {
@@ -94,15 +112,21 @@ class ApplicationUtils {
 
   /// Extracts any phone number from the profile map regardless of validity
   static String? _getRawPhoneFromProfile(Map<String, dynamic> profile) {
-    final keys = ['phone', 'phone_number', 'mobile', 'mobile_number'];
-    for (final key in keys) {
+    for (final key in _phoneKeys) {
       final val = profile[key]?.toString().trim();
       if (val != null && val.isNotEmpty) return val;
     }
     final personalInfo = profile['personal_info'];
     if (personalInfo is Map<String, dynamic>) {
-      for (final key in keys) {
+      for (final key in _phoneKeys) {
         final val = personalInfo[key]?.toString().trim();
+        if (val != null && val.isNotEmpty) return val;
+      }
+    }
+    final contactInfo = profile['contact_info'];
+    if (contactInfo is Map<String, dynamic>) {
+      for (final key in _phoneKeys) {
+        final val = contactInfo[key]?.toString().trim();
         if (val != null && val.isNotEmpty) return val;
       }
     }
@@ -111,15 +135,20 @@ class ApplicationUtils {
 
   /// Checks if the device has an active internet connection
   static Future<bool> _checkInternetConnection() async {
+    if (kIsWeb) {
+      // dart:io InternetAddress is not supported on Web.
+      // For now, assume web has internet since it's running in browser.
+      return true;
+    }
     try {
-      final result = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 4));
+      final result = await InternetAddress.lookup(
+        'google.com',
+      ).timeout(const Duration(seconds: 4));
       return result.isNotEmpty && result[0].rawAddress.isNotEmpty;
     } catch (_) {
       return false;
     }
   }
-
-
 
   /// Forces a profile refresh and waits for the next loaded/error state.
   /// This ensures the phone number check is based on API response.
@@ -142,12 +171,9 @@ class ApplicationUtils {
   }
 
   /// Extracts phone number from various possible keys in the profile map
-  static String? _getPhoneFromProfile(Map<String, dynamic> profile) {
-    // Check for phone number in various possible keys
-    final keys = ['phone', 'phone_number', 'mobile', 'mobile_number'];
-
+  static String? getPhoneFromProfile(Map<String, dynamic> profile) {
     // 1. Check top-level keys
-    for (final key in keys) {
+    for (final key in _phoneKeys) {
       final val = profile[key]?.toString().trim();
       if (_isValidPhone(val)) return val;
     }
@@ -155,8 +181,17 @@ class ApplicationUtils {
     // 2. Check personal_info sub-map if exists
     final personalInfo = profile['personal_info'];
     if (personalInfo is Map<String, dynamic>) {
-      for (final key in keys) {
+      for (final key in _phoneKeys) {
         final val = personalInfo[key]?.toString().trim();
+        if (_isValidPhone(val)) return val;
+      }
+    }
+
+    // 3. Check contact_info sub-map, where student_profiles.contact_phone lands.
+    final contactInfo = profile['contact_info'];
+    if (contactInfo is Map<String, dynamic>) {
+      for (final key in _phoneKeys) {
+        final val = contactInfo[key]?.toString().trim();
         if (_isValidPhone(val)) return val;
       }
     }
@@ -252,13 +287,18 @@ class ApplicationUtils {
                   Navigator.of(dialogContext).pop();
                 }
               } catch (e) {
-                debugPrint('🔴 [ApplicationUtils] Error saving phone number: $e');
+                debugPrint(
+                  '🔴 [ApplicationUtils] Error saving phone number: $e',
+                );
                 setState(() {
-                  // Try to show a more descriptive error if possible
-                  final errorMsg = e.toString().contains('Exception:') 
-                      ? e.toString().split('Exception:').last.trim()
+                  final raw = e.toString();
+                  final extracted = raw.contains('Exception:')
+                      ? raw.split('Exception:').last.trim()
+                      : raw;
+                  final errorMsg = sanitizeApiUserMessage(extracted);
+                  fieldError = errorMsg.isNotEmpty
+                      ? errorMsg
                       : 'Unable to save phone number. Please try again.';
-                  fieldError = errorMsg.length > 60 ? 'Unable to save phone number. Please try again.' : errorMsg;
                   isSaving = false;
                 });
               }
@@ -375,6 +415,7 @@ class ApplicationUtils {
       ),
     );
   }
+
   /// Show a success dialog with a custom title and message
   static void showSuccessDialog(
     BuildContext context, {
@@ -410,7 +451,7 @@ class ApplicationUtils {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Title
                 Text(
                   title,
@@ -422,7 +463,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Message
                 Text(
                   message,
@@ -434,7 +475,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // OK Button
                 SizedBox(
                   width: double.infinity,
@@ -505,7 +546,7 @@ class ApplicationUtils {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Title
                 Text(
                   title,
@@ -517,7 +558,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Message
                 Text(
                   message,
@@ -529,7 +570,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // OK Button
                 SizedBox(
                   width: double.infinity,
@@ -601,7 +642,7 @@ class ApplicationUtils {
                   ),
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Title
                 Text(
                   title,
@@ -613,7 +654,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 12),
-                
+
                 // Message
                 Text(
                   message,
@@ -625,7 +666,7 @@ class ApplicationUtils {
                   textAlign: TextAlign.center,
                 ),
                 const SizedBox(height: 24),
-                
+
                 // Buttons
                 Row(
                   children: [
@@ -642,9 +683,7 @@ class ApplicationUtils {
                               AppConstants.borderRadius,
                             ),
                           ),
-                          side: BorderSide(
-                            color: Colors.grey.shade300,
-                          ),
+                          side: BorderSide(color: Colors.grey.shade300),
                         ),
                         child: Text(
                           cancelText,
@@ -706,7 +745,7 @@ class ApplicationUtils {
   static String decodeDriveId(String encodedId) {
     try {
       if (int.tryParse(encodedId) != null) return encodedId;
-      
+
       String normalized = encodedId;
       while (normalized.length % 4 != 0) {
         normalized += '=';

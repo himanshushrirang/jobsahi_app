@@ -81,12 +81,14 @@ import '../../features/skill_test/views/skills_test_faq.dart';
 // Campus Drive screens
 import '../../features/campus_drive/views/campus_drive_list.dart';
 import '../../features/campus_drive/views/campus_drive_details.dart';
+import '../../features/campus_drive/views/campus_company_details.dart';
 import '../../features/campus_drive/views/application_details_screen.dart';
 import '../../features/campus_drive/presentation/pages/campus_calendar_page.dart';
 
 // Feed
 import '../../features/feed/views/feed_landing_screen.dart';
 import '../../features/feed/views/feed_reels_screen.dart';
+import '../../features/feed/utils/feed_share_codec.dart';
 
 // Import data classes
 import '../../shared/data/job_data.dart';
@@ -122,6 +124,16 @@ class AppRouter {
     // Central redirect to validate authentication and deep-link params
     redirect: (context, state) async {
            final uri = state.uri;
+      // Normalize custom-scheme links like jobsahi://feed/post/{token}
+      // where the host is "feed" and path is "/post/{token}".
+      if (uri.scheme == 'jobsahi' &&
+          uri.host == 'feed' &&
+          uri.path.startsWith('/post/')) {
+        final token = uri.path.substring('/post/'.length);
+        if (token.isNotEmpty) {
+          return AppRoutes.feedPostWith(token);
+        }
+      }
       // Universal Links may open the app for any jobsahi.com URL on iOS; send campus QR URLs to Safari/Chrome.
       if (_shouldOpenCampusVerificationInBrowser(uri)) {
         try {
@@ -271,6 +283,10 @@ class AppRouter {
         }
       }
       if (path.startsWith('/skill-test/')) {
+        final id = state.pathParameters['id'];
+        if (id == null || !_isValidId(id)) return AppRoutes.notFound;
+      }
+      if (path.startsWith('/feed/post/')) {
         final id = state.pathParameters['id'];
         if (id == null || !_isValidId(id)) return AppRoutes.notFound;
       }
@@ -463,6 +479,16 @@ class AppRouter {
               int.tryParse(state.uri.queryParameters['initialIndex'] ?? '0') ??
               0;
           return FeedReelsScreen(initialIndex: idx);
+        },
+      ),
+
+      // Shared feed post deep link (https://jobsahi.com/feed/post/{token})
+      GoRoute(
+        path: AppRoutes.feedPost,
+        name: 'feedPost',
+        builder: (context, state) {
+          final token = state.pathParameters['id'] ?? '';
+          return FeedReelsScreen(initialPostId: decodeFeedShareId(token));
         },
       ),
 
@@ -719,6 +745,19 @@ class AppRouter {
           final encodedId = state.pathParameters['id'] ?? '0';
           final id = ApplicationUtils.decodeDriveId(encodedId);
           return CampusDriveDetailsScreen(driveId: id);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.campusCompanyDetails,
+        name: 'campusCompanyDetails',
+        builder: (context, state) {
+          final encodedId = state.pathParameters['id'] ?? '0';
+          final companyId = state.pathParameters['companyId'] ?? '0';
+          return CampusCompanyDetailsScreen(
+            driveId: encodedId,
+            companyId: companyId,
+          );
         },
       ),
 
