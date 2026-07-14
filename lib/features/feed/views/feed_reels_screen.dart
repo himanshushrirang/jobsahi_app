@@ -34,7 +34,7 @@ class FeedReelsScreen extends StatefulWidget {
 class _FeedReelsScreenState extends State<FeedReelsScreen> {
   late final PageController _pageController;
   int _current = 0;
-  bool _muted = true;
+  bool _muted = false;
   Timer? _viewTimer;
   bool _didApplyInitialPage = false;
   bool _requestedSharedPost = false;

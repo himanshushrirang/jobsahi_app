@@ -26,21 +26,38 @@ class FeedCommentsCubit extends Cubit<FeedCommentsState> {
     }
   }
 
-  Future<void> addComment(String commentText) async {
-    if (state is! FeedCommentsLoaded) return;
-    
-    final currentState = state as FeedCommentsLoaded;
-    if (commentText.trim().isEmpty) return;
+  /// Posts [commentText] and returns whether it reached the server, so the
+  /// caller only bumps the post's comment count on a real success.
+  Future<bool> addComment(String commentText) async {
+    final currentState = state;
+    if (currentState is! FeedCommentsLoaded) return false;
 
-    emit(currentState.copyWith(isAddingComment: true));
+    final text = commentText.trim();
+    if (text.isEmpty) return false;
+
+    emit(FeedCommentsLoaded(
+      comments: currentState.comments,
+      isAddingComment: true,
+    ));
 
     try {
-      await _repository.addComment(_postId, commentText);
+      await _repository.addComment(_postId, text);
       // Fetch fresh comments after adding to get the new comment with user details
       final newComments = await _repository.fetchComments(_postId);
-      emit(FeedCommentsLoaded(comments: newComments, isAddingComment: false));
+      emit(FeedCommentsLoaded(comments: newComments));
+      return true;
     } catch (e) {
-      emit(FeedCommentsError('Failed to add comment: $e'));
+      // Keep the loaded list on screen; only report that the post failed.
+      emit(FeedCommentsLoaded(
+        comments: currentState.comments,
+        addError: _messageFor(e),
+      ));
+      return false;
     }
+  }
+
+  String _messageFor(Object e) {
+    final raw = e is Exception ? e.toString() : 'Something went wrong';
+    return raw.replaceFirst('Exception: ', '');
   }
 }

@@ -331,46 +331,54 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<List<FeedComment>> fetchComments(String postId) async {
-    try {
-      final response = await _api.get(
-        AppConstants.feedCommentsEndpoint,
-        queryParameters: {
-          'post_id': postId,
-        },
-      );
+    final response = await _api.get(
+      AppConstants.feedCommentsEndpoint,
+      queryParameters: {
+        'post_id': postId,
+      },
+    );
 
-      final data = response.data;
+    final data = response.data;
 
-      if (data is Map<String, dynamic> && data['status'] == true) {
-        final commentsData = data['comments'];
-        if (commentsData is List) {
-          return commentsData
-              .map((e) => FeedComment.fromJson(e as Map<String, dynamic>))
-              .toList();
-        }
-      }
-
-      return [];
-    } catch (e) {
-      debugPrint('fetchComments error: $e');
-      return [];
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Invalid comments response');
     }
+
+    if (!_responseSuccess(data)) {
+      throw Exception(data['message']?.toString() ?? 'Failed to load comments');
+    }
+
+    final commentsData = data['comments'];
+
+    if (commentsData is! List) return [];
+
+    return commentsData
+        .whereType<Map<String, dynamic>>()
+        .map(FeedComment.fromJson)
+        .toList();
   }
 
   @override
   Future<void> addComment(String postId, String comment) async {
-    try {
-      final studentId = await _prefs.getUserId();
-      await _api.post(
-        AppConstants.addFeedCommentEndpoint,
-        data: {
-          'post_id': postId,
-          'student_id': studentId,
-          'comment': comment,
-        },
-      );
-    } catch (e) {
-      debugPrint('addComment error: $e');
+    final studentId = await _prefs.getUserId();
+
+    if (studentId == null || studentId.isEmpty) {
+      throw Exception('Please sign in again to post a comment');
+    }
+
+    final response = await _api.post(
+      AppConstants.addFeedCommentEndpoint,
+      data: {
+        'post_id': postId,
+        'student_id': studentId,
+        'comment': comment,
+      },
+    );
+
+    final data = response.data;
+
+    if (data is Map<String, dynamic> && !_responseSuccess(data)) {
+      throw Exception(data['message']?.toString() ?? 'Failed to add comment');
     }
   }
 
