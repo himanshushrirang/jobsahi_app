@@ -6,6 +6,7 @@ import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../core/extensions/localization_extension.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
@@ -112,12 +113,16 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           debugPrint("🔵 LoginScreen showing success and navigating to popup");
           debugPrint("🔵 AuthSuccess message: ${state.message}");
           debugPrint("🔵 AuthSuccess user: ${state.user}");
-          // Reset submitting state before navigation
           setState(() {
             _isSubmitting = false;
           });
-          // Use go instead of push to replace the route and prevent back navigation
-          // Pass return path to success popup if available
+
+          final mustReset = await AppPreferences.instance.mustResetPassword();
+          if (mustReset && context.mounted) {
+            context.go('${AppRoutes.changePassword}?required=true');
+            return;
+          }
+
           final returnPath = widget.returnPath;
           if (returnPath != null && returnPath.isNotEmpty) {
             context.go(

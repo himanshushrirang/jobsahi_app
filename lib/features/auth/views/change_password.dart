@@ -8,7 +8,9 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/extensions/localization_extension.dart';
 
 class ChangePasswordPage extends StatefulWidget {
-  const ChangePasswordPage({super.key});
+  final bool requiredOnboarding;
+
+  const ChangePasswordPage({super.key, this.requiredOnboarding = false});
 
   @override
   State<ChangePasswordPage> createState() => _ChangePasswordPageState();
@@ -429,6 +431,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
       if (!mounted) return;
 
       if (ok) {
+        await AppPreferences.instance.setMustResetPassword(false);
         _showSuccessDialog();
       } else {
         _showErrorDialog(message.isNotEmpty
@@ -469,10 +472,11 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
         actions: [
           TextButton(
             onPressed: () {
-              // Close the dialog first using the root navigator
               Navigator.of(context, rootNavigator: true).pop();
-              // Then return to previous page (Settings) if available,
-              // fallback to explicit Settings route on web if needed.
+              if (widget.requiredOnboarding) {
+                context.go(AppRoutes.profileBuilderStep1);
+                return;
+              }
               if (Navigator.of(context).canPop()) {
                 Navigator.of(context).pop();
               } else {

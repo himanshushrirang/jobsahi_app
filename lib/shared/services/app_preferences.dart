@@ -21,6 +21,7 @@ class AppPreferences {
   static const String _profileBuilderCompletedKey = 'profile_builder_completed';
   static const String _profileBuilderCompletedUserIdKey =
       'profile_builder_completed_user_id';
+  static const String _mustResetPasswordKey = 'must_reset_password';
 
   SharedPreferences? _prefs;
 
@@ -242,6 +243,7 @@ class AppPreferences {
     required String phone,
     String? role,
     String? refreshToken,
+    bool mustResetPassword = false,
   }) async {
     if (_prefs == null) await initialize();
 
@@ -255,10 +257,9 @@ class AppPreferences {
         role: role,
       ),
       setLoggedIn(true),
-      // Fresh login starts as incomplete until verified/submitted.
-      setProfileBuilderCompleted(false),
-      // New login session: allow notice popup again for this token/session.
       _prefs!.remove(_noticeShownTokenKey),
+      setMustResetPassword(mustResetPassword),
+      if (mustResetPassword) setProfileBuilderCompleted(false),
       if (refreshToken != null) storeRefreshToken(refreshToken),
     ]);
 
@@ -306,5 +307,15 @@ class AppPreferences {
     final token = await getToken();
     if (token == null || token.isEmpty) return false;
     return _prefs!.setString(_noticeShownTokenKey, token);
+  }
+
+  Future<bool> setMustResetPassword(bool value) async {
+    if (_prefs == null) await initialize();
+    return _prefs!.setBool(_mustResetPasswordKey, value);
+  }
+
+  Future<bool> mustResetPassword() async {
+    if (_prefs == null) await initialize();
+    return _prefs!.getBool(_mustResetPasswordKey) ?? false;
   }
 }

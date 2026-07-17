@@ -185,6 +185,7 @@ class AuthRepositoryImpl implements AuthRepository {
             name: user.name,
             phone: user.phone,
             role: user.role,
+            mustResetPassword: user.mustResetPassword,
           );
           _apiService.setAuthToken(loginResponse.token!);
           debugPrint(

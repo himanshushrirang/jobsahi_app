@@ -463,6 +463,7 @@ class User {
   final String? education;
   final List<String>? skills;
   final String? role;
+  final bool mustResetPassword;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
@@ -477,6 +478,7 @@ class User {
     this.education,
     this.skills,
     this.role,
+    this.mustResetPassword = false,
     this.createdAt,
     this.updatedAt,
   });
@@ -493,6 +495,9 @@ class User {
       education: json['education'],
       skills: json['skills'] != null ? List<String>.from(json['skills']) : null,
       role: json['role'],
+      mustResetPassword: json['must_reset_password'] == true ||
+          json['must_reset_password'] == 1 ||
+          json['must_reset_password'] == '1',
       createdAt: json['created_at'] != null
           ? DateTime.parse(json['created_at'])
           : null,
@@ -514,6 +519,7 @@ class User {
       'education': education,
       'skills': skills,
       'role': role,
+      'must_reset_password': mustResetPassword,
       'created_at': createdAt?.toIso8601String(),
       'updated_at': updatedAt?.toIso8601String(),
     };

@@ -417,7 +417,11 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.changePassword,
         name: 'changePassword',
-        builder: (context, state) => const ChangePasswordPage(),
+        builder: (context, state) {
+          final requiredOnboarding =
+              state.uri.queryParameters['required'] == 'true';
+          return ChangePasswordPage(requiredOnboarding: requiredOnboarding);
+        },
       ),
 
       // ==================== MAIN APP ROUTES WITH SHELL ROUTE ====================

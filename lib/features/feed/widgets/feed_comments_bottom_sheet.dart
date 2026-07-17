@@ -50,13 +50,24 @@ class _FeedCommentsBottomSheetState extends State<FeedCommentsBottomSheet> {
     super.dispose();
   }
 
-  void _submitComment() {
+  Future<void> _submitComment() async {
     final text = _commentController.text.trim();
-    if (text.isNotEmpty) {
-      context.read<FeedCommentsCubit>().addComment(text);
-      context.read<FeedBloc>().add(FeedRecordCommentEvent(widget.postId));
-      _commentController.clear();
-      FocusScope.of(context).unfocus();
+    if (text.isEmpty) return;
+
+    final cubit = context.read<FeedCommentsCubit>();
+    final feedBloc = context.read<FeedBloc>();
+
+    _commentController.clear();
+    FocusScope.of(context).unfocus();
+
+    final posted = await cubit.addComment(text);
+    if (!mounted) return;
+
+    if (posted) {
+      feedBloc.add(FeedRecordCommentEvent(widget.postId));
+    } else {
+      // Hand the text back so the user can retry without retyping.
+      _commentController.text = text;
     }
   }
 
@@ -240,59 +251,91 @@ class _FeedCommentsBottomSheetState extends State<FeedCommentsBottomSheet> {
           ),
           
           // Comment Input Box
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              color: Colors.white,
-              border: Border(
-                top: BorderSide(color: Colors.grey.shade200),
-              ),
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade100,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: TextField(
-                      controller: _commentController,
-                      decoration: const InputDecoration(
-                        hintText: 'Add a comment...',
-                        border: InputBorder.none,
-                        hintStyle: TextStyle(fontSize: 14, color: Colors.black45),
-                      ),
-                      textInputAction: TextInputAction.send,
-                      onSubmitted: (_) => _submitComment(),
-                    ),
+          BlocBuilder<FeedCommentsCubit, FeedCommentsState>(
+            builder: (context, state) {
+              final loaded = state is FeedCommentsLoaded ? state : null;
+              final isAdding = loaded?.isAddingComment ?? false;
+              final addError = loaded?.addError;
+
+              return Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  border: Border(
+                    top: BorderSide(color: Colors.grey.shade200),
                   ),
                 ),
-                const SizedBox(width: 8),
-                BlocBuilder<FeedCommentsCubit, FeedCommentsState>(
-                  builder: (context, state) {
-                    final isAdding = state is FeedCommentsLoaded && state.isAddingComment;
-                    return IconButton(
-                      onPressed: isAdding ? null : _submitComment,
-                      icon: isAdding
-                          ? const SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppConstants.primaryColor,
-                              ),
-                            )
-                          : const Icon(
-                              Icons.send_rounded,
-                              color: AppConstants.primaryColor,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (addError != null)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: Row(
+                          children: [
+                            const Icon(
+                              Icons.error_outline,
+                              color: Colors.redAccent,
+                              size: 16,
                             ),
-                    );
-                  },
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                addError,
+                                style: const TextStyle(
+                                  color: Colors.redAccent,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: BoxDecoration(
+                              color: Colors.grey.shade100,
+                              borderRadius: BorderRadius.circular(24),
+                            ),
+                            child: TextField(
+                              controller: _commentController,
+                              decoration: const InputDecoration(
+                                hintText: 'Add a comment...',
+                                border: InputBorder.none,
+                                hintStyle:
+                                    TextStyle(fontSize: 14, color: Colors.black45),
+                              ),
+                              textInputAction: TextInputAction.send,
+                              onSubmitted: (_) => _submitComment(),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        IconButton(
+                          onPressed: isAdding ? null : _submitComment,
+                          icon: isAdding
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: AppConstants.primaryColor,
+                                  ),
+                                )
+                              : const Icon(
+                                  Icons.send_rounded,
+                                  color: AppConstants.primaryColor,
+                                ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              );
+            },
           ),
         ],
       ),

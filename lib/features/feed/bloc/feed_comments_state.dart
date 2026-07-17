@@ -15,9 +15,14 @@ class FeedCommentsLoaded extends FeedCommentsState {
   final bool isAddingComment;
   final String? submitError;
 
+  /// Set when posting a comment failed. The already-loaded [comments] stay
+  /// visible; the sheet surfaces this once and then it is cleared.
+  final String? addError;
+
   const FeedCommentsLoaded({
     required this.comments,
     this.isAddingComment = false,
+<<<<<<< HEAD
     this.submitError,
   });
 
@@ -37,6 +42,13 @@ class FeedCommentsLoaded extends FeedCommentsState {
 
   @override
   List<Object?> get props => [comments, isAddingComment, submitError];
+=======
+    this.addError,
+  });
+
+  @override
+  List<Object?> get props => [comments, isAddingComment, addError];
+>>>>>>> b1411ddbf527092e0bcb609ed6b4ad07d570459d
 }
 
 class FeedCommentsError extends FeedCommentsState {
@@ -45,5 +57,5 @@ class FeedCommentsError extends FeedCommentsState {
   const FeedCommentsError(this.message);
 
   @override
-  List<Object> get props => [message];
+  List<Object?> get props => [message];
 }

@@ -10,6 +10,7 @@ import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import '../../../shared/services/app_preferences.dart';
 import '../../../core/extensions/localization_extension.dart';
 
 /// SplashScreen - The initial splash screen that users see when opening the app
@@ -163,8 +164,17 @@ class _SplashScreenViewState extends State<_SplashScreenView>
     return BlocListener<AuthBloc, AuthState>(
       listener: (context, state) async {
         if (state is AuthSuccess) {
-          // User is already logged in, start profile builder flow first
-          await _navigateWithMinimumDelay(context, AppRoutes.profileBuilderStep1);
+          final prefs = AppPreferences.instance;
+          await prefs.initialize();
+          if (await prefs.mustResetPassword()) {
+            await _navigateWithMinimumDelay(
+              context,
+              '${AppRoutes.changePassword}?required=true',
+            );
+            return;
+          }
+          // Let router redirect to profile builder or home based on completion
+          await _navigateWithMinimumDelay(context, AppRoutes.home);
         } else if (state is AuthInitial || state is AuthError) {
           // User is not logged in, check if they've seen onboarding
           final hasSeenOnboarding = await OnboardingService.instance

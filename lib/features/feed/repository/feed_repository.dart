@@ -337,6 +337,7 @@ class FeedRepositoryImpl implements FeedRepository {
 
   @override
   Future<List<FeedComment>> fetchComments(String postId) async {
+<<<<<<< HEAD
     try {
       final response = await _api.get(
         AppConstants.feedCommentsEndpoint,
@@ -361,20 +362,53 @@ class FeedRepositoryImpl implements FeedRepository {
     } catch (e) {
       debugPrint('fetchComments error: $e');
       rethrow;
+=======
+    final response = await _api.get(
+      AppConstants.feedCommentsEndpoint,
+      queryParameters: {
+        'post_id': postId,
+      },
+    );
+
+    final data = response.data;
+
+    if (data is! Map<String, dynamic>) {
+      throw Exception('Invalid comments response');
+>>>>>>> b1411ddbf527092e0bcb609ed6b4ad07d570459d
     }
+
+    if (!_responseSuccess(data)) {
+      throw Exception(data['message']?.toString() ?? 'Failed to load comments');
+    }
+
+    final commentsData = data['comments'];
+
+    if (commentsData is! List) return [];
+
+    return commentsData
+        .whereType<Map<String, dynamic>>()
+        .map(FeedComment.fromJson)
+        .toList();
   }
 
   @override
   Future<void> addComment(String postId, String comment) async {
     final studentId = await _prefs.getUserId();
+<<<<<<< HEAD
     if (studentId == null || studentId.isEmpty) {
       throw Exception('Please log in to comment');
+=======
+
+    if (studentId == null || studentId.isEmpty) {
+      throw Exception('Please sign in again to post a comment');
+>>>>>>> b1411ddbf527092e0bcb609ed6b4ad07d570459d
     }
 
     final response = await _api.post(
       AppConstants.addFeedCommentEndpoint,
       data: {
         'post_id': postId,
+<<<<<<< HEAD
         'feed_post_id': postId,
         'student_id': studentId,
         'comment': comment.trim(),
@@ -386,6 +420,17 @@ class FeedRepositoryImpl implements FeedRepository {
       throw Exception(
         data?['message']?.toString() ?? 'Failed to add comment',
       );
+=======
+        'student_id': studentId,
+        'comment': comment,
+      },
+    );
+
+    final data = response.data;
+
+    if (data is Map<String, dynamic> && !_responseSuccess(data)) {
+      throw Exception(data['message']?.toString() ?? 'Failed to add comment');
+>>>>>>> b1411ddbf527092e0bcb609ed6b4ad07d570459d
     }
   }
 
