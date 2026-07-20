@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../core/utils/login_identifier.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../shared/widgets/common/top_snackbar.dart';
@@ -70,7 +71,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         debugPrint("🔵 LoginScreen received state: ${state.runtimeType}");
 
         if (state is AuthLoading) {
@@ -647,14 +648,14 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Email field
+          // Email or Student ID field
           Align(
             alignment: Alignment.centerLeft,
             child: RichText(
-              text: TextSpan(
-                text: context.l10n.emailAddress,
-                style: const TextStyle(fontSize: 14, color: Color(0xFF144B75)),
-                children: const [
+              text: const TextSpan(
+                text: 'Email or Student ID',
+                style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
+                children: [
                   TextSpan(
                     text: ' *',
                     style: TextStyle(color: Colors.red),
@@ -667,7 +668,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _emailController,
             decoration: InputDecoration(
-              hintText: context.l10n.emailAddress,
+              hintText: 'Email or Student ID (e.g. 84-PY-26-0002)',
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -688,17 +689,14 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                 vertical: 16,
               ),
             ),
-            keyboardType: TextInputType.emailAddress,
+            keyboardType: TextInputType.text,
+            textCapitalization: TextCapitalization.characters,
             validator: (value) {
-              if (value == null || value.isEmpty) {
+              if (value == null || value.trim().isEmpty) {
                 return context.l10n.enterEmailAddressErr;
               }
-              // Email validation regex
-              final emailRegex = RegExp(
-                r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$',
-              );
-              if (!emailRegex.hasMatch(value)) {
-                return context.l10n.enterValidEmailAddressErr;
+              if (!LoginIdentifier.isValid(value)) {
+                return 'Enter a valid email or Student ID (e.g. 84-PY-26-0002)';
               }
               return null;
             },
@@ -802,10 +800,15 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                       // Dismiss keyboard instantly
                       FocusScope.of(context).unfocus();
                       if (_emailFormKey.currentState!.validate()) {
+                        final loginId = _emailController.text.trim();
+                        final normalizedLoginId =
+                            LoginIdentifier.isStudentId(loginId)
+                            ? loginId.replaceAll(RegExp(r'\s+'), '').toUpperCase()
+                            : loginId;
                         context.read<AuthBloc>().add(
                           LoginWithEmailEvent(
-                            email: _emailController.text,
-                            password: _passwordController.text,
+                            email: normalizedLoginId,
+                            password: _passwordController.text.trim(),
                           ),
                         );
                       }

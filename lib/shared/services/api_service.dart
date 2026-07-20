@@ -26,8 +26,6 @@ class ApiService {
     'student/get_feed_categories.php',
     'student/get_feed_comments.php',
     'student/get_saved_feed_posts.php',
-    'campus_drive/candidate/get_live_drives.php',
-    'campus_drive/candidate/get_live_drives_summary.php',
     'jobs/jobs.php',
     'banners/get_active.php',
     'courses/courses.php',

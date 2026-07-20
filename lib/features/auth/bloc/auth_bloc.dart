@@ -10,6 +10,7 @@ import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/inactivity_service.dart';
 import '../../../core/router/app_router.dart';
 import '../../../core/utils/network_error_helper.dart';
+import '../../../core/utils/login_identifier.dart';
 import '../views/success_popup.dart' as success_popup;
 
 /// Authentication BLoC
@@ -194,8 +195,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       emit(const AuthLoading());
 
-      if (!event.email.contains('@')) {
-        emit(const AuthError(message: 'Please enter a valid email address'));
+      final loginId = event.email.trim();
+      final normalizedLoginId = LoginIdentifier.isStudentId(loginId)
+          ? loginId.replaceAll(RegExp(r'\s+'), '').toUpperCase()
+          : loginId;
+
+      if (!LoginIdentifier.isValid(normalizedLoginId)) {
+        emit(const AuthError(
+          message: 'Please enter a valid email address or Student ID',
+        ));
         return;
       }
 
@@ -207,8 +215,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
 
       final response = await _authRepository.login(
-        email: event.email,
-        password: event.password,
+        email: normalizedLoginId,
+        password: event.password.trim(),
       );
 
       if (response.success) {
