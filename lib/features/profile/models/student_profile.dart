@@ -53,6 +53,7 @@ class StudentProfile {
   final Documents documents;
   final List<SocialLink> socialLinks; // ✅ Array of objects
   final AdditionalInfo additionalInfo;
+  final AcademicInfo academicInfo;
 
   StudentProfile({
     required this.profileId,
@@ -63,6 +64,7 @@ class StudentProfile {
     required this.documents,
     required this.socialLinks,
     required this.additionalInfo,
+    this.academicInfo = const AcademicInfo(),
   });
 
   factory StudentProfile.fromJson(Map<String, dynamic> json) {
@@ -83,8 +85,46 @@ class StudentProfile {
               .toList() ??
           [],
       additionalInfo: AdditionalInfo.fromJson(json['additional_info'] ?? {}),
+      academicInfo: AcademicInfo.fromJson(json['academic_info'] ?? {}),
     );
   }
+}
+
+class AcademicInfo {
+  final String? studentUniqueId;
+  final String department;
+  final String course;
+  final String batch;
+  final String section;
+  final String enrollmentNumber;
+
+  const AcademicInfo({
+    this.studentUniqueId,
+    this.department = '',
+    this.course = '',
+    this.batch = '',
+    this.section = '',
+    this.enrollmentNumber = '',
+  });
+
+  factory AcademicInfo.fromJson(Map<String, dynamic> json) {
+    return AcademicInfo(
+      studentUniqueId: json['student_unique_id']?.toString(),
+      department: json['department']?.toString() ?? '',
+      course: json['course']?.toString() ?? '',
+      batch: json['batch']?.toString() ?? '',
+      section: json['section']?.toString() ?? '',
+      enrollmentNumber: json['enrollment_number']?.toString() ?? '',
+    );
+  }
+
+  bool get hasData =>
+      (studentUniqueId ?? '').isNotEmpty ||
+      department.isNotEmpty ||
+      course.isNotEmpty ||
+      batch.isNotEmpty ||
+      section.isNotEmpty ||
+      enrollmentNumber.isNotEmpty;
 }
 
 class PersonalInfo {

@@ -4,7 +4,6 @@ import 'package:dio/dio.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/api_service.dart';
 import '../../../shared/utils/api_error_helper.dart';
-import '../../../shared/utils/api_error_helper.dart';
 
 /// Auth-specific API service
 /// Contains all authentication-related API methods

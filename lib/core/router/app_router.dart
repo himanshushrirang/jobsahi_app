@@ -175,7 +175,9 @@ class AppRouter {
       // If user is logged in, check for inactivity and forced password reset
       if (isLoggedIn && hasToken) {
         final mustReset = await appPrefs.mustResetPassword();
+        final passwordDeferred = await appPrefs.isPasswordResetDeferred();
         if (mustReset &&
+            !passwordDeferred &&
             path != AppRoutes.changePassword &&
             !path.startsWith('${AppRoutes.changePassword}?')) {
           debugPrint('🔐 Must reset password — redirecting to change password.');

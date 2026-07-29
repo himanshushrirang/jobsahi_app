@@ -119,7 +119,25 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
                   color: Colors.white,
                   border: Border(top: BorderSide(color: Colors.grey.shade200)),
                 ),
-                child: _buildSubmitButton(),
+                child: Column(
+                  children: [
+                    _buildSubmitButton(),
+                    if (widget.requiredOnboarding) ...[
+                      const SizedBox(height: 12),
+                      TextButton(
+                        onPressed: _isLoading ? null : _handleNotNow,
+                        child: Text(
+                          'Not Now',
+                          style: TextStyle(
+                            color: AppConstants.textSecondaryColor,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -383,6 +401,12 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
     );
   }
 
+  Future<void> _handleNotNow() async {
+    await AppPreferences.instance.setPasswordResetDeferred(true);
+    if (!mounted) return;
+    context.go(AppRoutes.profileBuilderStep1);
+  }
+
   Future<void> _handlePasswordChange() async {
     // Dismiss keyboard instantly
     FocusScope.of(context).unfocus();
@@ -432,6 +456,7 @@ class _ChangePasswordPageState extends State<ChangePasswordPage> {
 
       if (ok) {
         await AppPreferences.instance.setMustResetPassword(false);
+        await AppPreferences.instance.setPasswordResetDeferred(false);
         _showSuccessDialog();
       } else {
         _showErrorDialog(message.isNotEmpty
