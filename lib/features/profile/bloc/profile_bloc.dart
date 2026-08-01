@@ -75,6 +75,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     );
     on<SubmitProfileBuilderEvent>(_onSubmitProfileBuilder);
     on<InitializeProfileBuilderEvent>(_onInitializeProfileBuilder);
+    on<ResetProfileSessionEvent>(_onResetProfileSession);
     on<UpdateSelectedTradeEvent>(_onUpdateSelectedTrade);
     on<UpdateSelectedStateEvent>(_onUpdateSelectedState);
     on<UpdateSelectedCityEvent>(_onUpdateSelectedCity);
@@ -106,6 +107,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       // Initialize cache service
       await _cacheService.initialize();
+      final currentUserId = (await _appPreferences.getUserId())?.trim();
 
       // Check cache first (unless force refresh)
       Map<String, dynamic>? cachedData;
@@ -115,11 +117,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         final isCacheValid = await _cacheService.isCacheValid(
           maxAgeHours: 24,
           currentBaseUrl: AppConstants.baseUrl,
+          currentUserId: currentUserId,
         );
         debugPrint('🔵 [ProfileBloc] Cache valid check: $isCacheValid');
         debugPrint('🔵 [ProfileBloc] Current BaseUrl: ${AppConstants.baseUrl}');
         if (isCacheValid) {
-          cachedData = await _cacheService.getProfileData();
+          cachedData = await _cacheService.getProfileDataForUser(currentUserId);
           debugPrint(
             '🔵 [ProfileBloc] Cached data exists: ${cachedData != null && cachedData.isNotEmpty}',
           );
@@ -486,6 +489,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             resumeFileSize: resumeFileSize,
             resumeDownloadUrl: resumeDownloadUrl,
             baseUrl: AppConstants.baseUrl,
+            userId: currentUserId,
           );
           debugPrint('✅ [ProfileBloc] Profile data cached successfully');
         } else {
@@ -576,6 +580,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           resumeFileSize: resumeFileSize,
           resumeDownloadUrl: resumeDownloadUrl,
           baseUrl: AppConstants.baseUrl,
+          userId: currentUserId,
         );
       }
 
@@ -1139,6 +1144,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   /// Helper method to update cache from current state
   Future<void> _updateCacheFromState(ProfileDetailsLoaded state) async {
     try {
+      final currentUserId = (await _appPreferences.getUserId())?.trim();
       await _cacheService.storeProfileData(
         userProfile: state.userProfile,
         skills: state.skills,
@@ -1153,6 +1159,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         resumeFileSize: state.resumeFileSize,
         resumeDownloadUrl: state.resumeDownloadUrl,
         baseUrl: AppConstants.baseUrl,
+        userId: currentUserId,
       );
     } catch (e) {
       debugPrint('⚠️ [ProfileBloc] Failed to update cache: $e');
@@ -1970,32 +1977,49 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(current.copyWith(preferredLocality: event.preferredLocality));
   }
 
+  Future<void> _onResetProfileSession(
+    ResetProfileSessionEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    try {
+      await _cacheService.clearCache();
+      await _cacheService.clearProfileImageCache();
+    } catch (_) {}
+    emit(const ProfileInitial());
+  }
+
   Future<void> _onInitializeProfileBuilder(
     InitializeProfileBuilderEvent event,
     Emitter<ProfileState> emit,
   ) async {
     final currentState = state;
+    final currentUserId = (await _appPreferences.getUserId())?.trim();
 
     if (currentState is ProfileBuilderState && !event.force) {
-      final hasDraft =
-          currentState.name.trim().isNotEmpty ||
-          currentState.mobile.trim().isNotEmpty ||
-          currentState.skills.isNotEmpty ||
-          (currentState.education ?? '').trim().isNotEmpty ||
-          currentState.selectedRoles.isNotEmpty ||
-          (currentState.preferredCity ?? '').trim().isNotEmpty ||
-          (currentState.preferredLocality ?? '').trim().isNotEmpty;
-      if (hasDraft) return;
+      final sameUser = currentUserId != null &&
+          currentUserId.isNotEmpty &&
+          currentState.ownerUserId == currentUserId;
+      if (sameUser) {
+        final hasDraft =
+            currentState.name.trim().isNotEmpty ||
+            currentState.mobile.trim().isNotEmpty ||
+            currentState.skills.isNotEmpty ||
+            (currentState.education ?? '').trim().isNotEmpty ||
+            currentState.selectedRoles.isNotEmpty ||
+            (currentState.preferredCity ?? '').trim().isNotEmpty ||
+            (currentState.preferredLocality ?? '').trim().isNotEmpty;
+        if (hasDraft) return;
+      }
     }
 
     ProfileBuilderState? hydrated;
 
-    if (currentState is ProfileDetailsLoaded) {
+    if (!event.force && currentState is ProfileDetailsLoaded) {
       hydrated = _mapProfileDetailsToBuilderState(currentState);
-    } else {
+    } else if (!event.force) {
       try {
         await _cacheService.initialize();
-        final cached = await _cacheService.getProfileData();
+        final cached = await _cacheService.getProfileDataForUser(currentUserId);
         if (cached != null && cached.isNotEmpty) {
           hydrated = _mapCachedProfileToBuilderState(cached);
         }
@@ -2013,7 +2037,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     }
 
     if (hydrated != null) {
-      emit(hydrated);
+      emit(
+        hydrated.copyWith(
+          ownerUserId: currentUserId,
+        ),
+      );
     }
   }
 

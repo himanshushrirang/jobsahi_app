@@ -491,6 +491,13 @@ class InitializeProfileBuilderEvent extends ProfileEvent {
   List<Object?> get props => [force];
 }
 
+class ResetProfileSessionEvent extends ProfileEvent {
+  const ResetProfileSessionEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
 /// Personalize jobfeed events
 class UpdateSelectedTradeEvent extends ProfileEvent {
   final String trade;

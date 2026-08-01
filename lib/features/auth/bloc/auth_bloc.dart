@@ -197,7 +197,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
       final loginId = event.email.trim();
       final normalizedLoginId = LoginIdentifier.isStudentId(loginId)
-          ? loginId.replaceAll(RegExp(r'\s+'), '').toUpperCase()
+          ? LoginIdentifier.normalizeStudentId(loginId)
           : loginId;
 
       if (!LoginIdentifier.isValid(normalizedLoginId)) {

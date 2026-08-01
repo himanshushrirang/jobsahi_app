@@ -423,6 +423,7 @@ class ProfileBuilderState extends ProfileState {
   final String? instituteBatch;
   final String? instituteSection;
   final String? enrollmentNumber;
+  final String? ownerUserId;
 
   const ProfileBuilderState({
     this.name = '',
@@ -453,6 +454,7 @@ class ProfileBuilderState extends ProfileState {
     this.instituteBatch,
     this.instituteSection,
     this.enrollmentNumber,
+    this.ownerUserId,
   });
 
   @override
@@ -485,6 +487,7 @@ class ProfileBuilderState extends ProfileState {
     instituteBatch,
     instituteSection,
     enrollmentNumber,
+    ownerUserId,
   ];
 
   ProfileBuilderState copyWith({
@@ -516,6 +519,7 @@ class ProfileBuilderState extends ProfileState {
     String? instituteBatch,
     String? instituteSection,
     String? enrollmentNumber,
+    String? ownerUserId,
   }) {
     return ProfileBuilderState(
       name: name ?? this.name,
@@ -546,6 +550,7 @@ class ProfileBuilderState extends ProfileState {
       instituteBatch: instituteBatch ?? this.instituteBatch,
       instituteSection: instituteSection ?? this.instituteSection,
       enrollmentNumber: enrollmentNumber ?? this.enrollmentNumber,
+      ownerUserId: ownerUserId ?? this.ownerUserId,
     );
   }
 }

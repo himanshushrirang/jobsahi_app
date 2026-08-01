@@ -316,13 +316,27 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
   void initState() {
     super.initState();
     final bloc = context.read<ProfileBloc>();
-    final current = bloc.state;
-    bloc.add(const InitializeProfileBuilderEvent());
-    final initialName = current is ProfileBuilderState ? current.name : '';
-    _nameController = TextEditingController(text: initialName);
-    final initialMobile = current is ProfileBuilderState ? current.mobile : '';
+    bloc.add(const InitializeProfileBuilderEvent(force: true));
+    _nameController = TextEditingController();
+    _mobileController = TextEditingController();
+  }
 
-    _mobileController = TextEditingController(text: initialMobile);
+  void _syncControllers(ProfileBuilderState state) {
+    if (_nameController.text != state.name) {
+      _nameController.text = state.name;
+    }
+    if (_mobileController.text != state.mobile) {
+      _mobileController.text = state.mobile;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<ProfileBloc>().state;
+    if (state is ProfileBuilderState) {
+      _syncControllers(state);
+    }
   }
 
   @override
@@ -392,21 +406,8 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
               previous.name != current.name ||
               previous.mobile != current.mobile),
       listener: (context, state) {
-        if (state is! ProfileBuilderState) return;
-        final nextName = state.name;
-        final nextMobile = state.mobile;
-
-        if (_nameController.text.isEmpty && nextName.isNotEmpty) {
-          _nameController.value = TextEditingValue(
-            text: nextName,
-            selection: TextSelection.collapsed(offset: nextName.length),
-          );
-        }
-        if (_mobileController.text.isEmpty && nextMobile.isNotEmpty) {
-          _mobileController.value = TextEditingValue(
-            text: nextMobile,
-            selection: TextSelection.collapsed(offset: nextMobile.length),
-          );
+        if (state is ProfileBuilderState) {
+          _syncControllers(state);
         }
       },
       builder: (context, state) {

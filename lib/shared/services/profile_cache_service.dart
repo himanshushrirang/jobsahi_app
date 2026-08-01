@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// Service to cache profile data for offline use and performance
 class ProfileCacheService {
   static const String _profileDataKey = 'profile_data_cache';
+  static const String _cacheUserIdKey = 'profile_cache_user_id';
   static const String _cacheTimestampKey = 'profile_cache_timestamp';
   static const String _profileImageKey = 'profile_image_cache';
   static const String _profileImageTimestampKey =
@@ -43,6 +44,7 @@ class ProfileCacheService {
     int? resumeFileSize,
     String? resumeDownloadUrl,
     String? baseUrl,
+    String? userId,
   }) async {
     try {
       final prefs = await _getPrefs();
@@ -68,10 +70,36 @@ class ProfileCacheService {
         _cacheTimestampKey,
         DateTime.now().millisecondsSinceEpoch,
       );
+      if (userId != null && userId.trim().isNotEmpty) {
+        await prefs.setString(_cacheUserIdKey, userId.trim());
+      } else {
+        await prefs.remove(_cacheUserIdKey);
+      }
       return true;
     } catch (e) {
       debugPrint('Error storing profile cache: $e');
       return false;
+    }
+  }
+
+  /// Get cached profile data only when it belongs to the current user.
+  Future<Map<String, dynamic>?> getProfileDataForUser(String? userId) async {
+    try {
+      final prefs = await _getPrefs();
+      final cachedUserId = prefs.getString(_cacheUserIdKey);
+      final normalizedUserId = userId?.trim();
+      if (normalizedUserId == null || normalizedUserId.isEmpty) {
+        return null;
+      }
+      if (cachedUserId == null ||
+          cachedUserId.isEmpty ||
+          cachedUserId != normalizedUserId) {
+        return null;
+      }
+      return getProfileData();
+    } catch (e) {
+      debugPrint('Error getting profile cache for user: $e');
+      return null;
     }
   }
 
@@ -100,10 +128,11 @@ class ProfileCacheService {
     }
   }
 
-  /// Check if cache is valid (less than specified hours old and same baseUrl)
+  /// Check if cache is valid (less than specified hours old, same baseUrl, same user)
   Future<bool> isCacheValid({
     int maxAgeHours = 24,
     String? currentBaseUrl,
+    String? currentUserId,
   }) async {
     try {
       final timestamp = await getCacheTimestamp();
@@ -115,6 +144,17 @@ class ProfileCacheService {
 
       // Check if cache is expired
       if (difference.inHours >= maxAgeHours) {
+        return false;
+      }
+
+      final prefs = await _getPrefs();
+      final cachedUserId = prefs.getString(_cacheUserIdKey);
+      final normalizedUserId = currentUserId?.trim();
+      if (normalizedUserId != null &&
+          normalizedUserId.isNotEmpty &&
+          (cachedUserId == null ||
+              cachedUserId.isEmpty ||
+              cachedUserId != normalizedUserId)) {
         return false;
       }
 
@@ -142,6 +182,7 @@ class ProfileCacheService {
       final prefs = await _getPrefs();
       await prefs.remove(_profileDataKey);
       await prefs.remove(_cacheTimestampKey);
+      await prefs.remove(_cacheUserIdKey);
       return true;
     } catch (e) {
       debugPrint('Error clearing profile cache: $e');

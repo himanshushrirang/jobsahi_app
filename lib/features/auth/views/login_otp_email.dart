@@ -668,7 +668,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _emailController,
             decoration: InputDecoration(
-              hintText: 'Email or Student ID (e.g. 84-PY-26-0002)',
+              hintText: 'Email or Student ID (e.g. 24CS260001)',
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -696,7 +696,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                 return context.l10n.enterEmailAddressErr;
               }
               if (!LoginIdentifier.isValid(value)) {
-                return 'Enter a valid email or Student ID (e.g. 84-PY-26-0002)';
+                return 'Enter a valid email or Student ID (e.g. 24CS260001)';
               }
               return null;
             },
