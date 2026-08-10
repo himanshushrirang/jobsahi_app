@@ -303,6 +303,10 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
   bool _showValidationErrors = false;
   late final TextEditingController _nameController;
   late final TextEditingController _mobileController;
+  late final TextEditingController _customSkillController;
+  late final TextEditingController _customEducationController;
+  bool _isOtherSkillSelected = false;
+  bool _isOtherEducationSelected = false;
   bool _hadKeyboard = false;
 
   @override
@@ -316,12 +320,16 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     final initialMobile = current is ProfileBuilderState ? current.mobile : '';
 
     _mobileController = TextEditingController(text: initialMobile);
+    _customSkillController = TextEditingController();
+    _customEducationController = TextEditingController();
   }
 
   @override
   void dispose() {
     _nameController.dispose();
     _mobileController.dispose();
+    _customSkillController.dispose();
+    _customEducationController.dispose();
 
     super.dispose();
   }
@@ -420,6 +428,32 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
         final dob = builderState.dateOfBirth;
         final skills = builderState.skills;
         final mobile = builderState.mobile.trim();
+
+        final isEduCustom = _isOtherEducationSelected ||
+            (education != null && education.trim().isNotEmpty && !AppConstants.educationList.contains(education));
+
+        if (isEduCustom &&
+            education != null &&
+            education != 'Other' &&
+            education.trim().isNotEmpty &&
+            _customEducationController.text != education) {
+          _customEducationController.text = education;
+        }
+
+        final hasOtherSkill = _isOtherSkillSelected ||
+            skills.contains('Other') ||
+            skills.any((s) => !AppConstants.skillsList.contains(s));
+
+        final customSkillText = skills.firstWhere(
+          (s) => !AppConstants.skillsList.contains(s) && s != 'Other',
+          orElse: () => '',
+        );
+
+        if (hasOtherSkill &&
+            customSkillText.isNotEmpty &&
+            _customSkillController.text != customSkillText) {
+          _customSkillController.text = customSkillText;
+        }
 
         final canContinue =
             name.isNotEmpty &&
@@ -723,6 +757,29 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                   ),
                                 ),
                               ),
+                              if (isEduCustom) ...[
+                                const SizedBox(height: 10),
+                                TextField(
+                                  controller: _customEducationController,
+                                  textCapitalization: TextCapitalization.words,
+                                  decoration: InputDecoration(
+                                    labelText: 'शिक्षा दर्ज करें / Enter Education',
+                                    hintText: 'e.g. B.Sc Electronics',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppConstants.smallBorderRadius,
+                                      ),
+                                    ),
+                                  ),
+                                  onChanged: (val) {
+                                    context.read<ProfileBloc>().add(
+                                      UpdateProfileBuilderEducationEvent(
+                                        education: val.trim().isNotEmpty ? val.trim() : 'Other',
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
 
                               const SizedBox(height: 12),
                               Text(
@@ -765,6 +822,37 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                   ),
                                 ),
                               ),
+                               if (hasOtherSkill) ...[
+                                 const SizedBox(height: 10),
+                                 TextField(
+                                   controller: _customSkillController,
+                                   textCapitalization: TextCapitalization.words,
+                                   decoration: InputDecoration(
+                                     labelText: 'कौशल का नाम दर्ज करें / Enter Skill',
+                                     hintText: 'e.g. AutoCAD / CNC Operating',
+                                     border: OutlineInputBorder(
+                                       borderRadius: BorderRadius.circular(
+                                         AppConstants.smallBorderRadius,
+                                       ),
+                                     ),
+                                   ),
+                                   onChanged: (val) {
+                                     final text = val.trim();
+                                     final currentSkills = List<String>.from(skills);
+                                     currentSkills.removeWhere(
+                                       (s) => !AppConstants.skillsList.contains(s) || s == 'Other',
+                                     );
+                                     if (text.isNotEmpty) {
+                                       currentSkills.add(text);
+                                     } else {
+                                       currentSkills.add('Other');
+                                     }
+                                     context.read<ProfileBloc>().add(
+                                       UpdateProfileBuilderSkillsEvent(skills: currentSkills),
+                                     );
+                                   },
+                                 ),
+                               ],
                             ],
                           ),
                         ),
@@ -886,41 +974,137 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                           itemCount: filteredSkills.length,
                           itemBuilder: (context, index) {
                             final skillName = filteredSkills[index];
-                            final isChecked = currentSelected.contains(skillName);
-                            return CheckboxListTile(
-                              title: Text(
-                                skillName,
-                                style: TextStyle(
-                                  color: AppConstants.textPrimaryColor,
-                                  fontWeight:
-                                      isChecked ? FontWeight.bold : FontWeight.normal,
+                            final isChecked = skillName == 'Other'
+                                ? (_isOtherSkillSelected ||
+                                    currentSelected.contains('Other') ||
+                                    currentSelected.any((s) => !AppConstants.skillsList.contains(s)))
+                                : currentSelected.contains(skillName);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                CheckboxListTile(
+                                  title: Text(
+                                    skillName,
+                                    style: TextStyle(
+                                      color: AppConstants.textPrimaryColor,
+                                      fontWeight:
+                                          isChecked ? FontWeight.bold : FontWeight.normal,
+                                    ),
+                                  ),
+                                  value: isChecked,
+                                  activeColor: AppConstants.secondaryColor,
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  onChanged: (bool? val) {
+                                    final isSelected = val ?? false;
+                                    setModalState(() {});
+                                    if (skillName == 'Other') {
+                                      setState(() {
+                                        _isOtherSkillSelected = isSelected;
+                                        if (!isSelected) {
+                                          _customSkillController.clear();
+                                        }
+                                      });
+                                      if (isSelected) {
+                                        final customText = _customSkillController.text.trim();
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderSkillsEvent(
+                                            skills: [customText.isNotEmpty ? customText : 'Other'],
+                                          ),
+                                        );
+                                      } else {
+                                        context.read<ProfileBloc>().add(
+                                          const UpdateProfileBuilderSkillsEvent(skills: []),
+                                        );
+                                      }
+                                    } else {
+                                      if (isSelected) {
+                                        setState(() {
+                                          _isOtherSkillSelected = false;
+                                          _customSkillController.clear();
+                                        });
+                                        final updatedSkills = List<String>.from(currentSelected);
+                                        updatedSkills.removeWhere(
+                                          (s) => !AppConstants.skillsList.contains(s) || s == 'Other',
+                                        );
+                                        if (updatedSkills.length >= 5) {
+                                          ScaffoldMessenger.of(context).showSnackBar(
+                                            const SnackBar(
+                                              content: Text(
+                                                'अधिकतम 5 कौशल चुन सकते हैं (Max 5 skills allowed)',
+                                              ),
+                                              duration: Duration(seconds: 2),
+                                            ),
+                                          );
+                                          return;
+                                        }
+                                        updatedSkills.add(skillName);
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderSkillsEvent(skills: updatedSkills),
+                                        );
+                                      } else {
+                                        final updatedSkills = List<String>.from(currentSelected);
+                                        updatedSkills.remove(skillName);
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderSkillsEvent(skills: updatedSkills),
+                                        );
+                                      }
+                                    }
+                                  },
                                 ),
-                              ),
-                              value: isChecked,
-                              activeColor: AppConstants.secondaryColor,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              onChanged: (bool? val) {
-                                if (val == true) {
-                                  if (currentSelected.length >= 5) {
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'अधिकतम 5 कौशल चुन सकते हैं (Max 5 skills allowed)',
+                                if (skillName == 'Other' && isChecked) ...[
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            autofocus: true,
+                                            controller: _customSkillController,
+                                            textCapitalization: TextCapitalization.words,
+                                            decoration: InputDecoration(
+                                              labelText: 'कौशल का नाम दर्ज करें / Enter Skill',
+                                              hintText: 'e.g. AutoCAD / CNC Operating',
+                                              prefixIcon: const Icon(Icons.build_outlined),
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            onChanged: (val) {
+                                              final text = val.trim();
+                                              context.read<ProfileBloc>().add(
+                                                UpdateProfileBuilderSkillsEvent(
+                                                  skills: [text.isNotEmpty ? text : 'Other'],
+                                                ),
+                                              );
+                                              setModalState(() {});
+                                            },
+                                            onSubmitted: (_) => Navigator.pop(context),
+                                          ),
                                         ),
-                                        duration: Duration(seconds: 2),
-                                      ),
-                                    );
-                                    return;
-                                  }
-                                  context.read<ProfileBloc>().add(
-                                    AddProfileBuilderSkillEvent(skill: skillName),
-                                  );
-                                } else {
-                                  context.read<ProfileBloc>().add(
-                                    RemoveProfileBuilderSkillEvent(skill: skillName),
-                                  );
-                                }
-                              },
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppConstants.secondaryColor,
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                          onPressed: () => Navigator.pop(context),
+                                          child: const Text(
+                                            'Done',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
                             );
                           },
                         ),
@@ -1037,27 +1221,118 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                           itemCount: filteredEducation.length,
                           itemBuilder: (context, index) {
                             final eduName = filteredEducation[index];
-                            final isChecked = currentSelected == eduName;
-                            return ListTile(
-                              title: Text(
-                                eduName,
-                                style: TextStyle(
-                                  color: AppConstants.textPrimaryColor,
-                                  fontWeight:
-                                      isChecked ? FontWeight.bold : FontWeight.normal,
-                                ),
-                              ),
-                              trailing: isChecked
-                                  ? const Icon(Icons.check, color: AppConstants.secondaryColor)
-                                  : null,
-                              onTap: () {
-                                context.read<ProfileBloc>().add(
-                                  UpdateProfileBuilderEducationEvent(
-                                    education: isChecked ? '' : eduName,
+                            final isChecked = eduName == 'Other'
+                                ? (_isOtherEducationSelected ||
+                                    currentSelected == 'Other' ||
+                                    (currentSelected != null &&
+                                        currentSelected.isNotEmpty &&
+                                        !AppConstants.educationList.contains(currentSelected)))
+                                : currentSelected == eduName;
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                ListTile(
+                                  title: Text(
+                                    eduName,
+                                    style: TextStyle(
+                                      color: AppConstants.textPrimaryColor,
+                                      fontWeight:
+                                          isChecked ? FontWeight.bold : FontWeight.normal,
+                                    ),
                                   ),
-                                );
-                                Navigator.pop(context);
-                              },
+                                  trailing: isChecked
+                                      ? const Icon(Icons.check, color: AppConstants.secondaryColor)
+                                      : null,
+                                  onTap: () {
+                                    if (eduName == 'Other') {
+                                      setModalState(() {
+                                        _isOtherEducationSelected = !isChecked;
+                                        if (isChecked) {
+                                          _customEducationController.clear();
+                                        }
+                                      });
+                                      setState(() {
+                                        _isOtherEducationSelected = !isChecked;
+                                        if (isChecked) {
+                                          _customEducationController.clear();
+                                        }
+                                      });
+                                      final customText = _customEducationController.text.trim();
+                                      context.read<ProfileBloc>().add(
+                                        UpdateProfileBuilderEducationEvent(
+                                          education: isChecked
+                                              ? ''
+                                              : (customText.isNotEmpty ? customText : 'Other'),
+                                        ),
+                                      );
+                                    } else {
+                                      setState(() {
+                                        _isOtherEducationSelected = false;
+                                        _customEducationController.clear();
+                                      });
+                                      context.read<ProfileBloc>().add(
+                                        UpdateProfileBuilderEducationEvent(
+                                          education: isChecked ? '' : eduName,
+                                        ),
+                                      );
+                                      Navigator.pop(context);
+                                    }
+                                  },
+                                ),
+                                if (eduName == 'Other' && isChecked) ...[
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            autofocus: true,
+                                            controller: _customEducationController,
+                                            textCapitalization: TextCapitalization.words,
+                                            decoration: InputDecoration(
+                                              labelText: 'शिक्षा दर्ज करें / Enter Education',
+                                              hintText: 'e.g. B.Sc Electronics',
+                                              prefixIcon: const Icon(Icons.school_outlined),
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            onChanged: (val) {
+                                              final text = val.trim();
+                                              context.read<ProfileBloc>().add(
+                                                UpdateProfileBuilderEducationEvent(
+                                                  education: text.isNotEmpty ? text : 'Other',
+                                                ),
+                                              );
+                                              setModalState(() {});
+                                            },
+                                            onSubmitted: (_) => Navigator.pop(context),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppConstants.secondaryColor,
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                          onPressed: () => Navigator.pop(context),
+                                          child: const Text(
+                                            'Done',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
                             );
                           },
                         ),
@@ -1097,6 +1372,8 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
   final TextEditingController _companyController = TextEditingController();
   final TextEditingController _designationController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
+  final TextEditingController _customRoleController = TextEditingController();
+  bool _isOtherRoleSelected = false;
 
   @override
   void initState() {
@@ -1123,6 +1400,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
     _companyController.dispose();
     _designationController.dispose();
     _fromDateController.dispose();
+    _customRoleController.dispose();
     super.dispose();
   }
 
@@ -1189,6 +1467,7 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
     'Machine Operator',
     'Electrician',
     'Computer Science',
+    'Other',
   ];
 
   void _showRoleSelectionSheet(BuildContext context) {
@@ -1271,27 +1550,124 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                           itemCount: filteredRoles.length,
                           itemBuilder: (context, index) {
                             final roleName = filteredRoles[index];
-                            final isChecked = currentSelected.contains(roleName);
-                            return CheckboxListTile(
-                              title: Text(
-                                roleName,
-                                style: TextStyle(
-                                  color: AppConstants.textPrimaryColor,
-                                  fontWeight:
-                                      isChecked ? FontWeight.bold : FontWeight.normal,
-                                ),
-                              ),
-                              value: isChecked,
-                              activeColor: AppConstants.secondaryColor,
-                              controlAffinity: ListTileControlAffinity.leading,
-                              onChanged: (bool? val) {
-                                context.read<ProfileBloc>().add(
-                                  ToggleProfileBuilderRoleEvent(
-                                    role: roleName,
-                                    isSelected: val ?? false,
+                            final isChecked = roleName == 'Other'
+                                ? (_isOtherRoleSelected ||
+                                    currentSelected.contains('Other') ||
+                                    currentSelected.any((r) => !_roles.contains(r)))
+                                : currentSelected.contains(roleName);
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                CheckboxListTile(
+                                  title: Text(
+                                    roleName,
+                                    style: TextStyle(
+                                      color: AppConstants.textPrimaryColor,
+                                      fontWeight:
+                                          isChecked ? FontWeight.bold : FontWeight.normal,
+                                    ),
                                   ),
-                                );
-                              },
+                                  value: isChecked,
+                                  activeColor: AppConstants.secondaryColor,
+                                  controlAffinity: ListTileControlAffinity.leading,
+                                  onChanged: (bool? val) {
+                                    final isSelected = val ?? false;
+                                    setModalState(() {});
+                                    if (roleName == 'Other') {
+                                      setState(() {
+                                        _isOtherRoleSelected = isSelected;
+                                        if (!isSelected) {
+                                          _customRoleController.clear();
+                                        }
+                                      });
+                                      if (isSelected) {
+                                        final customText = _customRoleController.text.trim();
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderRolesEvent(
+                                            roles: [customText.isNotEmpty ? customText : 'Other'],
+                                          ),
+                                        );
+                                      } else {
+                                        context.read<ProfileBloc>().add(
+                                          const UpdateProfileBuilderRolesEvent(roles: []),
+                                        );
+                                      }
+                                    } else {
+                                      if (isSelected) {
+                                        setState(() {
+                                          _isOtherRoleSelected = false;
+                                          _customRoleController.clear();
+                                        });
+                                        final updatedRoles = List<String>.from(currentSelected);
+                                        updatedRoles.removeWhere((r) => !_roles.contains(r) || r == 'Other');
+                                        updatedRoles.add(roleName);
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderRolesEvent(roles: updatedRoles),
+                                        );
+                                      } else {
+                                        final updatedRoles = List<String>.from(currentSelected);
+                                        updatedRoles.remove(roleName);
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderRolesEvent(roles: updatedRoles),
+                                        );
+                                      }
+                                    }
+                                  },
+                                ),
+                                if (roleName == 'Other' && isChecked) ...[
+                                  Padding(
+                                    padding: const EdgeInsets.only(left: 16, right: 16, bottom: 12),
+                                    child: Row(
+                                      children: [
+                                        Expanded(
+                                          child: TextField(
+                                            autofocus: true,
+                                            controller: _customRoleController,
+                                            textCapitalization: TextCapitalization.words,
+                                            decoration: InputDecoration(
+                                              labelText: 'भूमिका का नाम दर्ज करें / Enter Role',
+                                              hintText: 'e.g. Fitter / Quality Engineer',
+                                              prefixIcon: const Icon(Icons.work_outline),
+                                              contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                              border: OutlineInputBorder(
+                                                borderRadius: BorderRadius.circular(10),
+                                              ),
+                                            ),
+                                            onChanged: (val) {
+                                              final text = val.trim();
+                                              context.read<ProfileBloc>().add(
+                                                UpdateProfileBuilderRolesEvent(
+                                                  roles: [text.isNotEmpty ? text : 'Other'],
+                                                ),
+                                              );
+                                              setModalState(() {});
+                                            },
+                                            onSubmitted: (_) => Navigator.pop(context),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 8),
+                                        ElevatedButton(
+                                          style: ElevatedButton.styleFrom(
+                                            backgroundColor: AppConstants.secondaryColor,
+                                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius: BorderRadius.circular(10),
+                                            ),
+                                          ),
+                                          onPressed: () => Navigator.pop(context),
+                                          child: const Text(
+                                            'Done',
+                                            style: TextStyle(
+                                              color: Colors.white,
+                                              fontWeight: FontWeight.bold,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ],
                             );
                           },
                         ),
@@ -1365,6 +1741,21 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
         final companyName = (builderState.companyName ?? '').trim();
         final designation = (builderState.jobTitle ?? '').trim();
         final fromDate = (builderState.yearsOfExperience ?? '').trim();
+
+        final hasOtherRole = _isOtherRoleSelected ||
+            roles.contains('Other') ||
+            roles.any((r) => !_roles.contains(r));
+
+        final customRoleText = roles.firstWhere(
+          (r) => !_roles.contains(r) && r != 'Other',
+          orElse: () => '',
+        );
+
+        if (hasOtherRole &&
+            customRoleText.isNotEmpty &&
+            _customRoleController.text != customRoleText) {
+          _customRoleController.text = customRoleText;
+        }
 
         final isExperienced = exp == 'Experienced' || exp == 'अनुभवी' || exp == 'अनुभवी (Experienced)';
         final title = exp == null
@@ -1599,6 +1990,36 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                       ),
                                     ),
                                   ),
+                                  if (hasOtherRole) ...[
+                                    const SizedBox(height: 12),
+                                    TextField(
+                                      controller: _customRoleController,
+                                      textCapitalization: TextCapitalization.words,
+                                      decoration: InputDecoration(
+                                        labelText: 'भूमिका का नाम दर्ज करें / Enter Role',
+                                        hintText: 'e.g. Fitter / Quality Engineer',
+                                        prefixIcon: const Icon(Icons.work_outline),
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.smallBorderRadius,
+                                          ),
+                                        ),
+                                      ),
+                                      onChanged: (val) {
+                                        final text = val.trim();
+                                        final currentRoles = List<String>.from(roles);
+                                        currentRoles.removeWhere((r) => !_roles.contains(r) || r == 'Other');
+                                        if (text.isNotEmpty) {
+                                          currentRoles.add(text);
+                                        } else {
+                                          currentRoles.add('Other');
+                                        }
+                                        context.read<ProfileBloc>().add(
+                                          UpdateProfileBuilderRolesEvent(roles: currentRoles),
+                                        );
+                                      },
+                                    ),
+                                  ],
                                   // No separate error text - handled via InputDecorator errorText
 
                                 // ✅ 4. MODERN RESUME UPLOAD
@@ -1814,10 +2235,22 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
     'Gurgaon': ['DLF Phase 3', 'Sector 14', 'Udyog Vihar'],
   };
 
+  final TextEditingController _customCityController = TextEditingController();
+  final TextEditingController _customLocalityController = TextEditingController();
+  bool _isOtherCitySelected = false;
+  bool _isOtherLocalitySelected = false;
+
   @override
   void initState() {
     super.initState();
     context.read<ProfileBloc>().add(const InitializeProfileBuilderEvent());
+  }
+
+  @override
+  void dispose() {
+    _customCityController.dispose();
+    _customLocalityController.dispose();
+    super.dispose();
   }
 
   Future<void> _toggleCurrentLocation(bool enabled) async {
@@ -1941,30 +2374,57 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
         final selectedLocality = builderState.preferredLocality;
         final isSubmitting = builderState.isSubmitting;
 
-        final canContinue = selectedCity != null && selectedLocality != null;
+        final sortedCities = [..._cities]..sort();
+        final cityItems = [...sortedCities, 'Other'];
 
-        final cityItems = [
-          ..._cities,
-          if (selectedCity != null &&
-              selectedCity.trim().isNotEmpty &&
-              !_cities.contains(selectedCity)) ...[
-            selectedCity,
-          ],
-        ]..sort();
+        final isCityCustom = _isOtherCitySelected ||
+            (selectedCity != null &&
+                selectedCity.trim().isNotEmpty &&
+                !_cities.contains(selectedCity));
 
-        final localitiesForCity =
-            selectedCity != null && selectedCity.trim().isNotEmpty
+        final currentCityDropdownValue = isCityCustom
+            ? 'Other'
+            : ((selectedCity != null && _cities.contains(selectedCity))
+                ? selectedCity
+                : null);
+
+        if (isCityCustom &&
+            selectedCity != null &&
+            selectedCity != 'Other' &&
+            selectedCity.trim().isNotEmpty &&
+            _customCityController.text != selectedCity) {
+          _customCityController.text = selectedCity;
+        }
+
+        final predefinedLocalities = selectedCity != null && selectedCity.trim().isNotEmpty
             ? (_localitiesByCity[selectedCity] ?? const <String>[])
             : const <String>[];
+        final sortedLocalities = [...predefinedLocalities]..sort();
+        final localityItems = [...sortedLocalities, 'Other'];
 
-        final localityItems = [
-          ...localitiesForCity,
-          if (selectedLocality != null &&
-              selectedLocality.trim().isNotEmpty &&
-              !localitiesForCity.contains(selectedLocality)) ...[
-            selectedLocality,
-          ],
-        ]..sort();
+        final isLocalityCustom = _isOtherLocalitySelected ||
+            (selectedLocality != null &&
+                selectedLocality.trim().isNotEmpty &&
+                !predefinedLocalities.contains(selectedLocality));
+
+        final currentLocalityDropdownValue = isLocalityCustom
+            ? 'Other'
+            : ((selectedLocality != null && predefinedLocalities.contains(selectedLocality))
+                ? selectedLocality
+                : null);
+
+        if (isLocalityCustom &&
+            selectedLocality != null &&
+            selectedLocality != 'Other' &&
+            selectedLocality.trim().isNotEmpty &&
+            _customLocalityController.text != selectedLocality) {
+          _customLocalityController.text = selectedLocality;
+        }
+
+        final canContinue = selectedCity != null &&
+            selectedCity.trim().isNotEmpty &&
+            selectedLocality != null &&
+            selectedLocality.trim().isNotEmpty;
 
         return WillPopScope(
           onWillPop: () async {
@@ -1991,153 +2451,221 @@ class _ProfileBuilderStep3BodyState extends State<_ProfileBuilderStep3Body> {
                         child: MainCardContainer(
                           title: "आपकी पसंदीदा लोकेशन",
                           subtitle: "शहर और एरिया चुनें",
-                          content: Column(
-                            crossAxisAlignment: CrossAxisAlignment.stretch,
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 12,
-                                  vertical: 10,
-                                ),
-                                decoration: BoxDecoration(
-                                  border: Border.all(
-                                    color: AppConstants.borderColor.withValues(
-                                      alpha: 0.6,
+                          content: SingleChildScrollView(
+                            padding: const EdgeInsets.only(bottom: 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 10,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    border: Border.all(
+                                      color: AppConstants.borderColor.withValues(
+                                        alpha: 0.6,
+                                      ),
+                                    ),
+                                    borderRadius: BorderRadius.circular(
+                                      AppConstants.smallBorderRadius,
                                     ),
                                   ),
-                                  borderRadius: BorderRadius.circular(
-                                    AppConstants.smallBorderRadius,
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.my_location,
+                                        color: AppConstants.primaryColor,
+                                        size: 18,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          AppConstants.useCurrentLocation,
+                                          style: const TextStyle(
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      Switch(
+                                        value: _useCurrentLocation,
+                                        onChanged: _detectingLocation
+                                            ? null
+                                            : (v) => _toggleCurrentLocation(v),
+                                        activeColor: AppConstants.secondaryColor,
+                                      ),
+                                    ],
                                   ),
                                 ),
-                                child: Row(
-                                  children: [
-                                    Icon(
-                                      Icons.my_location,
-                                      color: AppConstants.primaryColor,
-                                      size: 18,
+                                if (_detectingLocation) ...[
+                                  const SizedBox(height: 10),
+                                  Row(
+                                    children: const [
+                                      SizedBox(
+                                        width: 16,
+                                        height: 16,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                        ),
+                                      ),
+                                      SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          'आपकी लोकेशन पता की जा रही है...',
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ] else if (_useCurrentLocation &&
+                                    (_detectedCity != null ||
+                                        _detectedLocality != null ||
+                                        _detectedDisplay != null)) ...[
+                                  const SizedBox(height: 10),
+                                  // Best-effort human readable preview for user
+                                  Text(
+                                    'मिली लोकेशन: ${[_detectedLocality, _detectedCity].whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty).join(', ')}',
+                                    style: const TextStyle(
+                                      color: AppConstants.textSecondaryColor,
                                     ),
-                                    const SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        AppConstants.useCurrentLocation,
-                                        style: const TextStyle(
-                                          fontWeight: FontWeight.w600,
+                                  ),
+                                ],
+                                const SizedBox(height: 16),
+                                DropdownButtonFormField<String>(
+                                  value: currentCityDropdownValue,
+                                  decoration: InputDecoration(
+                                    labelText: 'पसंदीदा शहर',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppConstants.smallBorderRadius,
+                                      ),
+                                    ),
+                                  ),
+                                  items: cityItems
+                                      .map(
+                                        (c) => DropdownMenuItem(
+                                          value: c,
+                                          child: Text(c),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged: _useCurrentLocation
+                                      ? null
+                                      : (value) {
+                                          if (value == null) return;
+                                          if (value == 'Other') {
+                                            setState(() {
+                                              _isOtherCitySelected = true;
+                                            });
+                                            context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderPreferredCityEvent(
+                                                preferredCity: _customCityController.text.trim(),
+                                              ),
+                                            );
+                                          } else {
+                                            setState(() {
+                                              _isOtherCitySelected = false;
+                                              _customCityController.clear();
+                                            });
+                                            context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderPreferredCityEvent(
+                                                preferredCity: value,
+                                              ),
+                                            );
+                                          }
+                                        },
+                                ),
+                                if (isCityCustom && !_useCurrentLocation) ...[
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _customCityController,
+                                    decoration: InputDecoration(
+                                      labelText: 'शहर का नाम दर्ज करें / Enter City Name',
+                                      hintText: 'e.g. Manjhabur',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConstants.smallBorderRadius,
                                         ),
                                       ),
                                     ),
-                                    Switch(
-                                      value: _useCurrentLocation,
-                                      onChanged: _detectingLocation
-                                          ? null
-                                          : (v) => _toggleCurrentLocation(v),
-                                      activeColor: AppConstants.secondaryColor,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (_detectingLocation) ...[
-                                const SizedBox(height: 10),
-                                Row(
-                                  children: const [
-                                    SizedBox(
-                                      width: 16,
-                                      height: 16,
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                      ),
-                                    ),
-                                    SizedBox(width: 10),
-                                    Expanded(
-                                      child: Text(
-                                        'आपकी लोकेशन पता की जा रही है...',
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ] else if (_useCurrentLocation &&
-                                  (_detectedCity != null ||
-                                      _detectedLocality != null ||
-                                      _detectedDisplay != null)) ...[
-                                const SizedBox(height: 10),
-                                // Best-effort human readable preview for user
-                                Text(
-                                  'मिली लोकेशन: ${[_detectedLocality, _detectedCity].whereType<String>().map((e) => e.trim()).where((e) => e.isNotEmpty).join(', ')}',
-                                  style: const TextStyle(
-                                    color: AppConstants.textSecondaryColor,
+                                    onChanged: (val) {
+                                      context.read<ProfileBloc>().add(
+                                        UpdateProfileBuilderPreferredCityEvent(
+                                          preferredCity: val.trim(),
+                                        ),
+                                      );
+                                    },
                                   ),
+                                ],
+                                const SizedBox(height: 16),
+                                DropdownButtonFormField<String>(
+                                  value: currentLocalityDropdownValue,
+                                  decoration: InputDecoration(
+                                    labelText: 'पसंदीदा क्षेत्र',
+                                    border: OutlineInputBorder(
+                                      borderRadius: BorderRadius.circular(
+                                        AppConstants.smallBorderRadius,
+                                      ),
+                                    ),
+                                  ),
+                                  items: localityItems
+                                      .map(
+                                        (l) => DropdownMenuItem(
+                                          value: l,
+                                          child: Text(l),
+                                        ),
+                                      )
+                                      .toList(),
+                                  onChanged:
+                                      _useCurrentLocation || selectedCity == null || selectedCity.trim().isEmpty
+                                      ? null
+                                      : (value) {
+                                          if (value == null) return;
+                                          if (value == 'Other') {
+                                            setState(() {
+                                              _isOtherLocalitySelected = true;
+                                            });
+                                            context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderPreferredLocalityEvent(
+                                                preferredLocality: _customLocalityController.text.trim(),
+                                              ),
+                                            );
+                                          } else {
+                                            setState(() {
+                                              _isOtherLocalitySelected = false;
+                                              _customLocalityController.clear();
+                                            });
+                                            context.read<ProfileBloc>().add(
+                                              UpdateProfileBuilderPreferredLocalityEvent(
+                                                preferredLocality: value,
+                                              ),
+                                            );
+                                          }
+                                        },
                                 ),
+                                if (isLocalityCustom && !_useCurrentLocation) ...[
+                                  const SizedBox(height: 12),
+                                  TextField(
+                                    controller: _customLocalityController,
+                                    decoration: InputDecoration(
+                                      labelText: 'क्षेत्र का नाम दर्ज करें / Enter Area Name',
+                                      hintText: 'e.g. Behrai',
+                                      border: OutlineInputBorder(
+                                        borderRadius: BorderRadius.circular(
+                                          AppConstants.smallBorderRadius,
+                                        ),
+                                      ),
+                                    ),
+                                    onChanged: (val) {
+                                      context.read<ProfileBloc>().add(
+                                        UpdateProfileBuilderPreferredLocalityEvent(
+                                          preferredLocality: val.trim(),
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
                               ],
-                              const SizedBox(height: 16),
-                              DropdownButtonFormField<String>(
-                                value:
-                                    selectedCity != null &&
-                                        selectedCity.trim().isNotEmpty
-                                    ? selectedCity
-                                    : null,
-                                decoration: InputDecoration(
-                                  labelText: 'पसंदीदा शहर',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppConstants.smallBorderRadius,
-                                    ),
-                                  ),
-                                ),
-                                items: cityItems
-                                    .map(
-                                      (c) => DropdownMenuItem(
-                                        value: c,
-                                        child: Text(c),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged: _useCurrentLocation
-                                    ? null
-                                    : (value) {
-                                        if (value == null) return;
-                                        context.read<ProfileBloc>().add(
-                                          UpdateProfileBuilderPreferredCityEvent(
-                                            preferredCity: value,
-                                          ),
-                                        );
-                                      },
-                              ),
-                              const SizedBox(height: 16),
-                              DropdownButtonFormField<String>(
-                                value:
-                                    selectedLocality != null &&
-                                        selectedLocality.trim().isNotEmpty
-                                    ? selectedLocality
-                                    : null,
-                                decoration: InputDecoration(
-                                  labelText: 'पसंदीदा क्षेत्र',
-                                  border: OutlineInputBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      AppConstants.smallBorderRadius,
-                                    ),
-                                  ),
-                                ),
-                                items: localityItems
-                                    .map(
-                                      (l) => DropdownMenuItem(
-                                        value: l,
-                                        child: Text(l),
-                                      ),
-                                    )
-                                    .toList(),
-                                onChanged:
-                                    _useCurrentLocation || selectedCity == null
-                                    ? null
-                                    : (value) {
-                                        if (value == null) return;
-                                        context.read<ProfileBloc>().add(
-                                          UpdateProfileBuilderPreferredLocalityEvent(
-                                            preferredLocality: value,
-                                          ),
-                                        );
-                                      },
-                              ),
-                              const Spacer(),
-                            ],
+                            ),
                           ),
                           actions: NextButton(
                             onPressed: canContinue && !isSubmitting

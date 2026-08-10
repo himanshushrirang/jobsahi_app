@@ -70,7 +70,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         debugPrint("🔵 LoginScreen received state: ${state.runtimeType}");
 
         if (state is AuthLoading) {

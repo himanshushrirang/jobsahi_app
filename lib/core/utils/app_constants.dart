@@ -229,9 +229,9 @@ class AppConstants {
   /// Must be the directory that contains `auth/`, `jobs/`, etc. (almost always ends with `/api/`).
   /// If you use only `https://jobsahi.com/` (no `api`), requests hit the public site and every
   /// endpoint returns HTML — the app will show generic errors instead of real API messages.
-  // static const String baseUrl = 'https://jobsahi.com/api/';
-  static const String baseUrl =
-      'https://magenta-buffalo-115920.hostingersite.com/new_api/';
+  static const String baseUrl = 'https://jobsahi.com/api/';
+  // static const String baseUrl =
+  //     'https://magenta-buffalo-115920.hostingersite.com/new_api/';
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';
@@ -450,12 +450,15 @@ class AppConstants {
     'Email Writing',
     'Presentation Skills',
     'Problem Solving',
+    'Other',
   ];
 
   /// List of education qualifications for selection
   static const List<String> educationList = [
     'Engineering (B.E. / B.Tech)',
     'Polytechnic / Diploma',
+    'ITI (Industrial Training Institute)',
+    'ITI',
     'BCA (Bachelor of Computer Applications)',
     'MCA (Master of Computer Applications)',
     'B.Sc. (Bachelor of Science)',
@@ -468,5 +471,6 @@ class AppConstants {
     'Management & Business (BBA / BMS)',
     '12th (Intermediate)',
     '10th (High School / Matriculation)',
+    'Other',
   ];
 }

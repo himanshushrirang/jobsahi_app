@@ -64,7 +64,7 @@ class CampusDriveState extends Equatable {
     this.previousPage = 1,
     this.loadingPage,
     this.cachedPages = const {},
-    this.sortAscending = true,
+    this.sortAscending = false,
   });
 
   CampusDriveState copyWith({

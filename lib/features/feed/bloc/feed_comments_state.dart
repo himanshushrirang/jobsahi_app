@@ -22,14 +22,15 @@ class FeedCommentsLoaded extends FeedCommentsState {
   const FeedCommentsLoaded({
     required this.comments,
     this.isAddingComment = false,
-<<<<<<< HEAD
     this.submitError,
+    this.addError,
   });
 
   FeedCommentsLoaded copyWith({
     List<FeedComment>? comments,
     bool? isAddingComment,
     String? submitError,
+    String? addError,
     bool clearSubmitError = false,
   }) {
     return FeedCommentsLoaded(
@@ -37,18 +38,12 @@ class FeedCommentsLoaded extends FeedCommentsState {
       isAddingComment: isAddingComment ?? this.isAddingComment,
       submitError:
           clearSubmitError ? null : (submitError ?? this.submitError),
+      addError: addError ?? this.addError,
     );
   }
 
   @override
-  List<Object?> get props => [comments, isAddingComment, submitError];
-=======
-    this.addError,
-  });
-
-  @override
-  List<Object?> get props => [comments, isAddingComment, addError];
->>>>>>> b1411ddbf527092e0bcb609ed6b4ad07d570459d
+  List<Object?> get props => [comments, isAddingComment, submitError, addError];
 }
 
 class FeedCommentsError extends FeedCommentsState {

@@ -54,6 +54,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<ToggleProfileBuilderLanguageEvent>(_onToggleProfileBuilderLanguage);
     on<AddProfileBuilderSkillEvent>(_onAddProfileBuilderSkill);
     on<RemoveProfileBuilderSkillEvent>(_onRemoveProfileBuilderSkill);
+    on<UpdateProfileBuilderSkillsEvent>(_onUpdateProfileBuilderSkills);
     on<UpdateProfileBuilderEducationEvent>(_onUpdateProfileBuilderEducation);
     on<UpdateProfileBuilderExperienceLevelEvent>(
       _onUpdateProfileBuilderExperienceLevel,
@@ -64,6 +65,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
 
     on<UpdateProfileBuilderResumeEvent>(_onUpdateProfileBuilderResume);
     on<ToggleProfileBuilderRoleEvent>(_onToggleProfileBuilderRole);
+    on<UpdateProfileBuilderRolesEvent>(_onUpdateProfileBuilderRoles);
     on<UpdateProfileBuilderCompanyTypeEvent>(
       _onUpdateProfileBuilderCompanyType,
     );
@@ -1805,6 +1807,16 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(current.copyWith(skills: updated));
   }
 
+  void _onUpdateProfileBuilderSkills(
+    UpdateProfileBuilderSkillsEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(skills: event.skills));
+  }
+
   void _onUpdateProfileBuilderEducation(
     UpdateProfileBuilderEducationEvent event,
     Emitter<ProfileState> emit,
@@ -1900,6 +1912,16 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       updated.remove(event.role);
     }
     emit(current.copyWith(selectedRoles: updated));
+  }
+
+  void _onUpdateProfileBuilderRoles(
+    UpdateProfileBuilderRolesEvent event,
+    Emitter<ProfileState> emit,
+  ) {
+    final current = state is ProfileBuilderState
+        ? state as ProfileBuilderState
+        : const ProfileBuilderState();
+    emit(current.copyWith(selectedRoles: event.roles));
   }
 
   void _onUpdateProfileBuilderCompanyType(

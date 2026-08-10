@@ -79,10 +79,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
       
       final result = await _repository.getLiveDrives(page: 1, limit: 5);
       final drives = result['drives'] as List;
-      final drivesList = _sortDrives(
-        List<CampusDrive>.from(drives),
-        state.sortAscending,
-      );
+      final drivesList = List<CampusDrive>.from(drives);
       
       // Safe int conversion
       int _toInt(dynamic value) {
@@ -149,10 +146,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         lastDateFilter: event.lastDateFilter ?? state.lastDateFilter,
       );
       final drives = result['drives'] as List;
-      final drivesList = _sortDrives(
-        List<CampusDrive>.from(drives),
-        state.sortAscending,
-      );
+      final drivesList = List<CampusDrive>.from(drives);
       
       // Safe int conversion
       int _toInt(dynamic value) {
@@ -201,10 +195,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         lastDateFilter: event.lastDate,
       );
       final drives = result['drives'] as List;
-      final drivesList = _sortDrives(
-        drives.cast<CampusDrive>(),
-        state.sortAscending,
-      );
+      final drivesList = List<CampusDrive>.from(drives);
       
       // Safe int conversion
       int _toInt(dynamic value) {
@@ -298,10 +289,7 @@ class CampusDriveBloc extends Bloc<CampusDriveEvent, CampusDriveState> {
         lastDateFilter: state.lastDateFilter,
       );
       final drives = result['drives'] as List;
-      final drivesList = _sortDrives(
-        drives.cast<CampusDrive>(),
-        state.sortAscending,
-      );
+      final drivesList = List<CampusDrive>.from(drives);
 
       // Safe int conversion
       int _toInt(dynamic value) {

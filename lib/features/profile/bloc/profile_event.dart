@@ -382,6 +382,14 @@ class RemoveProfileBuilderSkillEvent extends ProfileEvent {
   List<Object?> get props => [skill];
 }
 
+class UpdateProfileBuilderSkillsEvent extends ProfileEvent {
+  final List<String> skills;
+  const UpdateProfileBuilderSkillsEvent({required this.skills});
+
+  @override
+  List<Object?> get props => [skills];
+}
+
 class UpdateProfileBuilderEducationEvent extends ProfileEvent {
   final String education;
   const UpdateProfileBuilderEducationEvent({required this.education});
@@ -410,6 +418,14 @@ class ToggleProfileBuilderRoleEvent extends ProfileEvent {
 
   @override
   List<Object?> get props => [role, isSelected];
+}
+
+class UpdateProfileBuilderRolesEvent extends ProfileEvent {
+  final List<String> roles;
+  const UpdateProfileBuilderRolesEvent({required this.roles});
+
+  @override
+  List<Object?> get props => [roles];
 }
 
 class UpdateProfileBuilderCompanyTypeEvent extends ProfileEvent {
