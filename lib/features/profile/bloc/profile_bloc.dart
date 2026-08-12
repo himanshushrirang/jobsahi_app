@@ -77,6 +77,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     );
     on<SubmitProfileBuilderEvent>(_onSubmitProfileBuilder);
     on<InitializeProfileBuilderEvent>(_onInitializeProfileBuilder);
+    on<ResetProfileSessionEvent>(_onResetProfileSession);
     on<UpdateSelectedTradeEvent>(_onUpdateSelectedTrade);
     on<UpdateSelectedStateEvent>(_onUpdateSelectedState);
     on<UpdateSelectedCityEvent>(_onUpdateSelectedCity);
@@ -108,6 +109,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       // Initialize cache service
       await _cacheService.initialize();
+      final currentUserId = (await _appPreferences.getUserId())?.trim();
 
       // Check cache first (unless force refresh)
       Map<String, dynamic>? cachedData;
@@ -117,11 +119,12 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         final isCacheValid = await _cacheService.isCacheValid(
           maxAgeHours: 24,
           currentBaseUrl: AppConstants.baseUrl,
+          currentUserId: currentUserId,
         );
         debugPrint('🔵 [ProfileBloc] Cache valid check: $isCacheValid');
         debugPrint('🔵 [ProfileBloc] Current BaseUrl: ${AppConstants.baseUrl}');
         if (isCacheValid) {
-          cachedData = await _cacheService.getProfileData();
+          cachedData = await _cacheService.getProfileDataForUser(currentUserId);
           debugPrint(
             '🔵 [ProfileBloc] Cached data exists: ${cachedData != null && cachedData.isNotEmpty}',
           );
@@ -451,6 +454,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             'socialLinks': socialLinksList
                 .map((l) => {'title': l.title, 'profile_url': l.profileUrl})
                 .toList(),
+            'studentUniqueId': profile.academicInfo.studentUniqueId,
+            'department': profile.academicInfo.department,
+            'course': profile.academicInfo.course,
+            'batch': profile.academicInfo.batch,
+            'section': profile.academicInfo.section,
+            'enrollmentNumber': profile.academicInfo.enrollmentNumber,
+            'cgpa': education.isNotEmpty ? education.first['cgpa'] : null,
           };
 
           jobPreferences = {
@@ -481,6 +491,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             resumeFileSize: resumeFileSize,
             resumeDownloadUrl: resumeDownloadUrl,
             baseUrl: AppConstants.baseUrl,
+            userId: currentUserId,
           );
           debugPrint('✅ [ProfileBloc] Profile data cached successfully');
         } else {
@@ -518,6 +529,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         'certificates': false,
         'contact': false,
         'general_info': false,
+        'academic_info': true,
         'social': false,
       };
 
@@ -570,6 +582,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           resumeFileSize: resumeFileSize,
           resumeDownloadUrl: resumeDownloadUrl,
           baseUrl: AppConstants.baseUrl,
+          userId: currentUserId,
         );
       }
 
@@ -820,6 +833,26 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       updatedProfile['bio'] = null;
     }
 
+    var updatedEducation =
+        List<Map<String, dynamic>>.from(currentState.education);
+    if (event.cgpa != null) {
+      final cgpaValue = event.cgpa!.trim();
+      updatedProfile['cgpa'] = cgpaValue.isNotEmpty ? cgpaValue : null;
+      if (updatedEducation.isEmpty) {
+        updatedEducation = [
+          {
+            'qualification': '',
+            'institution': '',
+            'year': '',
+            'cgpa': cgpaValue.isNotEmpty ? cgpaValue : null,
+          },
+        ];
+      } else {
+        updatedEducation[0] = Map<String, dynamic>.from(updatedEducation[0])
+          ..['cgpa'] = cgpaValue.isNotEmpty ? cgpaValue : null;
+      }
+    }
+
     // Debug: Verify values are correct
     debugPrint('🔵 [ProfileBloc] Updating profile header:');
     debugPrint('   name: ${updatedProfile['name']}');
@@ -827,10 +860,14 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     debugPrint('   phone: ${updatedProfile['phone']}');
     debugPrint('   location: ${updatedProfile['location']}');
     debugPrint('   bio: ${updatedProfile['bio']}');
+    debugPrint('   cgpa: ${updatedProfile['cgpa']}');
 
     await _applyLocationCoordinates(updatedProfile);
 
-    final updatedState = currentState.copyWith(userProfile: updatedProfile);
+    final updatedState = currentState.copyWith(
+      userProfile: updatedProfile,
+      education: updatedEducation,
+    );
     await _syncProfileWithServer(updatedState, emit, source: 'profile_header');
   }
 
@@ -1109,6 +1146,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   /// Helper method to update cache from current state
   Future<void> _updateCacheFromState(ProfileDetailsLoaded state) async {
     try {
+      final currentUserId = (await _appPreferences.getUserId())?.trim();
       await _cacheService.storeProfileData(
         userProfile: state.userProfile,
         skills: state.skills,
@@ -1123,6 +1161,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         resumeFileSize: state.resumeFileSize,
         resumeDownloadUrl: state.resumeDownloadUrl,
         baseUrl: AppConstants.baseUrl,
+        userId: currentUserId,
       );
     } catch (e) {
       debugPrint('⚠️ [ProfileBloc] Failed to update cache: $e');
@@ -1960,32 +1999,49 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(current.copyWith(preferredLocality: event.preferredLocality));
   }
 
+  Future<void> _onResetProfileSession(
+    ResetProfileSessionEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    try {
+      await _cacheService.clearCache();
+      await _cacheService.clearProfileImageCache();
+    } catch (_) {}
+    emit(const ProfileInitial());
+  }
+
   Future<void> _onInitializeProfileBuilder(
     InitializeProfileBuilderEvent event,
     Emitter<ProfileState> emit,
   ) async {
     final currentState = state;
+    final currentUserId = (await _appPreferences.getUserId())?.trim();
 
     if (currentState is ProfileBuilderState && !event.force) {
-      final hasDraft =
-          currentState.name.trim().isNotEmpty ||
-          currentState.mobile.trim().isNotEmpty ||
-          currentState.skills.isNotEmpty ||
-          (currentState.education ?? '').trim().isNotEmpty ||
-          currentState.selectedRoles.isNotEmpty ||
-          (currentState.preferredCity ?? '').trim().isNotEmpty ||
-          (currentState.preferredLocality ?? '').trim().isNotEmpty;
-      if (hasDraft) return;
+      final sameUser = currentUserId != null &&
+          currentUserId.isNotEmpty &&
+          currentState.ownerUserId == currentUserId;
+      if (sameUser) {
+        final hasDraft =
+            currentState.name.trim().isNotEmpty ||
+            currentState.mobile.trim().isNotEmpty ||
+            currentState.skills.isNotEmpty ||
+            (currentState.education ?? '').trim().isNotEmpty ||
+            currentState.selectedRoles.isNotEmpty ||
+            (currentState.preferredCity ?? '').trim().isNotEmpty ||
+            (currentState.preferredLocality ?? '').trim().isNotEmpty;
+        if (hasDraft) return;
+      }
     }
 
     ProfileBuilderState? hydrated;
 
-    if (currentState is ProfileDetailsLoaded) {
+    if (!event.force && currentState is ProfileDetailsLoaded) {
       hydrated = _mapProfileDetailsToBuilderState(currentState);
-    } else {
+    } else if (!event.force) {
       try {
         await _cacheService.initialize();
-        final cached = await _cacheService.getProfileData();
+        final cached = await _cacheService.getProfileDataForUser(currentUserId);
         if (cached != null && cached.isNotEmpty) {
           hydrated = _mapCachedProfileToBuilderState(cached);
         }
@@ -2003,7 +2059,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     }
 
     if (hydrated != null) {
-      emit(hydrated);
+      emit(
+        hydrated.copyWith(
+          ownerUserId: currentUserId,
+        ),
+      );
     }
   }
 
@@ -2033,7 +2093,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     } catch (_) {}
 
     final tradeRaw = (userProfile['trade']?.toString() ?? '').trim();
-    final roles = _normalizeStringList(tradeRaw);
+    final deptName = (userProfile['department']?.toString() ?? '').trim();
+    final courseName = (userProfile['course']?.toString() ?? '').trim();
+    final roles = deptName.isNotEmpty
+        ? [deptName]
+        : _normalizeStringList(tradeRaw);
 
     final firstExp = details.experience.isNotEmpty
         ? details.experience.first
@@ -2047,6 +2111,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
             firstExp != null ? firstExp['description'] : null,
           );
 
+    final educationFromDetails = details.education.isNotEmpty
+        ? (details.education.first['qualification']?.toString() ?? '').trim()
+        : null;
+
     return ProfileBuilderState(
       name: (userProfile['name']?.toString() ?? '').trim(),
       mobile: (userProfile['phone']?.toString() ?? '').trim(),
@@ -2054,9 +2122,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       dateOfBirth: dob,
       languages: _normalizeStringList(userProfile['languages']),
       skills: details.skills,
-      education: details.education.isNotEmpty
-          ? (details.education.first['qualification']?.toString() ?? '').trim()
-          : null,
+      education: courseName.isNotEmpty
+          ? courseName
+          : (educationFromDetails?.isNotEmpty == true
+              ? educationFromDetails
+              : null),
       experienceLevel: details.experience.isNotEmpty
           ? 'Experienced'
           : 'Fresher',
@@ -2067,6 +2137,21 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       jobTitle: firstExp?['position']?.toString(),
       yearsOfExperience: years,
       resumeFileName: details.resumeFileName,
+      resumeDownloadUrl: _resolveAssetUrl(details.resumeDownloadUrl),
+      studentUniqueId: userProfile['studentUniqueId']?.toString(),
+      instituteDepartment: deptName.isNotEmpty ? deptName : null,
+      instituteCourse: courseName.isNotEmpty ? courseName : null,
+      instituteBatch: (userProfile['batch']?.toString() ?? '').trim().isNotEmpty
+          ? userProfile['batch'].toString().trim()
+          : null,
+      instituteSection:
+          (userProfile['section']?.toString() ?? '').trim().isNotEmpty
+              ? userProfile['section'].toString().trim()
+              : null,
+      enrollmentNumber:
+          (userProfile['enrollmentNumber']?.toString() ?? '').trim().isNotEmpty
+              ? userProfile['enrollmentNumber'].toString().trim()
+              : null,
       isSubmitting: false,
       submitSuccess: false,
       submitError: null,
@@ -2085,6 +2170,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       cached['experience'] ?? [],
     );
     final resumeFileName = cached['resumeFileName']?.toString();
+    final resumeDownloadUrl = cached['resumeDownloadUrl']?.toString();
 
     final details = ProfileDetailsLoaded(
       userProfile: userProfile,
@@ -2095,6 +2181,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       sectionExpansionStates: const {},
       certificates: const [],
       resumeFileName: resumeFileName,
+      resumeDownloadUrl: resumeDownloadUrl,
       resumeFileSize: 0,
     );
     return _mapProfileDetailsToBuilderState(details);
@@ -2121,6 +2208,10 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         ? firstExp?.startDate
         : _extractYearsOfExperience(firstExp?.description);
 
+    final academic = profile.academicInfo;
+    final courseName = academic.course.trim();
+    final deptName = academic.department.trim();
+
     return ProfileBuilderState(
       name: profile.personalInfo.userName.trim(),
       mobile: profile.personalInfo.phoneNumber.trim(),
@@ -2130,13 +2221,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       dateOfBirth: dob,
       languages: profile.professionalInfo.languages,
       skills: profile.professionalInfo.skills,
-      education: profile.professionalInfo.education.isNotEmpty
-          ? profile.professionalInfo.education.first.qualification.trim()
-          : null,
+      education: courseName.isNotEmpty
+          ? courseName
+          : (profile.professionalInfo.education.isNotEmpty
+              ? profile.professionalInfo.education.first.qualification.trim()
+              : null),
       experienceLevel: profile.professionalInfo.experience.isNotEmpty
           ? 'Experienced'
           : 'Fresher',
-      selectedRoles: _normalizeStringList(profile.professionalInfo.trade),
+      selectedRoles: deptName.isNotEmpty
+          ? [deptName]
+          : _normalizeStringList(profile.professionalInfo.trade),
       preferredCity: locationParts.isNotEmpty ? locationParts.first : null,
       preferredLocality: locationParts.length > 1 ? locationParts[1] : null,
       companyName: firstExp?.companyName,
@@ -2144,6 +2239,15 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       yearsOfExperience: years,
       resumeFileName: (profile.documents.resume?.isNotEmpty ?? false)
           ? profile.documents.resume!.split('/').last
+          : null,
+      resumeDownloadUrl: _resolveAssetUrl(profile.documents.resume),
+      studentUniqueId: academic.studentUniqueId,
+      instituteDepartment: deptName.isNotEmpty ? deptName : null,
+      instituteCourse: courseName.isNotEmpty ? courseName : null,
+      instituteBatch: academic.batch.trim().isNotEmpty ? academic.batch.trim() : null,
+      instituteSection: academic.section.trim().isNotEmpty ? academic.section.trim() : null,
+      enrollmentNumber: academic.enrollmentNumber.trim().isNotEmpty
+          ? academic.enrollmentNumber.trim()
           : null,
       isSubmitting: false,
       submitSuccess: false,
@@ -2156,6 +2260,20 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     if (raw.isEmpty) return null;
     final match = RegExp(r'(\d+(\.\d+)?)').firstMatch(raw);
     return match?.group(1);
+  }
+
+  String? _resolveAssetUrl(String? path) {
+    if (path == null || path.trim().isEmpty) return null;
+    final value = path.trim();
+    if (value.startsWith('http://') || value.startsWith('https://')) {
+      return value;
+    }
+    final apiBase = AppConstants.baseUrl;
+    final root = apiBase.endsWith('/api/')
+        ? apiBase.substring(0, apiBase.length - 5)
+        : apiBase.replaceAll(RegExp(r'/api/?$'), '');
+    final normalizedRoot = root.endsWith('/') ? root : '$root/';
+    return '${normalizedRoot}${value.replaceFirst(RegExp(r'^/'), '')}';
   }
 
   String? _validateProfileBuilder(ProfileBuilderState state) {

@@ -924,9 +924,19 @@ class _EnhancedProfileDetailsViewState
     final locationController = TextEditingController(
       text: state.userProfile['location']?.toString() ?? '',
     );
+    final enrollmentController = TextEditingController(
+      text: state.userProfile['enrollmentNumber']?.toString() ?? '',
+    );
+    final cgpaFromEducation = state.education.isNotEmpty
+        ? state.education.first['cgpa']?.toString() ?? ''
+        : '';
+    final cgpaController = TextEditingController(
+      text: (state.userProfile['cgpa']?.toString() ?? cgpaFromEducation).trim(),
+    );
     final bioController = TextEditingController(
       text: state.userProfile['bio']?.toString() ?? '',
     );
+    String? currentResumeFileName = state.resumeFileName;
     final formKey = GlobalKey<FormState>();
 
     showModalBottomSheet(
@@ -949,6 +959,7 @@ class _EnhancedProfileDetailsViewState
             final currentEmail = emailController.text.trim();
             final currentPhone = phoneController.text.trim();
             final currentLocation = locationController.text.trim();
+            final currentCgpa = cgpaController.text.trim();
             final currentBio = bioController.text.trim();
             final initialName = (state.userProfile['name']?.toString() ?? '')
                 .trim();
@@ -958,6 +969,9 @@ class _EnhancedProfileDetailsViewState
                 .trim();
             final initialLocation =
                 (state.userProfile['location']?.toString() ?? '').trim();
+            final initialCgpa =
+                (state.userProfile['cgpa']?.toString() ?? cgpaFromEducation)
+                    .trim();
             final initialBio = (state.userProfile['bio']?.toString() ?? '')
                 .trim();
             final hasChanges =
@@ -965,6 +979,7 @@ class _EnhancedProfileDetailsViewState
                 currentEmail != initialEmail ||
                 currentPhone != initialPhone ||
                 currentLocation != initialLocation ||
+                currentCgpa != initialCgpa ||
                 currentBio != initialBio;
 
             // Add listeners to trigger rebuilds when text changes
@@ -973,11 +988,13 @@ class _EnhancedProfileDetailsViewState
               emailController.removeListener(() {});
               phoneController.removeListener(() {});
               locationController.removeListener(() {});
+              cgpaController.removeListener(() {});
               bioController.removeListener(() {});
               nameController.addListener(() => setModalState(() {}));
               emailController.addListener(() => setModalState(() {}));
               phoneController.addListener(() => setModalState(() {}));
               locationController.addListener(() => setModalState(() {}));
+              cgpaController.addListener(() => setModalState(() {}));
               bioController.addListener(() => setModalState(() {}));
             }
 
@@ -1002,7 +1019,6 @@ class _EnhancedProfileDetailsViewState
                     if (lettersOnly.length >= 15) {
                       finalBio = currentBio;
                     } else {
-                      // If bio has less than 15 letters, treat as empty
                       finalBio = null;
                     }
                   } else {
@@ -1016,6 +1032,7 @@ class _EnhancedProfileDetailsViewState
                       phone: currentPhone,
                       location: currentLocation,
                       bio: finalBio,
+                      cgpa: currentCgpa,
                     ),
                   );
                 }
@@ -1714,6 +1731,137 @@ class _EnhancedProfileDetailsViewState
                                       const SizedBox(
                                         height: AppConstants.smallPadding,
                                       ),
+                                      if (enrollmentController
+                                          .text
+                                          .trim()
+                                          .isNotEmpty)
+                                        Padding(
+                                          padding: const EdgeInsets.only(
+                                            bottom: AppConstants.smallPadding,
+                                          ),
+                                          child: TextFormField(
+                                            controller: enrollmentController,
+                                            enabled: false,
+                                            decoration: const InputDecoration(
+                                              labelText: 'Enrollment No.',
+                                              border: OutlineInputBorder(),
+                                              suffixIcon: Icon(
+                                                Icons.lock_outline,
+                                                size: 18,
+                                              ),
+                                            ),
+                                          ),
+                                        ),
+                                      TextFormField(
+                                        controller: cgpaController,
+                                        decoration: const InputDecoration(
+                                          labelText: 'CGPA',
+                                          hintText: 'e.g. 8.5',
+                                          border: OutlineInputBorder(),
+                                        ),
+                                        keyboardType:
+                                            const TextInputType.numberWithOptions(
+                                          decimal: true,
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: Colors.grey.shade300,
+                                          ),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            const Text(
+                                              'Resume',
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: AppConstants
+                                                    .textSecondaryColor,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 8),
+                                            Row(
+                                              children: [
+                                                const Icon(
+                                                  Icons.description_outlined,
+                                                  size: 20,
+                                                  color: AppConstants
+                                                      .textSecondaryColor,
+                                                ),
+                                                const SizedBox(width: 8),
+                                                Expanded(
+                                                  child: Text(
+                                                    currentResumeFileName ??
+                                                        'No resume uploaded',
+                                                    maxLines: 1,
+                                                    overflow:
+                                                        TextOverflow.ellipsis,
+                                                    style: const TextStyle(
+                                                      fontSize: 14,
+                                                      fontWeight:
+                                                          FontWeight.w500,
+                                                    ),
+                                                  ),
+                                                ),
+                                                TextButton(
+                                                  onPressed: () async {
+                                                    final file =
+                                                        await FilePickerHelper
+                                                            .pickResume();
+                                                    if (file != null) {
+                                                      if (file.size >
+                                                          10 * 1024 * 1024) {
+                                                        if (parentContext
+                                                            .mounted) {
+                                                          ScaffoldMessenger.of(
+                                                            parentContext,
+                                                          ).showSnackBar(
+                                                            SnackBar(
+                                                              content: Text(
+                                                                parentContext
+                                                                    .l10n
+                                                                    .fileSizeError10MB,
+                                                              ),
+                                                              backgroundColor:
+                                                                  Colors.red,
+                                                            ),
+                                                          );
+                                                        }
+                                                        return;
+                                                      }
+                                                      bloc.add(
+                                                        UploadResumeEvent(file),
+                                                      );
+                                                      setModalState(() {
+                                                        currentResumeFileName =
+                                                            file.name;
+                                                      });
+                                                    }
+                                                  },
+                                                  child: Text(
+                                                    currentResumeFileName != null
+                                                        ? 'Change'
+                                                        : 'Upload',
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      const SizedBox(
+                                        height: AppConstants.smallPadding,
+                                      ),
                                       TextFormField(
                                         controller: bioController,
                                         decoration: const InputDecoration(
@@ -1776,6 +1924,8 @@ class _EnhancedProfileDetailsViewState
                                       final updatedLocation = locationController
                                           .text
                                           .trim();
+                                      final updatedCgpa =
+                                          cgpaController.text.trim();
                                       final updatedBio = bioController.text
                                           .trim();
 
@@ -1824,6 +1974,7 @@ class _EnhancedProfileDetailsViewState
                                           phone: updatedPhone,
                                           location: updatedLocation,
                                           bio: finalBio,
+                                          cgpa: updatedCgpa,
                                         ),
                                       );
                                       Navigator.of(sheetContext).pop();
@@ -5550,6 +5701,8 @@ class _EnhancedProfileDetailsViewState
     BuildContext context,
     ProfileDetailsLoaded state,
   ) {
+    final hasAcademicInfo = _hasAcademicInfo(state.userProfile);
+
     return Column(
       children: [
         // General Information Section (First)
@@ -5561,6 +5714,19 @@ class _EnhancedProfileDetailsViewState
           section: 'general_info',
           child: _buildGeneralInformationContent(state.userProfile),
         ),
+
+        if (hasAcademicInfo) ...[
+          const SizedBox(height: AppConstants.defaultPadding),
+          _buildModernSectionCard(
+            context: context,
+            state: state,
+            title: 'Academic Info',
+            icon: Icons.account_balance_outlined,
+            section: 'academic_info',
+            showEdit: false,
+            child: _buildAcademicInfoContent(state.userProfile),
+          ),
+        ],
 
         const SizedBox(height: AppConstants.defaultPadding),
 
@@ -5599,18 +5765,6 @@ class _EnhancedProfileDetailsViewState
         ),
 
         const SizedBox(height: AppConstants.defaultPadding),
-
-        // Contact Section
-        // _buildModernSectionCard(
-        //   context: context,
-        //   state: state,
-        //   title: 'Contact',
-        //   icon: Icons.contact_page_outlined,
-        //   section: 'contact',
-        //   child: _buildContactContent(state.userProfile),
-        // ),
-
-        // const SizedBox(height: AppConstants.defaultPadding),
 
         // Social Links Section
         _buildModernSectionCard(
@@ -5760,6 +5914,7 @@ class _EnhancedProfileDetailsViewState
     required IconData icon,
     required String section,
     required Widget child,
+    bool showEdit = true,
   }) {
     final isExpanded = state.sectionExpansionStates[section] ?? false;
 
@@ -5828,18 +5983,19 @@ class _EnhancedProfileDetailsViewState
                       ),
                     ),
 
-                    IconButton(
-                      icon: const Icon(
-                        Icons.edit,
-                        color: AppConstants.primaryColor,
-                        size: 18,
+                    if (showEdit)
+                      IconButton(
+                        icon: const Icon(
+                          Icons.edit,
+                          color: AppConstants.primaryColor,
+                          size: 18,
+                        ),
+                        onPressed: () => _showEditSectionSheet(
+                          context: context,
+                          section: section,
+                          state: state,
+                        ),
                       ),
-                      onPressed: () => _showEditSectionSheet(
-                        context: context,
-                        section: section,
-                        state: state,
-                      ),
-                    ),
                   ],
                 ),
               ),
@@ -6102,6 +6258,62 @@ class _EnhancedProfileDetailsViewState
             value: userProfile['aadharNumber'],
           ),
       ],
+    );
+  }
+
+  bool _hasAcademicInfo(Map<String, dynamic> userProfile) {
+    bool hasValue(String key) =>
+        (userProfile[key]?.toString() ?? '').trim().isNotEmpty;
+
+    return hasValue('studentUniqueId') ||
+        hasValue('department') ||
+        hasValue('course') ||
+        hasValue('batch') ||
+        hasValue('section') ||
+        hasValue('enrollmentNumber');
+  }
+
+  Widget _buildAcademicInfoContent(Map<String, dynamic> userProfile) {
+    final rows = <MapEntry<String, IconData>>[
+      const MapEntry('Student ID', Icons.badge_outlined),
+      const MapEntry('Department', Icons.apartment_outlined),
+      const MapEntry('Course', Icons.menu_book_outlined),
+      const MapEntry('Batch', Icons.groups_outlined),
+      const MapEntry('Section', Icons.grid_view_outlined),
+      const MapEntry('Enrollment No.', Icons.confirmation_number_outlined),
+    ];
+
+    final values = <String, String?>{
+      'Student ID': userProfile['studentUniqueId']?.toString(),
+      'Department': userProfile['department']?.toString(),
+      'Course': userProfile['course']?.toString(),
+      'Batch': userProfile['batch']?.toString(),
+      'Section': userProfile['section']?.toString(),
+      'Enrollment No.': userProfile['enrollmentNumber']?.toString(),
+    };
+
+    final visible = rows
+        .where((row) => (values[row.key] ?? '').trim().isNotEmpty)
+        .toList();
+
+    if (visible.isEmpty) {
+      return _buildEmptyState(
+        icon: Icons.school_outlined,
+        title: 'No Academic Info',
+        subtitle: 'Institute details will appear here when available',
+      );
+    }
+
+    return Column(
+      children: visible
+          .map(
+            (row) => _buildContactItem(
+              icon: row.value,
+              label: row.key,
+              value: values[row.key]!,
+            ),
+          )
+          .toList(),
     );
   }
 

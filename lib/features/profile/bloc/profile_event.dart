@@ -145,6 +145,7 @@ class UpdateProfileHeaderInlineEvent extends ProfileEvent {
   final String phone;
   final String location;
   final String? bio;
+  final String? cgpa;
 
   const UpdateProfileHeaderInlineEvent({
     required this.name,
@@ -152,10 +153,11 @@ class UpdateProfileHeaderInlineEvent extends ProfileEvent {
     required this.phone,
     required this.location,
     this.bio,
+    this.cgpa,
   });
 
   @override
-  List<Object?> get props => [name, email, phone, location, bio];
+  List<Object?> get props => [name, email, phone, location, bio, cgpa];
 }
 
 /// Inline resume update event
@@ -503,6 +505,13 @@ class InitializeProfileBuilderEvent extends ProfileEvent {
 
   @override
   List<Object?> get props => [force];
+}
+
+class ResetProfileSessionEvent extends ProfileEvent {
+  const ResetProfileSessionEvent();
+
+  @override
+  List<Object?> get props => [];
 }
 
 /// Personalize jobfeed events

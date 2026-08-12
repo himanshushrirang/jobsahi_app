@@ -161,6 +161,7 @@ class AppRouter {
         AppRoutes.forgotPassword,
         AppRoutes.setPasswordCode,
         AppRoutes.setNewPassword,
+        AppRoutes.changePassword,
       };
 
       // Check if current path is a public route
@@ -171,8 +172,34 @@ class AppRouter {
       final isLoggedIn = await appPrefs.isLoggedIn();
       final hasToken = await appPrefs.hasToken();
 
-      // If user is logged in, check for inactivity
+      // If user is logged in, check for inactivity and forced password reset
       if (isLoggedIn && hasToken) {
+        final mustReset = await appPrefs.mustResetPassword();
+        final passwordDeferred = await appPrefs.isPasswordResetDeferred();
+        if (mustReset &&
+            !passwordDeferred &&
+            path != AppRoutes.changePassword &&
+            !path.startsWith('${AppRoutes.changePassword}?')) {
+          debugPrint('🔐 Must reset password — redirecting to change password.');
+          return '${AppRoutes.changePassword}?required=true';
+        }
+
+        final builderPaths = {
+          AppRoutes.profileBuilderStep1,
+          AppRoutes.profileBuilderStep2,
+          AppRoutes.profileBuilderStep3,
+          AppRoutes.profileBuilderComplete,
+        };
+        if (!mustReset &&
+            !builderPaths.contains(path) &&
+            path != AppRoutes.changePassword) {
+          final isBuilderComplete =
+              await _isProfileBuilderCompleteForCurrentUser(appPrefs);
+          if (!isBuilderComplete) {
+            return AppRoutes.profileBuilderStep1;
+          }
+        }
+
         final inactivityService = InactivityService.instance;
         final isTokenExpired = await inactivityService.isTokenExpired();
 

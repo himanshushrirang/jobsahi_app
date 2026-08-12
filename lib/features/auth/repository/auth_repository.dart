@@ -5,7 +5,10 @@ import '../../../shared/services/api_service.dart';
 import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/fcm_service.dart';
 import '../../../shared/services/profile_cache_service.dart';
+import '../../../core/di/injection_container.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../profile/bloc/profile_bloc.dart';
+import '../../profile/bloc/profile_event.dart';
 import '../services/auth_api_service.dart';
 
 /// Abstract interface for authentication repository
@@ -80,6 +83,24 @@ class AuthRepositoryImpl implements AuthRepository {
        _appPreferences = appPreferences,
        _authApiService =
            authApiService ?? AuthApiService(apiService: apiService);
+
+  Future<void> _prepareFreshUserSession() async {
+    try {
+      final profileCacheService = ProfileCacheService.instance;
+      await profileCacheService.clearCache();
+      await profileCacheService.clearProfileImageCache();
+    } catch (e) {
+      debugPrint('⚠️ Error clearing profile cache before session: $e');
+    }
+
+    try {
+      if (sl.isRegistered<ProfileBloc>()) {
+        sl<ProfileBloc>().add(const ResetProfileSessionEvent());
+      }
+    } catch (e) {
+      debugPrint('⚠️ Error resetting profile session: $e');
+    }
+  }
 
   @override
   Future<CreateAccountResponse> createAccount({
@@ -177,6 +198,8 @@ class AuthRepositoryImpl implements AuthRepository {
               "⚠️ Warning: User role is null. Allowing access but this should be investigated.",
             );
           }
+
+          await _prepareFreshUserSession();
 
           await _appPreferences.storeLoginSession(
             token: loginResponse.token!,
@@ -286,6 +309,8 @@ class AuthRepositoryImpl implements AuthRepository {
           );
         }
 
+        await _prepareFreshUserSession();
+
         await _appPreferences.storeLoginSession(
           token: loginResponse.token!,
           userId: user.id,
@@ -392,6 +417,8 @@ class AuthRepositoryImpl implements AuthRepository {
             "⚠️ Warning: User role is null. Allowing access but this should be investigated.",
           );
         }
+
+        await _prepareFreshUserSession();
 
         await _appPreferences.storeLoginSession(
           token: loginResponse.token!,
@@ -634,19 +661,10 @@ class AuthRepositoryImpl implements AuthRepository {
       // Clear auth data
       await _appPreferences.clearAuthData();
       _apiService.clearAuthToken();
-
-      // Clear profile cache on logout (to prevent old user data showing)
-      try {
-        final profileCacheService = ProfileCacheService.instance;
-        await profileCacheService.clearCache();
-        await profileCacheService.clearProfileImageCache();
-        debugPrint('🔵 Profile cache cleared on logout');
-      } catch (e) {
-        debugPrint('⚠️ Error clearing profile cache: $e');
-      }
+      await _prepareFreshUserSession();
 
       debugPrint(
-        '🔵 User logged out successfully (auth data cleared, profile cache cleared)',
+        '🔵 User logged out successfully (auth data cleared, profile session reset)',
       );
       return true;
     } catch (e) {
@@ -656,19 +674,10 @@ class AuthRepositoryImpl implements AuthRepository {
       try {
         await _appPreferences.clearAuthData();
         _apiService.clearAuthToken();
-
-        // Clear profile cache on logout (to prevent old user data showing)
-        try {
-          final profileCacheService = ProfileCacheService.instance;
-          await profileCacheService.clearCache();
-          await profileCacheService.clearProfileImageCache();
-          debugPrint('🔵 Profile cache cleared on logout (despite error)');
-        } catch (cacheError) {
-          debugPrint('⚠️ Error clearing profile cache: $cacheError');
-        }
+        await _prepareFreshUserSession();
 
         debugPrint(
-          '🔵 Auth data cleared despite error (profile cache cleared)',
+          '🔵 Auth data cleared despite error (profile session reset)',
         );
         return true;
       } catch (clearError) {
@@ -756,6 +765,8 @@ class AuthRepositoryImpl implements AuthRepository {
             );
           }
 
+          await _prepareFreshUserSession();
+
           await _appPreferences.storeLoginSession(
             token: loginResponse.token!,
             userId: user.id,
@@ -827,6 +838,8 @@ class AuthRepositoryImpl implements AuthRepository {
               errorCode: 'ACCESS_DENIED',
             );
           }
+
+          await _prepareFreshUserSession();
 
           await _appPreferences.storeLoginSession(
             token: loginResponse.token!,

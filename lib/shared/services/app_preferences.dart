@@ -22,6 +22,7 @@ class AppPreferences {
   static const String _profileBuilderCompletedUserIdKey =
       'profile_builder_completed_user_id';
   static const String _mustResetPasswordKey = 'must_reset_password';
+  static const String _passwordResetDeferredKey = 'password_reset_deferred';
 
   SharedPreferences? _prefs;
 
@@ -182,6 +183,8 @@ class AppPreferences {
       _prefs!.remove(_profileBuilderCompletedKey),
       _prefs!.remove(_profileBuilderCompletedUserIdKey),
       _prefs!.remove(_noticeShownTokenKey),
+      _prefs!.remove(_mustResetPasswordKey),
+      _prefs!.remove(_passwordResetDeferredKey),
     ]);
 
     return results.every((result) => result);
@@ -217,6 +220,8 @@ class AppPreferences {
       _prefs!.remove(_profileBuilderCompletedKey),
       _prefs!.remove(_profileBuilderCompletedUserIdKey),
       _prefs!.remove(_noticeShownTokenKey),
+      _prefs!.remove(_mustResetPasswordKey),
+      _prefs!.remove(_passwordResetDeferredKey),
     ]);
 
     return results.every((result) => result);
@@ -259,6 +264,7 @@ class AppPreferences {
       setLoggedIn(true),
       _prefs!.remove(_noticeShownTokenKey),
       setMustResetPassword(mustResetPassword),
+      setPasswordResetDeferred(false),
       if (mustResetPassword) setProfileBuilderCompleted(false),
       if (refreshToken != null) storeRefreshToken(refreshToken),
     ]);
@@ -317,5 +323,15 @@ class AppPreferences {
   Future<bool> mustResetPassword() async {
     if (_prefs == null) await initialize();
     return _prefs!.getBool(_mustResetPasswordKey) ?? false;
+  }
+
+  Future<bool> setPasswordResetDeferred(bool value) async {
+    if (_prefs == null) await initialize();
+    return _prefs!.setBool(_passwordResetDeferredKey, value);
+  }
+
+  Future<bool> isPasswordResetDeferred() async {
+    if (_prefs == null) await initialize();
+    return _prefs!.getBool(_passwordResetDeferredKey) ?? false;
   }
 }

@@ -285,6 +285,16 @@ class _ApplicationDetailsScreenState extends State<ApplicationDetailsScreen> {
         bgColor = AppConstants.errorColor.withOpacity(0.1);
         displayStatus = "Rejected";
         break;
+      case 'shortlisted':
+        color = Colors.blue.shade700;
+        bgColor = Colors.blue.withOpacity(0.12);
+        displayStatus = "Shortlisted";
+        break;
+      case 'interviewed':
+        color = Colors.purple.shade700;
+        bgColor = Colors.purple.withOpacity(0.12);
+        displayStatus = "Interview Scheduled";
+        break;
 
       default:
         color = Colors.orange;

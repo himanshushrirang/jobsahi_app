@@ -13,10 +13,10 @@ class FeedCommentsLoading extends FeedCommentsState {}
 class FeedCommentsLoaded extends FeedCommentsState {
   final List<FeedComment> comments;
   final bool isAddingComment;
-  final String? submitError;
 
   /// Set when posting a comment failed. The already-loaded [comments] stay
   /// visible; the sheet surfaces this once and then it is cleared.
+  final String? submitError;
   final String? addError;
 
   const FeedCommentsLoaded({

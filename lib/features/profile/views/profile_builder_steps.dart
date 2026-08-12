@@ -4,9 +4,15 @@
 
 library;
 
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:webview_flutter/webview_flutter.dart';
 import '../../../core/utils/app_constants.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
@@ -14,6 +20,7 @@ import '../bloc/profile_bloc.dart';
 import '../bloc/profile_event.dart';
 import '../bloc/profile_state.dart';
 import '../../../shared/services/location_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 /// Reusable Background Layer Components
 class BackgroundLayers extends StatelessWidget {
@@ -313,15 +320,29 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
   void initState() {
     super.initState();
     final bloc = context.read<ProfileBloc>();
-    final current = bloc.state;
-    bloc.add(const InitializeProfileBuilderEvent());
-    final initialName = current is ProfileBuilderState ? current.name : '';
-    _nameController = TextEditingController(text: initialName);
-    final initialMobile = current is ProfileBuilderState ? current.mobile : '';
-
-    _mobileController = TextEditingController(text: initialMobile);
+    bloc.add(const InitializeProfileBuilderEvent(force: true));
+    _nameController = TextEditingController();
+    _mobileController = TextEditingController();
     _customSkillController = TextEditingController();
     _customEducationController = TextEditingController();
+  }
+
+  void _syncControllers(ProfileBuilderState state) {
+    if (_nameController.text != state.name) {
+      _nameController.text = state.name;
+    }
+    if (_mobileController.text != state.mobile) {
+      _mobileController.text = state.mobile;
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final state = context.read<ProfileBloc>().state;
+    if (state is ProfileBuilderState) {
+      _syncControllers(state);
+    }
   }
 
   @override
@@ -393,21 +414,8 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
               previous.name != current.name ||
               previous.mobile != current.mobile),
       listener: (context, state) {
-        if (state is! ProfileBuilderState) return;
-        final nextName = state.name;
-        final nextMobile = state.mobile;
-
-        if (_nameController.text.isEmpty && nextName.isNotEmpty) {
-          _nameController.value = TextEditingValue(
-            text: nextName,
-            selection: TextSelection.collapsed(offset: nextName.length),
-          );
-        }
-        if (_mobileController.text.isEmpty && nextMobile.isNotEmpty) {
-          _mobileController.value = TextEditingValue(
-            text: nextMobile,
-            selection: TextSelection.collapsed(offset: nextMobile.length),
-          );
+        if (state is ProfileBuilderState) {
+          _syncControllers(state);
         }
       },
       builder: (context, state) {
@@ -719,6 +727,15 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                               ),
 
                               const SizedBox(height: 12),
+                              if (builderState.studentUniqueId != null ||
+                                  builderState.instituteDepartment != null ||
+                                  builderState.instituteCourse != null ||
+                                  builderState.instituteBatch != null ||
+                                  builderState.instituteSection != null ||
+                                  builderState.enrollmentNumber != null)
+                                _buildAcademicInfoCard(builderState),
+
+                              const SizedBox(height: 12),
                               Text(
                                 'शिक्षा (Education) *',
                                 style: AppConstants.headingStyle.copyWith(
@@ -726,36 +743,61 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
                                 ),
                               ),
                               const SizedBox(height: 6),
-                              GestureDetector(
-                                onTap: () => _showEducationSelectionSheet(context),
-                                child: InputDecorator(
-                                  decoration: InputDecoration(
-                                    errorText: _showValidationErrors && (education == null || education.isEmpty)
-                                        ? 'शिक्षा चुनें / Select Education'
-                                        : null,
-                                    border: OutlineInputBorder(
-                                      borderRadius: BorderRadius.circular(
-                                        AppConstants.smallBorderRadius,
+                              Builder(
+                                builder: (context) {
+                                  final hasInstituteCourse =
+                                      (builderState.instituteCourse ?? '')
+                                          .trim()
+                                          .isNotEmpty;
+                                  return GestureDetector(
+                                    onTap: hasInstituteCourse
+                                        ? null
+                                        : () => _showEducationSelectionSheet(
+                                              context,
+                                            ),
+                                    child: InputDecorator(
+                                      decoration: InputDecoration(
+                                        errorText: _showValidationErrors &&
+                                                (education == null ||
+                                                    education.isEmpty)
+                                            ? 'शिक्षा चुनें / Select Education'
+                                            : null,
+                                        border: OutlineInputBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            AppConstants.smallBorderRadius,
+                                          ),
+                                        ),
+                                        suffixIcon: hasInstituteCourse
+                                            ? const Icon(
+                                                Icons.lock_outline,
+                                                size: 18,
+                                              )
+                                            : const Icon(Icons.arrow_drop_down),
+                                        filled: hasInstituteCourse,
+                                        fillColor: hasInstituteCourse
+                                            ? const Color(0xFFF8FAFC)
+                                            : null,
+                                      ),
+                                      child: Text(
+                                        education == null || education.isEmpty
+                                            ? 'शिक्षा चुनें / Select Education'
+                                            : education,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          color: education == null ||
+                                                  education.isEmpty
+                                              ? AppConstants.textSecondaryColor
+                                              : Colors.black,
+                                          fontWeight: education == null ||
+                                                  education.isEmpty
+                                              ? FontWeight.normal
+                                              : FontWeight.w600,
+                                        ),
                                       ),
                                     ),
-                                    suffixIcon: const Icon(Icons.arrow_drop_down),
-                                  ),
-                                  child: Text(
-                                    education == null || education.isEmpty
-                                        ? 'शिक्षा चुनें / Select Education'
-                                        : education,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      color: education == null || education.isEmpty
-                                          ? AppConstants.textSecondaryColor
-                                          : Colors.black,
-                                      fontWeight: education == null || education.isEmpty
-                                          ? FontWeight.normal
-                                          : FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
+                                  );
+                                },
                               ),
                               if (isEduCustom) ...[
                                 const SizedBox(height: 10),
@@ -1141,6 +1183,69 @@ class _ProfileBuilderStep1ViewState extends State<_ProfileBuilderStep1View> {
     );
   }
 
+  Widget _buildAcademicInfoCard(ProfileBuilderState builderState) {
+    final rows = <MapEntry<String, String?>>[
+      MapEntry('Student ID', builderState.studentUniqueId),
+      MapEntry('Department', builderState.instituteDepartment),
+      MapEntry('Course', builderState.instituteCourse),
+      MapEntry('Batch', builderState.instituteBatch),
+      MapEntry('Section', builderState.instituteSection),
+      MapEntry('Enrollment No.', builderState.enrollmentNumber),
+    ].where((e) => (e.value ?? '').trim().isNotEmpty).toList();
+
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Institute Details (Auto-filled)',
+            style: AppConstants.headingStyle.copyWith(fontSize: 15),
+          ),
+          const SizedBox(height: 10),
+          ...rows.map(
+            (row) => Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(
+                    width: 110,
+                    child: Text(
+                      row.key,
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppConstants.textSecondaryColor,
+                      ),
+                    ),
+                  ),
+                  Expanded(
+                    child: Text(
+                      row.value ?? '-',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppConstants.textPrimaryColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   void _showEducationSelectionSheet(BuildContext context) {
     String searchQuery = '';
     final bloc = context.read<ProfileBloc>();
@@ -1441,6 +1546,59 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
       _fromDateController.text = formatted;
       _emitWorkExperienceUpdate();
     }
+  }
+
+  Future<void> _previewResume(BuildContext context, ProfileBuilderState builderState) async {
+    final file = builderState.resumeFile;
+    final fileName = builderState.resumeFileName ?? file?.name ?? 'Resume';
+
+    if (file != null && _isPdfFileName(fileName)) {
+      await _showResumePdfPreview(
+        context,
+        fileName: fileName,
+        localFile: file,
+      );
+      return;
+    }
+
+    if (file?.path != null && file!.path!.isNotEmpty) {
+      final uri = Uri.file(file.path!);
+      if (await canLaunchUrl(uri)) {
+        await launchUrl(uri);
+        return;
+      }
+    }
+
+    final remoteUrl = builderState.resumeDownloadUrl;
+    if (remoteUrl != null && remoteUrl.isNotEmpty) {
+      if (_isPdfFileName(fileName) || _isPdfFileName(remoteUrl)) {
+        await _showResumePdfPreview(
+          context,
+          fileName: fileName,
+          remoteUrl: remoteUrl,
+        );
+        return;
+      }
+      await launchUrl(
+        Uri.parse(remoteUrl),
+        mode: LaunchMode.externalApplication,
+      );
+      return;
+    }
+
+    if (!context.mounted) return;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Resume'),
+        content: Text(
+          builderState.resumeFileName ?? 'No resume uploaded yet. Please upload a resume first.',
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('OK')),
+        ],
+      ),
+    );
   }
 
   Future<void> _pickResume(BuildContext context) async {
@@ -1959,36 +2117,63 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                   ),
                                 ),
                                   const SizedBox(height: 10),
-                                  GestureDetector(
-                                    onTap: () => _showRoleSelectionSheet(context),
-                                    child: InputDecorator(
-                                      decoration: InputDecoration(
-                                        errorText: _showValidationErrors && roles.isEmpty
-                                            ? 'कम से कम 1 भूमिका चुनें / Select at least 1 role'
-                                            : null,
-                                        border: OutlineInputBorder(
-                                          borderRadius: BorderRadius.circular(
-                                            AppConstants.smallBorderRadius,
+                                  Builder(
+                                    builder: (context) {
+                                      final hasInstituteDept =
+                                          (builderState.instituteDepartment ??
+                                                  '')
+                                              .trim()
+                                              .isNotEmpty;
+                                      return GestureDetector(
+                                        onTap: hasInstituteDept
+                                            ? null
+                                            : () => _showRoleSelectionSheet(
+                                                  context,
+                                                ),
+                                        child: InputDecorator(
+                                          decoration: InputDecoration(
+                                            errorText: _showValidationErrors &&
+                                                    roles.isEmpty
+                                                ? 'कम से कम 1 भूमिका चुनें / Select at least 1 role'
+                                                : null,
+                                            border: OutlineInputBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                AppConstants.smallBorderRadius,
+                                              ),
+                                            ),
+                                            suffixIcon: hasInstituteDept
+                                                ? const Icon(
+                                                    Icons.lock_outline,
+                                                    size: 18,
+                                                  )
+                                                : const Icon(
+                                                    Icons.arrow_drop_down,
+                                                  ),
+                                            filled: hasInstituteDept,
+                                            fillColor: hasInstituteDept
+                                                ? const Color(0xFFF8FAFC)
+                                                : null,
+                                          ),
+                                          child: Text(
+                                            roles.isEmpty
+                                                ? 'भूमिका चुनें / Select Role'
+                                                : roles.join(', '),
+                                            maxLines: 1,
+                                            overflow: TextOverflow.ellipsis,
+                                            style: TextStyle(
+                                              color: roles.isEmpty
+                                                  ? AppConstants
+                                                      .textSecondaryColor
+                                                  : Colors.black,
+                                              fontWeight: roles.isEmpty
+                                                  ? FontWeight.normal
+                                                  : FontWeight.w600,
+                                            ),
                                           ),
                                         ),
-                                        suffixIcon: const Icon(Icons.arrow_drop_down),
-                                      ),
-                                      child: Text(
-                                        roles.isEmpty
-                                            ? 'भूमिका चुनें / Select Role'
-                                            : roles.join(', '),
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          color: roles.isEmpty
-                                              ? AppConstants.textSecondaryColor
-                                              : Colors.black,
-                                          fontWeight: roles.isEmpty
-                                              ? FontWeight.normal
-                                              : FontWeight.w600,
-                                        ),
-                                      ),
-                                    ),
+                                      );
+                                    },
                                   ),
                                   if (hasOtherRole) ...[
                                     const SizedBox(height: 12),
@@ -2134,6 +2319,20 @@ class _ProfileBuilderStep2ViewState extends State<_ProfileBuilderStep2View> {
                                       ),
                                     ),
                                   ),
+                                  if (builderState.resumeFileName != null ||
+                                      (builderState.resumeDownloadUrl ?? '')
+                                          .isNotEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.only(top: 10),
+                                      child: Align(
+                                        alignment: Alignment.centerLeft,
+                                        child: TextButton.icon(
+                                          onPressed: () => _previewResume(context, builderState),
+                                          icon: const Icon(Icons.visibility_outlined, size: 18),
+                                          label: const Text('Preview Resume'),
+                                        ),
+                                      ),
+                                    ),
                                 ],
                               ],
                             ),
@@ -2730,6 +2929,182 @@ class StepLine extends StatelessWidget {
       color: isFilled
           ? AppConstants.successColor
           : AppConstants.borderColor.withValues(alpha: 0.4),
+    );
+  }
+}
+
+bool _isPdfFileName(String value) {
+  return value.toLowerCase().endsWith('.pdf');
+}
+
+Future<String?> _localPdfPreviewUri(PlatformFile file) async {
+  if (file.bytes != null && file.bytes!.isNotEmpty) {
+    if (kIsWeb) {
+      final encoded = base64Encode(file.bytes!);
+      return 'data:application/pdf;base64,$encoded';
+    }
+    final dir = await getTemporaryDirectory();
+    final safeName = file.name.replaceAll(RegExp(r'[^\w.\-]'), '_');
+    final path = '${dir.path}/$safeName';
+    await File(path).writeAsBytes(file.bytes!);
+    return Uri.file(path).toString();
+  }
+  if (file.path != null && file.path!.isNotEmpty) {
+    return Uri.file(file.path!).toString();
+  }
+  return null;
+}
+
+Future<void> _showResumePdfPreview(
+  BuildContext context, {
+  required String fileName,
+  PlatformFile? localFile,
+  String? remoteUrl,
+}) async {
+  if (!context.mounted) return;
+  await showDialog<void>(
+    context: context,
+    builder: (ctx) => _ResumePdfPreviewDialog(
+      fileName: fileName,
+      localFile: localFile,
+      remoteUrl: remoteUrl,
+    ),
+  );
+}
+
+class _ResumePdfPreviewDialog extends StatefulWidget {
+  final String fileName;
+  final PlatformFile? localFile;
+  final String? remoteUrl;
+
+  const _ResumePdfPreviewDialog({
+    required this.fileName,
+    this.localFile,
+    this.remoteUrl,
+  });
+
+  @override
+  State<_ResumePdfPreviewDialog> createState() => _ResumePdfPreviewDialogState();
+}
+
+class _ResumePdfPreviewDialogState extends State<_ResumePdfPreviewDialog> {
+  WebViewController? _controller;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _initPreview();
+  }
+
+  Future<void> _initPreview() async {
+    try {
+      String? previewUri;
+      if (widget.localFile != null) {
+        previewUri = await _localPdfPreviewUri(widget.localFile!);
+      } else if (widget.remoteUrl != null && widget.remoteUrl!.isNotEmpty) {
+        previewUri = widget.remoteUrl;
+      }
+
+      if (previewUri == null || previewUri.isEmpty) {
+        setState(() {
+          _error = 'Unable to preview this resume.';
+          _loading = false;
+        });
+        return;
+      }
+
+      final controller = WebViewController()
+        ..setJavaScriptMode(JavaScriptMode.unrestricted)
+        ..setNavigationDelegate(
+          NavigationDelegate(
+            onPageFinished: (_) {
+              if (mounted) setState(() => _loading = false);
+            },
+            onWebResourceError: (_) {
+              if (mounted) {
+                setState(() {
+                  _error = 'Failed to load resume preview.';
+                  _loading = false;
+                });
+              }
+            },
+          ),
+        );
+
+      if (previewUri.startsWith('data:')) {
+        await controller.loadHtmlString(
+          '<html><body style="margin:0"><embed src="$previewUri" type="application/pdf" width="100%" height="100%"/></body></html>',
+        );
+      } else if (previewUri.startsWith('http')) {
+        await controller.loadRequest(Uri.parse(previewUri));
+      } else {
+        await controller.loadRequest(Uri.parse(previewUri));
+      }
+
+      if (mounted) {
+        setState(() {
+          _controller = controller;
+          _loading = false;
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _error = 'Unable to preview this resume.';
+          _loading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      insetPadding: const EdgeInsets.all(16),
+      child: SizedBox(
+        width: double.maxFinite,
+        height: MediaQuery.of(context).size.height * 0.75,
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      widget.fileName,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Expanded(
+              child: _error != null
+                  ? Center(child: Text(_error!))
+                  : Stack(
+                      children: [
+                        if (_controller != null)
+                          WebViewWidget(controller: _controller!),
+                        if (_loading)
+                          const Center(child: CircularProgressIndicator()),
+                      ],
+                    ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

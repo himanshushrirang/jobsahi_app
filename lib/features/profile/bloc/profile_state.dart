@@ -409,11 +409,21 @@ class ProfileBuilderState extends ProfileState {
   final String? resumeFileName;
   final String? resumeFilePath;
   final PlatformFile? resumeFile;
+  final String? resumeDownloadUrl;
 
   /// Submit status
   final bool isSubmitting;
   final bool submitSuccess;
   final String? submitError;
+
+  /// Institute academic info (read-only)
+  final String? studentUniqueId;
+  final String? instituteDepartment;
+  final String? instituteCourse;
+  final String? instituteBatch;
+  final String? instituteSection;
+  final String? enrollmentNumber;
+  final String? ownerUserId;
 
   const ProfileBuilderState({
     this.name = '',
@@ -434,9 +444,17 @@ class ProfileBuilderState extends ProfileState {
     this.resumeFileName,
     this.resumeFilePath,
     this.resumeFile,
+    this.resumeDownloadUrl,
     this.isSubmitting = false,
     this.submitSuccess = false,
     this.submitError,
+    this.studentUniqueId,
+    this.instituteDepartment,
+    this.instituteCourse,
+    this.instituteBatch,
+    this.instituteSection,
+    this.enrollmentNumber,
+    this.ownerUserId,
   });
 
   @override
@@ -459,9 +477,17 @@ class ProfileBuilderState extends ProfileState {
     resumeFileName,
     resumeFilePath,
     resumeFile,
+    resumeDownloadUrl,
     isSubmitting,
     submitSuccess,
     submitError,
+    studentUniqueId,
+    instituteDepartment,
+    instituteCourse,
+    instituteBatch,
+    instituteSection,
+    enrollmentNumber,
+    ownerUserId,
   ];
 
   ProfileBuilderState copyWith({
@@ -483,9 +509,17 @@ class ProfileBuilderState extends ProfileState {
     String? resumeFileName,
     String? resumeFilePath,
     PlatformFile? resumeFile,
+    String? resumeDownloadUrl,
     bool? isSubmitting,
     bool? submitSuccess,
     String? submitError,
+    String? studentUniqueId,
+    String? instituteDepartment,
+    String? instituteCourse,
+    String? instituteBatch,
+    String? instituteSection,
+    String? enrollmentNumber,
+    String? ownerUserId,
   }) {
     return ProfileBuilderState(
       name: name ?? this.name,
@@ -506,9 +540,17 @@ class ProfileBuilderState extends ProfileState {
       resumeFileName: resumeFileName ?? this.resumeFileName,
       resumeFilePath: resumeFilePath ?? this.resumeFilePath,
       resumeFile: resumeFile ?? this.resumeFile,
+      resumeDownloadUrl: resumeDownloadUrl ?? this.resumeDownloadUrl,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       submitSuccess: submitSuccess ?? this.submitSuccess,
       submitError: submitError,
+      studentUniqueId: studentUniqueId ?? this.studentUniqueId,
+      instituteDepartment: instituteDepartment ?? this.instituteDepartment,
+      instituteCourse: instituteCourse ?? this.instituteCourse,
+      instituteBatch: instituteBatch ?? this.instituteBatch,
+      instituteSection: instituteSection ?? this.instituteSection,
+      enrollmentNumber: enrollmentNumber ?? this.enrollmentNumber,
+      ownerUserId: ownerUserId ?? this.ownerUserId,
     );
   }
 }
