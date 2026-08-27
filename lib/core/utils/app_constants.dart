@@ -230,6 +230,8 @@ class AppConstants {
   /// If you use only `https://jobsahi.com/` (no `api`), requests hit the public site and every
   /// endpoint returns HTML — the app will show generic errors instead of real API messages.
   static const String baseUrl = 'https://jobsahi.com/api/';
+  // static const String baseUrl = 'https://magenta-buffalo-115920.hostingersite.com/api/';
+
 
   /// Use device-to-PC LAN IP if testing on a real device
   static const String lanBaseUrl = 'http://10.167.188.31:8000/api';
