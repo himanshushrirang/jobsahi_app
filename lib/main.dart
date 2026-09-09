@@ -24,10 +24,23 @@ import 'shared/services/inactivity_service.dart';
 import 'shared/services/fcm_service.dart';
 import 'core/services/app_review_service.dart';
 
+import 'package:flutter/services.dart';
+
 /// The main function - this is where the Flutter app starts
 /// It calls runApp() which inflates the given widget and attaches it to the screen
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  // Enable edge-to-edge for Android 15+ compatibility
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  SystemChrome.setSystemUIOverlayStyle(
+    const SystemUiOverlayStyle(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: Brightness.dark, 
+      statusBarIconBrightness: Brightness.dark,
+    ),
+  );
 
   // Initialize Firebase (MUST complete before FCM)
   // Note: Web platform requires FirebaseOptions, Android/iOS use google-services.json
