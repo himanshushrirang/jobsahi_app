@@ -103,13 +103,13 @@ class AppRoutes {
   /// Profile builder step 2
   static const String profileBuilderStep2 = '/profile/builder/step2';
 
-  /// Profile builder step 3
+  /// Profile builder step 3 (legacy alias - builder is now 2 steps)
   static const String profileBuilderStep3 = '/profile/builder/step3';
 
-  /// Profile builder step 4
+  /// Profile builder step 4 (legacy alias - builder is now 2 steps)
   static const String profileBuilderStep4 = '/profile/builder/step4';
 
-  /// Profile builder completion (shown after step 4)
+  /// Profile builder completion (shown after final step)
   static const String profileBuilderComplete = '/profile/builder/complete';
 
 

@@ -2301,30 +2301,15 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       return 'Experience level is required';
     }
 
-    final isExperienced =
-        (state.experienceLevel ?? '').trim().toLowerCase() == 'experienced' ||
-        state.experienceLevel == 'अनुभवी';
-    if (!isExperienced && state.selectedRoles.isEmpty) {
+    // 2-step builder collects minimum details only. Company details, DOB,
+    // skills and locality can be added later from the profile screen.
+    if (state.selectedRoles.isEmpty) {
       return 'Please select at least one role';
     }
-    if (isExperienced) {
-      if ((state.companyName ?? '').trim().isEmpty) {
-        return 'Company name is required';
-      }
-      if ((state.jobTitle ?? '').trim().isEmpty) {
-        return 'Designation is required';
-      }
-      if ((state.yearsOfExperience ?? '').trim().isEmpty) {
-        return 'From date is required';
-      }
-    }
 
-    if ((state.preferredCity ?? '').trim().isEmpty) {
+    final city = (state.preferredCity ?? '').trim();
+    if (city.isEmpty || city == 'Other') {
       return 'Preferred city is required';
-    }
-
-    if ((state.preferredLocality ?? '').trim().isEmpty) {
-      return 'Preferred locality is required';
     }
 
     return null;
@@ -2345,12 +2330,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       }
     } catch (_) {}
 
+    // Locality is optional now (only filled when detected via current location)
+    final locationText = [
+      (state.preferredCity ?? '').trim(),
+      (state.preferredLocality ?? '').trim(),
+    ].where((part) => part.isNotEmpty).join(', ');
+
     final personalInfo = <String, dynamic>{
       'user_name': state.name.trim(),
       'phone_number': state.mobile.trim(),
       'gender': (state.gender ?? '').trim().toLowerCase(),
-      'location':
-          '${(state.preferredCity ?? '').trim()}, ${(state.preferredLocality ?? '').trim()}',
+      'location': locationText,
       'latitude': latitude,
       'longitude': longitude,
     };
@@ -2449,8 +2439,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         ? state.experienceLevel
         : (existingProfile?.professionalInfo.jobType ?? '');
 
+    // Skills are not asked in the builder anymore; keep existing ones
+    final skillsToSend = state.skills.isNotEmpty
+        ? state.skills
+        : (existingProfile?.professionalInfo.skills ?? const <String>[]);
+
     final professionalInfo = <String, dynamic>{
-      'skills': state.skills,
+      'skills': skillsToSend,
       'education': educationPayload,
       'experience': experiencePayload,
       'languages': languagesToSend,

@@ -573,17 +573,18 @@ class AppRouter {
         builder: (context, state) => const ProfileBuilderStep2Screen(),
       ),
 
+      // Profile builder is now 2 steps. Step 3/4 are backward-compatible
+      // aliases to the current final builder step screen.
       GoRoute(
         path: AppRoutes.profileBuilderStep3,
         name: 'profileBuilderStep3',
-        builder: (context, state) => const ProfileBuilderStep3Screen(),
+        builder: (context, state) => const ProfileBuilderStep2Screen(),
       ),
 
       GoRoute(
         path: AppRoutes.profileBuilderStep4,
         name: 'profileBuilderStep4',
-        // Backward-compatible alias to the current final builder step screen.
-        builder: (context, state) => const ProfileBuilderStep3Screen(),
+        builder: (context, state) => const ProfileBuilderStep2Screen(),
       ),
 
       GoRoute(
@@ -1022,7 +1023,8 @@ class AppRouter {
           .map((e) => e.trim())
           .where((e) => e.isNotEmpty)
           .toList();
-      final hasLocation = locationParts.length >= 2;
+      // 2-step builder saves city only (locality optional)
+      final hasLocation = locationParts.isNotEmpty;
 
       final completed =
           hasName &&

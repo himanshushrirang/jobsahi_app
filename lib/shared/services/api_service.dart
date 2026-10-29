@@ -1421,10 +1421,17 @@ extension StudentProfileApi on ApiService {
 
 /// Student Applications API methods
 extension StudentApplicationsApi on ApiService {
-  /// Get student's applied jobs
-  Future<List<Map<String, dynamic>>> getStudentAppliedJobs() async {
+  /// Get student's applied jobs.
+  /// Old applications are auto-hidden by the server; pass [jobId] to look up
+  /// a specific job's application regardless of age.
+  Future<List<Map<String, dynamic>>> getStudentAppliedJobs({String? jobId}) async {
     try {
-      final response = await get('/student/applications.php');
+      final response = await get(
+        '/student/applications.php',
+        queryParameters: (jobId != null && jobId.isNotEmpty)
+            ? {'job_id': jobId}
+            : null,
+      );
 
       final rawData = response.data;
       late final Map<String, dynamic> jsonData;

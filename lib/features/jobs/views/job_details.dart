@@ -94,7 +94,7 @@ class _JobDetailsScreenState extends State<JobDetailsScreen> {
 
     try {
       final api = ApiService();
-      final appliedJobs = await api.getStudentAppliedJobs();
+      final appliedJobs = await api.getStudentAppliedJobs(jobId: jobId);
 
       // Find application for this job
       for (final appliedJob in appliedJobs) {
