@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
-import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/app_preferences.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
 import '../../auth/bloc/auth_state.dart';
+import '../models/institute_models.dart';
+import '../services/institute_api_service.dart';
 
 class InstituteHomeScreen extends StatefulWidget {
   const InstituteHomeScreen({super.key});
@@ -16,29 +17,32 @@ class InstituteHomeScreen extends StatefulWidget {
 }
 
 class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
-  String _instituteName = 'Institute';
+  final InstituteApiService _apiService = InstituteApiService();
+  String _instituteName = 'Institute / College';
   String _userEmail = '';
-  String _userPhone = '';
   bool _isLoading = true;
+  InstituteDashboardStats _stats = const InstituteDashboardStats();
 
   @override
   void initState() {
     super.initState();
-    _loadInstituteData();
+    _loadAllData();
   }
 
-  Future<void> _loadInstituteData() async {
+  Future<void> _loadAllData() async {
+    setState(() => _isLoading = true);
     final prefs = AppPreferences.instance;
     await prefs.initialize();
     final name = await prefs.getUserName();
     final email = await prefs.getUserEmail();
-    final phone = await prefs.getUserPhone();
+
+    final stats = await _apiService.getDashboardStats();
 
     if (mounted) {
       setState(() {
         _instituteName = (name != null && name.trim().isNotEmpty) ? name : 'Institute Partner';
         _userEmail = email ?? '';
-        _userPhone = phone ?? '';
+        _stats = stats;
         _isLoading = false;
       });
     }
@@ -48,36 +52,24 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Row(
-          children: [
-            Icon(Icons.logout, color: Colors.red),
-            SizedBox(width: 8),
-            Text('Sign Out', style: TextStyle(fontWeight: FontWeight.bold)),
-          ],
-        ),
-        content: const Text(
-          'Are you sure you want to log out of your institute account?',
-          style: TextStyle(fontSize: 14),
-        ),
+        title: const Text('Sign Out'),
+        content: const Text('Are you sure you want to sign out from your Institute account?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel', style: TextStyle(color: Colors.grey)),
+            child: const Text('Cancel'),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
+              backgroundColor: const Color(0xFFEF4444),
               foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();
-              final authBloc = context.read<AuthBloc>();
-              authBloc.add(const LogoutEvent());
-              context.go(AppRoutes.loginOtpEmail);
+              final authBloc = BlocProvider.of<AuthBloc>(context);
+              authBloc.add(LogoutEvent());
             },
-            child: const Text('Logout'),
+            child: const Text('Sign Out'),
           ),
         ],
       ),
@@ -95,24 +87,47 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
       child: Scaffold(
         backgroundColor: const Color(0xFFF8FAFC),
         appBar: AppBar(
-          backgroundColor: const Color(0xFF00395B),
           elevation: 0,
+          backgroundColor: Colors.white,
+          automaticallyImplyLeading: false,
           title: Row(
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                width: 40,
+                height: 40,
                 decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(8),
+                  color: const Color(0xFF0B537D).withOpacity(0.12),
+                  shape: BoxShape.circle,
                 ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
+                child: const Icon(
+                  Icons.account_balance,
+                  color: Color(0xFF0B537D),
+                  size: 22,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.account_balance, color: Colors.white, size: 18),
-                    SizedBox(width: 6),
                     Text(
-                      'Institute Placement Cell',
-                      style: TextStyle(fontSize: 13, color: Colors.white, fontWeight: FontWeight.w600),
+                      _instituteName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.bold,
+                        color: Color(0xFF1E293B),
+                      ),
+                    ),
+                    Text(
+                      _userEmail.isNotEmpty ? _userEmail : 'Institute Portal',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: Color(0xFF64748B),
+                      ),
                     ),
                   ],
                 ),
@@ -121,48 +136,197 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.logout, color: Colors.white),
+              icon: const Icon(Icons.person_add_alt_1, color: Color(0xFF0B537D)),
+              tooltip: 'Add Student',
+              onPressed: () => context.push(AppRoutes.instituteAddStudent),
+            ),
+            IconButton(
+              icon: const Icon(Icons.logout, color: Color(0xFF64748B)),
               tooltip: 'Sign Out',
               onPressed: _handleLogout,
             ),
           ],
         ),
         body: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFF5C9A24)))
+            ? const Center(child: CircularProgressIndicator(color: Color(0xFF0B537D)))
             : RefreshIndicator(
-                onRefresh: _loadInstituteData,
-                color: const Color(0xFF5C9A24),
+                onRefresh: _loadAllData,
+                color: const Color(0xFF0B537D),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Welcome Profile Header Card
-                      _buildProfileCard(),
-                      const SizedBox(height: 16),
-
-                      // Quick Overview Stats
-                      const Text(
-                        'Placement Overview',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                      // Banner Card
+                      Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(18),
+                        decoration: BoxDecoration(
+                          gradient: const LinearGradient(
+                            colors: [Color(0xFF0B537D), Color(0xFF073A58)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: const Color(0xFF0B537D).withOpacity(0.28),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    'Placement & Drive Hub 🎓',
+                                    style: TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 6),
+                                  const Text(
+                                    'Coordinate campus drives, manage student batches, and track placements seamlessly.',
+                                    style: TextStyle(
+                                      color: Colors.white70,
+                                      fontSize: 12,
+                                      height: 1.3,
+                                    ),
+                                  ),
+                                  const SizedBox(height: 12),
+                                  ElevatedButton.icon(
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.white,
+                                      foregroundColor: const Color(0xFF073A58),
+                                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(10),
+                                      ),
+                                    ),
+                                    icon: const Icon(Icons.add, size: 16),
+                                    label: const Text('Add Student', style: TextStyle(fontWeight: FontWeight.bold)),
+                                    onPressed: () => context.push(AppRoutes.instituteAddStudent),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Icon(
+                              Icons.school,
+                              size: 64,
+                              color: Colors.white24,
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      _buildStatsGrid(),
                       const SizedBox(height: 20),
 
-                      // Quick Actions
+                      // Metrics header
                       const Text(
-                        'Institute Actions',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF1E293B)),
+                        'Student & Placement Stats',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
                       ),
-                      const SizedBox(height: 10),
-                      _buildQuickActions(),
-                      const SizedBox(height: 20),
+                      const SizedBox(height: 12),
 
-                      // Account & Security Card
-                      _buildAccountCard(),
-                      const SizedBox(height: 30),
+                      // Metric Cards Grid
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Total Students',
+                              value: '${_stats.totalStudents}',
+                              icon: Icons.groups,
+                              color: const Color(0xFF2563EB),
+                              onTap: () => context.go(AppRoutes.instituteStudents),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Active Students',
+                              value: '${_stats.activeStudents}',
+                              icon: Icons.verified_user_outlined,
+                              color: const Color(0xFF059669),
+                              onTap: () => context.go(AppRoutes.instituteStudents),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Placement Eligible',
+                              value: '${_stats.placementEligible}',
+                              icon: Icons.work_outline,
+                              color: const Color(0xFFD97706),
+                              onTap: () => context.go(AppRoutes.instituteStudents),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Placement Rate',
+                              value: _stats.placementPercentage,
+                              icon: Icons.trending_up,
+                              color: const Color(0xFF7C3AED),
+                              onTap: () => context.go(AppRoutes.instituteStudents),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 24),
+
+                      // Quick Action Modules
+                      const Text(
+                        'Institute Modules',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Color(0xFF0F172A),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _buildQuickActionTile(
+                        icon: Icons.school,
+                        iconColor: const Color(0xFF2563EB),
+                        title: 'Student Directory',
+                        subtitle: 'Search students by roll number, batch, course, or placement status',
+                        onTap: () => context.go(AppRoutes.instituteStudents),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.campaign,
+                        iconColor: const Color(0xFF059669),
+                        title: 'Campus Drives',
+                        subtitle: 'Request drives, nominate eligible students, and track results',
+                        onTap: () => context.go(AppRoutes.instituteDrives),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.account_tree,
+                        iconColor: const Color(0xFF7C3AED),
+                        title: 'Batches, Courses & Depts',
+                        subtitle: 'Manage academic courses, departments, and active student batches',
+                        onTap: () => context.go(AppRoutes.instituteAcademics),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.tune,
+                        iconColor: const Color(0xFFEA580C),
+                        title: 'Institute Settings & Docs',
+                        subtitle: 'Placement officer contacts, verification documents, and roles',
+                        onTap: () => context.go(AppRoutes.instituteSettings),
+                      ),
                     ],
                   ),
                 ),
@@ -171,238 +335,105 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
     );
   }
 
-  Widget _buildProfileCard() {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00395B), Color(0xFF144B75)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF00395B).withOpacity(0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 28,
-                backgroundColor: Colors.white,
-                child: Text(
-                  _instituteName.isNotEmpty ? _instituteName[0].toUpperCase() : 'I',
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF00395B)),
-                ),
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      _instituteName,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 4),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF5C9A24),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Text(
-                        'Verified Institute Partner',
-                        style: TextStyle(fontSize: 11, color: Colors.white, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          const Divider(color: Colors.white24, height: 1),
-          const SizedBox(height: 12),
-          if (_userEmail.isNotEmpty)
-            Row(
-              children: [
-                const Icon(Icons.email_outlined, size: 16, color: Colors.white70),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _userEmail,
-                    style: const TextStyle(color: Colors.white, fontSize: 13),
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-              ],
-            ),
-          if (_userPhone.isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Row(
-              children: [
-                const Icon(Icons.phone_outlined, size: 16, color: Colors.white70),
-                const SizedBox(width: 8),
-                Text(
-                  _userPhone,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                ),
-              ],
+  Widget _buildMetricCard({
+    required String title,
+    required String value,
+    required IconData icon,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.02),
+              blurRadius: 4,
+              offset: const Offset(0, 2),
             ),
           ],
-        ],
-      ),
-    );
-  }
-
-  Widget _buildStatsGrid() {
-    return GridView.count(
-      crossAxisCount: 2,
-      crossAxisSpacing: 12,
-      mainAxisSpacing: 12,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      childAspectRatio: 1.5,
-      children: [
-        _buildStatItem('Students Enrolled', '0', Icons.school_outlined, const Color(0xFF00395B)),
-        _buildStatItem('Campus Drives', '0', Icons.business_center_outlined, const Color(0xFF5C9A24)),
-        _buildStatItem('Placed Students', '0', Icons.stars_outlined, const Color(0xFF0284C7)),
-        _buildStatItem('Partner Companies', '0', Icons.apartment_outlined, const Color(0xFFD97706)),
-      ],
-    );
-  }
-
-  Widget _buildStatItem(String title, String count, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                title,
-                style: const TextStyle(fontSize: 13, color: Color(0xFF64748B), fontWeight: FontWeight.w500),
-              ),
-              Icon(icon, size: 20, color: color),
-            ],
-          ),
-          Text(
-            count,
-            style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: color),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildQuickActions() {
-    final actions = [
-      {'title': 'Student Roster', 'desc': 'Manage verified students', 'icon': Icons.people_outline, 'color': const Color(0xFF00395B)},
-      {'title': 'Campus Drives', 'desc': 'Track on-campus hiring', 'icon': Icons.event_available_outlined, 'color': const Color(0xFF5C9A24)},
-      {'title': 'Placement Records', 'desc': 'View placed candidates', 'icon': Icons.emoji_events_outlined, 'color': const Color(0xFF0284C7)},
-      {'title': 'Institute Profile', 'desc': 'Update accreditation & info', 'icon': Icons.account_balance_outlined, 'color': const Color(0xFFD97706)},
-    ];
-
-    return Column(
-      children: actions.map((item) {
-        return Container(
-          margin: const EdgeInsets.only(bottom: 10),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
-          ),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: (item['color'] as Color).withOpacity(0.12),
-              child: Icon(item['icon'] as IconData, color: item['color'] as Color, size: 22),
-            ),
-            title: Text(
-              item['title'] as String,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1E293B)),
-            ),
-            subtitle: Text(
-              item['desc'] as String,
-              style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
-            ),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
-            onTap: () {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('${item['title']} is active. Full mobile management coming up!'),
-                  duration: const Duration(seconds: 2),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: Color(0xFF64748B),
+                  ),
                 ),
-              );
-            },
-          ),
-        );
-      }).toList(),
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: color.withOpacity(0.12),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(icon, size: 16, color: color),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              value,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.bold,
+                color: color,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
-  Widget _buildAccountCard() {
+  Widget _buildQuickActionTile({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String subtitle,
+    required VoidCallback onTap,
+  }) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Account Settings',
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1E293B)),
+      child: ListTile(
+        onTap: onTap,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: iconColor.withOpacity(0.12),
+            borderRadius: BorderRadius.circular(10),
           ),
-          const SizedBox(height: 12),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.lock_outline, color: Color(0xFF00395B)),
-            title: const Text('Change Password', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
-            trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.grey),
-            onTap: () => context.push(AppRoutes.changePassword),
-          ),
-          const Divider(height: 1),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: const Icon(Icons.logout, color: Colors.red),
-            title: const Text('Sign Out', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: Colors.red)),
-            onTap: _handleLogout,
-          ),
-        ],
+          child: Icon(icon, color: iconColor, size: 22),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: Color(0xFF1E293B)),
+        ),
+        subtitle: Text(
+          subtitle,
+          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+        ),
+        trailing: const Icon(Icons.arrow_forward_ios, size: 14, color: Color(0xFF94A3B8)),
       ),
     );
   }
 }
-

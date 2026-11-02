@@ -110,14 +110,16 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           if (state.message.toLowerCase().contains('registered successfully') ||
               state.message.toLowerCase().contains('account created') ||
               state.message.toLowerCase().contains('student profile')) {
+            final email = Uri.encodeComponent(_emailController.text.trim());
             if (_selectedRole == AppConstants.recruiterRole) {
               TopSnackBar.showSuccess(context, message: 'Recruiter account registered! Please sign in.');
-              context.go(AppRoutes.loginOtpEmail);
+              context.go('?role=&email=');
             } else if (_selectedRole == AppConstants.instituteRole) {
               TopSnackBar.showSuccess(context, message: 'Institute account registered! Please sign in.');
-              context.go(AppRoutes.loginOtpEmail);
+              context.go('?role=&email=');
             } else {
-              context.go(AppRoutes.profileBuilderStep1);
+              TopSnackBar.showSuccess(context, message: 'Account registered! Please sign in.');
+              context.go('?role=&email=');
             }
           } else {
             setState(() {
@@ -126,14 +128,16 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
             _showErrorSnackBar(context, state.message);
           }
         } else if (state is AccountCreationSuccess) {
+          final email = Uri.encodeComponent(_emailController.text.trim());
           if (_selectedRole == AppConstants.recruiterRole) {
             TopSnackBar.showSuccess(context, message: 'Recruiter account registered successfully! Please sign in.');
-            context.go(AppRoutes.loginOtpEmail);
+            context.go('?role=&email=');
           } else if (_selectedRole == AppConstants.instituteRole) {
             TopSnackBar.showSuccess(context, message: 'Institute account registered successfully! Please sign in.');
-            context.go(AppRoutes.loginOtpEmail);
+            context.go('?role=&email=');
           } else {
-            context.go(AppRoutes.profileBuilderStep1);
+            TopSnackBar.showSuccess(context, message: 'Account registered successfully! Please sign in.');
+            context.go('?role=&email=');
           }
         }
       },
@@ -157,7 +161,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
               if (context.canPop()) {
                 context.pop();
               } else {
-                context.go(AppRoutes.loginOtpEmail);
+                context.go('?role=');
               }
             },
             child: KeyboardDismissWrapper(
@@ -187,7 +191,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                                   if (context.canPop()) {
                                     context.pop();
                                   } else {
-                                    context.go(AppRoutes.loginOtpEmail);
+                                    context.go('?role=');
                                   }
                                 },
                               ),

@@ -46,8 +46,38 @@ class AppRoutes {
   /// Recruiter dashboard home
   static const String recruiterHome = '/recruiter/home';
 
+  /// Recruiter job management
+  static const String recruiterJobs = '/recruiter/jobs';
+
+  /// Recruiter post new job
+  static const String recruiterPostJob = '/recruiter/jobs/post';
+
+  /// Recruiter candidates management
+  static const String recruiterCandidates = '/recruiter/candidates';
+
+  /// Recruiter interviews schedule & panel
+  static const String recruiterInterviews = '/recruiter/interviews';
+
+  /// Recruiter company profile & team
+  static const String recruiterProfile = '/recruiter/profile';
+
   /// Institute dashboard home
   static const String instituteHome = '/institute/home';
+
+  /// Institute students directory
+  static const String instituteStudents = '/institute/students';
+
+  /// Institute add new student
+  static const String instituteAddStudent = '/institute/students/add';
+
+  /// Institute campus drives
+  static const String instituteDrives = '/institute/drives';
+
+  /// Institute academic structure (courses, batches, depts)
+  static const String instituteAcademics = '/institute/academics';
+
+  /// Institute profile & settings
+  static const String instituteSettings = '/institute/settings';
 
   // ==================== MAIN APP ROUTES ====================
   /// Home screen - main dashboard (redirects to jobs)

@@ -17,12 +17,14 @@ class LoginOtpEmailScreen extends StatefulWidget {
   final bool showBackButton;
   final String? returnPath; // Path to redirect to after successful login
   final String? initialRole; // Selected tab role: student, recruiter, institute
+  final String? initialEmail; // Pre-filled email from registration
 
   const LoginOtpEmailScreen({
     super.key,
     this.showBackButton = false, // Default false since login is auth root
     this.returnPath, // Optional return path after login
     this.initialRole,
+    this.initialEmail,
   });
 
   @override
@@ -55,9 +57,25 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
   }
 
   @override
+  void didUpdateWidget(covariant LoginOtpEmailScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.initialRole != null && widget.initialRole != oldWidget.initialRole) {
+      setState(() {
+        _selectedRole = widget.initialRole!;
+      });
+    }
+    if (widget.initialEmail != null && widget.initialEmail != oldWidget.initialEmail) {
+      _emailController.text = widget.initialEmail!;
+    }
+  }
+
+  @override
   void initState() {
     super.initState();
     _selectedRole = widget.initialRole ?? AppConstants.studentRole;
+    if (widget.initialEmail != null && widget.initialEmail!.isNotEmpty) {
+      _emailController.text = widget.initialEmail!;
+    }
     // Reset submitting state when screen is initialized/resumed
     // This handles the case when user comes back from OTP screen
     WidgetsBinding.instance.addPostFrameCallback((_) {

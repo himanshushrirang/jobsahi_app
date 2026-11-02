@@ -25,8 +25,23 @@ import '../../features/auth/views/forgot_password.dart';
 import '../../features/auth/views/set_password_code.dart';
 import '../../features/auth/views/set_new_password.dart';
 import '../../features/auth/views/change_password.dart';
+// Recruiter screens
+import '../../features/recruiter/views/recruiter_scaffold.dart';
 import '../../features/recruiter/views/recruiter_home_screen.dart';
+import '../../features/recruiter/views/recruiter_jobs_screen.dart';
+import '../../features/recruiter/views/post_job_screen.dart';
+import '../../features/recruiter/views/recruiter_candidates_screen.dart';
+import '../../features/recruiter/views/recruiter_interviews_screen.dart';
+import '../../features/recruiter/views/recruiter_profile_screen.dart';
+
+// Institute screens
+import '../../features/institute/views/institute_scaffold.dart';
 import '../../features/institute/views/institute_home_screen.dart';
+import '../../features/institute/views/institute_students_screen.dart';
+import '../../features/institute/views/add_student_screen.dart';
+import '../../features/institute/views/institute_drives_screen.dart';
+import '../../features/institute/views/institute_academics_screen.dart';
+import '../../features/institute/views/institute_settings_screen.dart';
 
 // Main app screens
 import '../../features/home/views/home_screen.dart'; // New home screen
@@ -410,10 +425,12 @@ class AppRouter {
           // Get return path if user was trying to access a protected route
           final returnPath = state.uri.queryParameters['returnPath'];
           final role = state.uri.queryParameters['role'];
+          final email = state.uri.queryParameters['email'];
           return LoginOtpEmailScreen(
             showBackButton: !fromSplash,
             returnPath: returnPath,
             initialRole: role,
+            initialEmail: email,
           );
         },
       ),
@@ -489,17 +506,82 @@ class AppRouter {
         },
       ),
 
-      // ==================== RECRUITER & INSTITUTE ROUTES ====================
-      GoRoute(
-        path: AppRoutes.recruiterHome,
-        name: 'recruiterHome',
-        builder: (context, state) => const RecruiterHomeScreen(),
+      // ==================== RECRUITER ROUTES WITH SHELL ====================
+      ShellRoute(
+        builder: (context, state, child) => RecruiterScaffold(child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.recruiterHome,
+            name: 'recruiterHome',
+            builder: (context, state) => const RecruiterHomeScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.recruiterJobs,
+            name: 'recruiterJobs',
+            builder: (context, state) => const RecruiterJobsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.recruiterCandidates,
+            name: 'recruiterCandidates',
+            builder: (context, state) => const RecruiterCandidatesScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.recruiterInterviews,
+            name: 'recruiterInterviews',
+            builder: (context, state) => const RecruiterInterviewsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.recruiterProfile,
+            name: 'recruiterProfile',
+            builder: (context, state) => const RecruiterProfileScreen(),
+          ),
+        ],
       ),
 
+      // Post Job Standalone Route
       GoRoute(
-        path: AppRoutes.instituteHome,
-        name: 'instituteHome',
-        builder: (context, state) => const InstituteHomeScreen(),
+        path: AppRoutes.recruiterPostJob,
+        name: 'recruiterPostJob',
+        builder: (context, state) => const PostJobScreen(),
+      ),
+
+      // ==================== INSTITUTE ROUTES WITH SHELL ====================
+      ShellRoute(
+        builder: (context, state, child) => InstituteScaffold(child: child),
+        routes: [
+          GoRoute(
+            path: AppRoutes.instituteHome,
+            name: 'instituteHome',
+            builder: (context, state) => const InstituteHomeScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instituteStudents,
+            name: 'instituteStudents',
+            builder: (context, state) => const InstituteStudentsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instituteDrives,
+            name: 'instituteDrives',
+            builder: (context, state) => const InstituteDrivesScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instituteAcademics,
+            name: 'instituteAcademics',
+            builder: (context, state) => const InstituteAcademicsScreen(),
+          ),
+          GoRoute(
+            path: AppRoutes.instituteSettings,
+            name: 'instituteSettings',
+            builder: (context, state) => const InstituteSettingsScreen(),
+          ),
+        ],
+      ),
+
+      // Add Student Standalone Route
+      GoRoute(
+        path: AppRoutes.instituteAddStudent,
+        name: 'instituteAddStudent',
+        builder: (context, state) => const AddStudentScreen(),
       ),
 
       // ==================== MAIN APP ROUTES WITH SHELL ROUTE ====================
