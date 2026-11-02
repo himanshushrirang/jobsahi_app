@@ -173,8 +173,15 @@ class _SplashScreenViewState extends State<_SplashScreenView>
             );
             return;
           }
-          // Let router redirect to profile builder or home based on completion
-          await _navigateWithMinimumDelay(context, AppRoutes.home);
+          final role = (await prefs.getUserRole())?.toLowerCase().trim();
+          if (role == AppConstants.recruiterRole) {
+            await _navigateWithMinimumDelay(context, AppRoutes.recruiterHome);
+          } else if (role == AppConstants.instituteRole) {
+            await _navigateWithMinimumDelay(context, AppRoutes.instituteHome);
+          } else {
+            // Let router redirect to profile builder or home based on completion
+            await _navigateWithMinimumDelay(context, AppRoutes.home);
+          }
         } else if (state is AuthInitial || state is AuthError) {
           // User is not logged in, check if they've seen onboarding
           final hasSeenOnboarding = await OnboardingService.instance

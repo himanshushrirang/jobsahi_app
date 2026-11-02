@@ -4,6 +4,7 @@ import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
 import '../../../core/extensions/localization_extension.dart';
+import '../../../shared/services/app_preferences.dart';
 
 class SuccessPopupScreen extends StatefulWidget {
   final String title;
@@ -98,7 +99,7 @@ class _SuccessPopupScreenState extends State<SuccessPopupScreen>
 
   /// Check if this popup has already been shown and redirect if so
   void _checkIfAlreadyShown() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
       // Determine which popup this is based on the navigation route
       bool shouldRedirect = false;
 
@@ -119,7 +120,15 @@ class _SuccessPopupScreenState extends State<SuccessPopupScreen>
       }
 
       if (shouldRedirect && mounted) {
-        context.go(widget.navigationRoute);
+        final role = (await AppPreferences.instance.getUserRole())?.toLowerCase().trim();
+        if (!mounted) return;
+        if (role == AppConstants.recruiterRole) {
+          context.go(AppRoutes.recruiterHome);
+        } else if (role == AppConstants.instituteRole) {
+          context.go(AppRoutes.instituteHome);
+        } else {
+          context.go(widget.navigationRoute);
+        }
       }
     });
   }
@@ -269,8 +278,15 @@ class _SuccessPopupScreenState extends State<SuccessPopupScreen>
   }
 
   /// Continues to the next page
-  void _continueToNext() {
-    // Navigate immediately without any delay or loader
-    context.go(widget.navigationRoute);
+  void _continueToNext() async {
+    final role = (await AppPreferences.instance.getUserRole())?.toLowerCase().trim();
+    if (!mounted) return;
+    if (role == AppConstants.recruiterRole) {
+      context.go(AppRoutes.recruiterHome);
+    } else if (role == AppConstants.instituteRole) {
+      context.go(AppRoutes.instituteHome);
+    } else {
+      context.go(widget.navigationRoute);
+    }
   }
 }

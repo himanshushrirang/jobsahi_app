@@ -42,6 +42,13 @@ class AppRoutes {
   /// Change password
   static const String changePassword = '/auth/change-password';
 
+  // ==================== RECRUITER & INSTITUTE ROUTES ====================
+  /// Recruiter dashboard home
+  static const String recruiterHome = '/recruiter/home';
+
+  /// Institute dashboard home
+  static const String instituteHome = '/institute/home';
+
   // ==================== MAIN APP ROUTES ====================
   /// Home screen - main dashboard (redirects to jobs)
   static const String home = '/jobs';

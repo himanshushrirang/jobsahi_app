@@ -12,19 +12,21 @@ import '../bloc/auth_state.dart';
 import '../../../core/extensions/localization_extension.dart';
 
 class CreateAccountScreen extends StatelessWidget {
-  const CreateAccountScreen({super.key});
+  final String? initialRole;
+  const CreateAccountScreen({super.key, this.initialRole});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => AuthBloc(),
-      child: const _CreateAccountScreenView(),
+      child: _CreateAccountScreenView(initialRole: initialRole),
     );
   }
 }
 
 class _CreateAccountScreenView extends StatefulWidget {
-  const _CreateAccountScreenView();
+  final String? initialRole;
+  const _CreateAccountScreenView({this.initialRole});
 
   @override
   State<_CreateAccountScreenView> createState() =>
@@ -37,6 +39,15 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
 
   /// Local state for submission tracking
   bool _isLocallySubmitting = false;
+
+  /// Selected role: student, recruiter, institute
+  late String _selectedRole;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedRole = widget.initialRole ?? AppConstants.studentRole;
+  }
 
   /// Text editing controllers
   final _fullNameController = TextEditingController();
@@ -99,8 +110,15 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           if (state.message.toLowerCase().contains('registered successfully') ||
               state.message.toLowerCase().contains('account created') ||
               state.message.toLowerCase().contains('student profile')) {
-            // Keep submitting state true until navigation
-            context.go(AppRoutes.profileBuilderStep1);
+            if (_selectedRole == AppConstants.recruiterRole) {
+              TopSnackBar.showSuccess(context, message: 'Recruiter account registered! Please sign in.');
+              context.go(AppRoutes.loginOtpEmail);
+            } else if (_selectedRole == AppConstants.instituteRole) {
+              TopSnackBar.showSuccess(context, message: 'Institute account registered! Please sign in.');
+              context.go(AppRoutes.loginOtpEmail);
+            } else {
+              context.go(AppRoutes.profileBuilderStep1);
+            }
           } else {
             setState(() {
               _isLocallySubmitting = false;
@@ -108,8 +126,15 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
             _showErrorSnackBar(context, state.message);
           }
         } else if (state is AccountCreationSuccess) {
-          // Keep submitting state true until navigation
-          context.go(AppRoutes.profileBuilderStep1);
+          if (_selectedRole == AppConstants.recruiterRole) {
+            TopSnackBar.showSuccess(context, message: 'Recruiter account registered successfully! Please sign in.');
+            context.go(AppRoutes.loginOtpEmail);
+          } else if (_selectedRole == AppConstants.instituteRole) {
+            TopSnackBar.showSuccess(context, message: 'Institute account registered successfully! Please sign in.');
+            context.go(AppRoutes.loginOtpEmail);
+          } else {
+            context.go(AppRoutes.profileBuilderStep1);
+          }
         }
       },
       child: BlocBuilder<AuthBloc, AuthState>(
@@ -172,37 +197,52 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                               Center(
                                 child: Column(
                                   children: [
-                                    const CircleAvatar(
-                                      radius: 40,
-                                      backgroundColor: Color(0xFFE0E7EF),
+                                    CircleAvatar(
+                                      radius: 36,
+                                      backgroundColor: const Color(0xFFE0E7EF),
                                       child: Icon(
-                                        Icons.person,
-                                        size: 45,
+                                        _selectedRole == AppConstants.recruiterRole
+                                            ? Icons.business
+                                            : _selectedRole == AppConstants.instituteRole
+                                                ? Icons.account_balance
+                                                : Icons.person,
+                                        size: 40,
                                         color: AppConstants.textPrimaryColor,
                                       ),
                                     ),
                                     const SizedBox(height: 6),
                                     Text(
-                                      context.l10n.createAccountTitle,
+                                      _selectedRole == AppConstants.recruiterRole
+                                          ? 'Create Recruiter Account'
+                                          : _selectedRole == AppConstants.instituteRole
+                                              ? 'Create Institute Account'
+                                              : context.l10n.createAccountTitle,
                                       style: const TextStyle(
                                         fontSize: 22,
                                         fontWeight: FontWeight.bold,
                                         color: AppConstants.textPrimaryColor,
                                       ),
                                     ),
-                                    const SizedBox(height: 6),
+                                    const SizedBox(height: 4),
                                     Text(
-                                      context.l10n.createAccountSubtitle,
+                                      _selectedRole == AppConstants.recruiterRole
+                                          ? 'Post jobs, find verified candidates & hire top talent'
+                                          : _selectedRole == AppConstants.instituteRole
+                                              ? 'Manage student placements and organize campus drives'
+                                              : context.l10n.createAccountSubtitle,
                                       style: const TextStyle(
-                                        fontSize: 14,
+                                        fontSize: 13,
                                         color: Color(0xFF4F789B),
                                       ),
                                       textAlign: TextAlign.center,
                                     ),
+                                    const SizedBox(height: 14),
+                                    // Role selector tabs
+                                    _buildRoleSelector(),
                                   ],
                                 ),
                               ),
-                              const SizedBox(height: 20),
+                              const SizedBox(height: 12),
                             ],
                           ),
                         ),
@@ -296,6 +336,133 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
     );
   }
 
+  Alignment _getIndicatorAlignment(String role) {
+    switch (role) {
+      case AppConstants.studentRole:
+        return Alignment.centerLeft;
+      case AppConstants.recruiterRole:
+        return Alignment.center;
+      case AppConstants.instituteRole:
+        return Alignment.centerRight;
+      default:
+        return Alignment.centerLeft;
+    }
+  }
+
+  /// Builds role selector tabs with smooth sliding animation
+  Widget _buildRoleSelector() {
+    final roles = [
+      {
+        'role': AppConstants.studentRole,
+        'label': 'Student',
+        'icon': Icons.school_outlined,
+        'activeIcon': Icons.school,
+      },
+      {
+        'role': AppConstants.recruiterRole,
+        'label': 'Recruiter',
+        'icon': Icons.business_outlined,
+        'activeIcon': Icons.business,
+      },
+      {
+        'role': AppConstants.instituteRole,
+        'label': 'Institute',
+        'icon': Icons.account_balance_outlined,
+        'activeIcon': Icons.account_balance,
+      },
+    ];
+
+    return Container(
+      height: 46,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Stack(
+        children: [
+          // Sliding background indicator pill
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeInOutCubic,
+            alignment: _getIndicatorAlignment(_selectedRole),
+            child: FractionallySizedBox(
+              widthFactor: 1 / 3,
+              heightFactor: 1.0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5C9A24),
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF5C9A24).withOpacity(0.32),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Tab labels & icons in foreground
+          Row(
+            children: roles.map((item) {
+              final isSelected = _selectedRole == item['role'];
+              final role = item['role'] as String;
+              final label = item['label'] as String;
+              final icon = isSelected
+                  ? (item['activeIcon'] as IconData)
+                  : (item['icon'] as IconData);
+
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_selectedRole != role) {
+                      HapticFeedback.lightImpact();
+                      setState(() {
+                        _selectedRole = role;
+                      });
+                    }
+                  },
+                  child: Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            icon,
+                            key: ValueKey('_'),
+                            size: 16,
+                            color: isSelected ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                            color: isSelected ? Colors.white : const Color(0xFF334155),
+                          ),
+                          child: Text(label),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Builds the form fields with modern styling
   Widget _buildFormFields(
     BuildContext context,
@@ -305,26 +472,46 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
   ) {
     return Column(
       children: [
-        // Full Name
+        // Full Name / Company Name / Institute Name
         _buildFormField(
           controller: _fullNameController,
-          label: context.l10n.fullNameLabel,
-          hint: context.l10n.fullNameHint,
-          prefixIcon: Icons.person,
+          label: _selectedRole == AppConstants.recruiterRole
+              ? 'Company / Recruiter Name'
+              : _selectedRole == AppConstants.instituteRole
+                  ? 'Institute Name'
+                  : context.l10n.fullNameLabel,
+          hint: _selectedRole == AppConstants.recruiterRole
+              ? 'e.g. Acme Technologies'
+              : _selectedRole == AppConstants.instituteRole
+                  ? 'e.g. National Institute of Tech'
+                  : context.l10n.fullNameHint,
+          prefixIcon: _selectedRole == AppConstants.recruiterRole
+              ? Icons.business
+              : _selectedRole == AppConstants.instituteRole
+                  ? Icons.account_balance
+                  : Icons.person,
           validator: (value) {
-            if (value == null || value.isEmpty) {
-              return context.l10n.fullNameRequired;
+            if (value == null || value.trim().isEmpty) {
+              return _selectedRole == AppConstants.recruiterRole
+                  ? 'Please enter company or recruiter name'
+                  : _selectedRole == AppConstants.instituteRole
+                      ? 'Please enter institute name'
+                      : context.l10n.fullNameRequired;
             }
             final trimmedValue = value.trim();
-            // Check if name contains at least 2 words
-            final nameParts = trimmedValue.split(RegExp(r'\s+'));
-            if (nameParts.length < 2) {
-              return context.l10n.fullNameTwoWords;
-            }
-            // Check if each word has at least 3 letters
-            for (String part in nameParts) {
-              if (part.length < 3) {
-                return context.l10n.fullNameLetters;
+            if (_selectedRole == AppConstants.studentRole) {
+              final nameParts = trimmedValue.split(RegExp(r'\s+'));
+              if (nameParts.length < 2) {
+                return context.l10n.fullNameTwoWords;
+              }
+              for (String part in nameParts) {
+                if (part.length < 3) {
+                  return context.l10n.fullNameLetters;
+                }
+              }
+            } else {
+              if (trimmedValue.length < 2) {
+                return 'Name must be at least 2 characters';
               }
             }
             return null;
@@ -335,8 +522,16 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Email
         _buildFormField(
           controller: _emailController,
-          label: context.l10n.emailLabel,
-          hint: context.l10n.emailHint,
+          label: _selectedRole == AppConstants.recruiterRole
+              ? 'Official / Work Email'
+              : _selectedRole == AppConstants.instituteRole
+                  ? 'Official Institute Email'
+                  : context.l10n.emailLabel,
+          hint: _selectedRole == AppConstants.recruiterRole
+              ? 'e.g. hr@company.com'
+              : _selectedRole == AppConstants.instituteRole
+                  ? 'e.g. placement@institute.edu'
+                  : context.l10n.emailHint,
           prefixIcon: Icons.email,
           keyboardType: TextInputType.emailAddress,
           validator: (value) {
@@ -354,7 +549,11 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         // Phone Number
         _buildFormField(
           controller: _phoneController,
-          label: context.l10n.phoneLabel,
+          label: _selectedRole == AppConstants.recruiterRole
+              ? 'Work Contact Number'
+              : _selectedRole == AppConstants.instituteRole
+                  ? 'Institute Contact Number'
+                  : context.l10n.phoneLabel,
           hint: context.l10n.phoneHint,
           prefixIcon: Icons.phone,
           keyboardType: TextInputType.number,
@@ -628,7 +827,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         Text(context.l10n.alreadyHaveAccount),
         InkWell(
           onTap: () {
-            context.go(AppRoutes.loginOtpEmail);
+            context.go('${AppRoutes.loginOtpEmail}?role=$_selectedRole');
           },
           borderRadius: BorderRadius.circular(4),
           child: Padding(
@@ -669,13 +868,14 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
         return;
       }
 
-      // Create account using existing CreateAccountEvent
+      // Create account with selected role
       context.read<AuthBloc>().add(
         CreateAccountEvent(
           name: _fullNameController.text.trim(),
-          email: _emailController.text,
-          phone: _phoneController.text,
+          email: _emailController.text.trim(),
+          phone: _phoneController.text.trim(),
           password: _passwordController.text,
+          role: _selectedRole,
         ),
       );
     }

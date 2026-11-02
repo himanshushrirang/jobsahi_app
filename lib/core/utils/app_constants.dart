@@ -161,9 +161,9 @@ class AppConstants {
 
   /// Role-based Access Control Messages
   static const String accessDeniedNonStudent =
-      'Access denied. This app is only for students.';
+      'Access denied. Only registered candidates, recruiters, and institutes can access this app.';
   static const String invalidUserRole =
-      'Invalid user role. Only students can access this app.';
+      'Invalid user role. Please login with a valid candidate, recruiter, or institute account.';
   static const String roleVerificationFailed =
       'Unable to verify user role. Please contact support.';
   static const String userDoesNotExist =
@@ -219,6 +219,22 @@ class AppConstants {
 
   /// User Roles
   static const String studentRole = 'student';
+  static const String recruiterRole = 'recruiter';
+  static const String instituteRole = 'institute';
+
+  /// Allowed User Roles in Mobile App
+  static const List<String> allowedRoles = [
+    studentRole,
+    recruiterRole,
+    instituteRole,
+  ];
+
+  /// Check if role is allowed in the app
+  static bool isAllowedRole(String? role) {
+    if (role == null) return false;
+    final normalized = role.toLowerCase().trim();
+    return allowedRoles.contains(normalized);
+  }
 
   /// API Endpoints
   /// Local development base URL

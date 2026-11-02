@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
 // Import route constants
 import '../constants/app_routes.dart';
+import '../utils/app_constants.dart';
 
 // Import services for authentication check
 import '../../shared/services/app_preferences.dart';
@@ -24,6 +25,8 @@ import '../../features/auth/views/forgot_password.dart';
 import '../../features/auth/views/set_password_code.dart';
 import '../../features/auth/views/set_new_password.dart';
 import '../../features/auth/views/change_password.dart';
+import '../../features/recruiter/views/recruiter_home_screen.dart';
+import '../../features/institute/views/institute_home_screen.dart';
 
 // Main app screens
 import '../../features/home/views/home_screen.dart'; // New home screen
@@ -174,6 +177,10 @@ class AppRouter {
 
       // If user is logged in, check for inactivity and forced password reset
       if (isLoggedIn && hasToken) {
+        final userRole = (await appPrefs.getUserRole())?.toLowerCase().trim();
+        final isRecruiter = userRole == AppConstants.recruiterRole;
+        final isInstitute = userRole == AppConstants.instituteRole;
+
         final mustReset = await appPrefs.mustResetPassword();
         final passwordDeferred = await appPrefs.isPasswordResetDeferred();
         if (mustReset &&
@@ -184,19 +191,41 @@ class AppRouter {
           return '${AppRoutes.changePassword}?required=true';
         }
 
-        final builderPaths = {
-          AppRoutes.profileBuilderStep1,
-          AppRoutes.profileBuilderStep2,
-          AppRoutes.profileBuilderStep3,
-          AppRoutes.profileBuilderComplete,
-        };
-        if (!mustReset &&
-            !builderPaths.contains(path) &&
-            path != AppRoutes.changePassword) {
-          final isBuilderComplete =
-              await _isProfileBuilderCompleteForCurrentUser(appPrefs);
-          if (!isBuilderComplete) {
-            return AppRoutes.profileBuilderStep1;
+        if (isRecruiter) {
+          if (path == AppRoutes.splash ||
+              path == AppRoutes.loginOtpEmail ||
+              path == AppRoutes.onboarding ||
+              path == AppRoutes.createAccount ||
+              path == AppRoutes.home ||
+              path == AppRoutes.jobs ||
+              path.startsWith('/profile/builder')) {
+            return AppRoutes.recruiterHome;
+          }
+        } else if (isInstitute) {
+          if (path == AppRoutes.splash ||
+              path == AppRoutes.loginOtpEmail ||
+              path == AppRoutes.onboarding ||
+              path == AppRoutes.createAccount ||
+              path == AppRoutes.home ||
+              path == AppRoutes.jobs ||
+              path.startsWith('/profile/builder')) {
+            return AppRoutes.instituteHome;
+          }
+        } else {
+          final builderPaths = {
+            AppRoutes.profileBuilderStep1,
+            AppRoutes.profileBuilderStep2,
+            AppRoutes.profileBuilderStep3,
+            AppRoutes.profileBuilderComplete,
+          };
+          if (!mustReset &&
+              !builderPaths.contains(path) &&
+              path != AppRoutes.changePassword) {
+            final isBuilderComplete =
+                await _isProfileBuilderCompleteForCurrentUser(appPrefs);
+            if (!isBuilderComplete) {
+              return AppRoutes.profileBuilderStep1;
+            }
           }
         }
 
@@ -247,6 +276,10 @@ class AppRouter {
         };
 
         if (authRoutes.contains(path)) {
+          final userRole = (await appPrefs.getUserRole())?.toLowerCase().trim();
+          if (userRole == AppConstants.recruiterRole) return AppRoutes.recruiterHome;
+          if (userRole == AppConstants.instituteRole) return AppRoutes.instituteHome;
+
           final isBuilderComplete =
               await _isProfileBuilderCompleteForCurrentUser(appPrefs);
           return isBuilderComplete
@@ -376,9 +409,11 @@ class AppRouter {
           final fromSplash = state.uri.queryParameters['fromSplash'] == 'true';
           // Get return path if user was trying to access a protected route
           final returnPath = state.uri.queryParameters['returnPath'];
+          final role = state.uri.queryParameters['role'];
           return LoginOtpEmailScreen(
             showBackButton: !fromSplash,
             returnPath: returnPath,
+            initialRole: role,
           );
         },
       ),
@@ -399,7 +434,10 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.createAccount,
         name: 'createAccount',
-        builder: (context, state) => const CreateAccountScreen(),
+        builder: (context, state) {
+          final role = state.uri.queryParameters['role'];
+          return CreateAccountScreen(initialRole: role);
+        },
       ),
 
       GoRoute(
@@ -449,6 +487,19 @@ class AppRouter {
               state.uri.queryParameters['required'] == 'true';
           return ChangePasswordPage(requiredOnboarding: requiredOnboarding);
         },
+      ),
+
+      // ==================== RECRUITER & INSTITUTE ROUTES ====================
+      GoRoute(
+        path: AppRoutes.recruiterHome,
+        name: 'recruiterHome',
+        builder: (context, state) => const RecruiterHomeScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.instituteHome,
+        name: 'instituteHome',
+        builder: (context, state) => const InstituteHomeScreen(),
       ),
 
       // ==================== MAIN APP ROUTES WITH SHELL ROUTE ====================
@@ -1001,6 +1052,11 @@ class AppRouter {
   static Future<bool> _isProfileBuilderCompleteForCurrentUser(
     AppPreferences appPrefs,
   ) async {
+    final role = (await appPrefs.getUserRole())?.toLowerCase().trim();
+    if (role == AppConstants.recruiterRole || role == AppConstants.instituteRole) {
+      return true;
+    }
+
     final completedLocal = await appPrefs
         .isProfileBuilderCompletedForCurrentUser();
     if (completedLocal) return true;

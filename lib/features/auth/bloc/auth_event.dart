@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
+import '../../../core/utils/app_constants.dart';
 
 /// Authentication events
 abstract class AuthEvent extends Equatable {
@@ -57,16 +58,18 @@ class CreateAccountEvent extends AuthEvent {
   final String email;
   final String phone;
   final String password;
+  final String role;
 
   const CreateAccountEvent({
     required this.name,
     required this.email,
     required this.phone,
     required this.password,
+    this.role = AppConstants.studentRole,
   });
 
   @override
-  List<Object?> get props => [name, email, phone, password];
+  List<Object?> get props => [name, email, phone, password, role];
 }
 
 /// Forgot password event

@@ -18,6 +18,7 @@ abstract class AuthRepository {
     required String email,
     required String phone,
     required String password,
+    String role = AppConstants.studentRole,
   });
 
   Future<LoginResponse> login({
@@ -108,6 +109,7 @@ class AuthRepositoryImpl implements AuthRepository {
     required String email,
     required String phone,
     required String password,
+    String role = AppConstants.studentRole,
   }) async {
     try {
       debugPrint('Creating account for: $email');
@@ -117,21 +119,21 @@ class AuthRepositoryImpl implements AuthRepository {
         email: email,
         phone: phone,
         password: password,
-        role: AppConstants.studentRole,
+        role: role,
       );
 
       // If account creation is successful, store user data
       if (createAccountResponse.success && createAccountResponse.user != null) {
         final user = createAccountResponse.user!;
 
-        // ✅ Role validation - only students can access the app
-        if (user.role != null && user.role != AppConstants.studentRole) {
+        // ✅ Role validation - student, recruiter, institute allowed
+        if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
           debugPrint(
-            "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+            "🔴 Access denied: User role '${user.role}' is not allowed.",
           );
           return CreateAccountResponse(
             success: false,
-            message: AppConstants.userDoesNotExist,
+            message: AppConstants.invalidUserRole,
           );
         }
 
@@ -180,14 +182,14 @@ class AuthRepositoryImpl implements AuthRepository {
         if (loginResponse.user != null && loginResponse.token != null) {
           final user = loginResponse.user!;
 
-          // ✅ Role validation - only students can access the app
-          if (user.role != null && user.role != AppConstants.studentRole) {
+          // ✅ Role validation - student, recruiter, institute allowed
+          if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
             debugPrint(
-              "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+              "🔴 Access denied: User role '${user.role}' is not allowed.",
             );
             return LoginResponse(
               success: false,
-              message: AppConstants.userDoesNotExist,
+              message: AppConstants.invalidUserRole,
               errorCode: 'ACCESS_DENIED',
             );
           }
@@ -291,14 +293,14 @@ class AuthRepositoryImpl implements AuthRepository {
           loginResponse.token != null) {
         final user = loginResponse.user!;
 
-        // ✅ Role validation - only students can access the app
-        if (user.role != null && user.role != AppConstants.studentRole) {
+        // ✅ Role validation - student, recruiter, institute allowed
+        if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
           debugPrint(
-            "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+            "🔴 Access denied: User role '${user.role}' is not allowed.",
           );
           return LoginResponse(
             success: false,
-            message: AppConstants.userDoesNotExist,
+            message: AppConstants.invalidUserRole,
           );
         }
 
@@ -400,14 +402,14 @@ class AuthRepositoryImpl implements AuthRepository {
           loginResponse.token != null) {
         final user = loginResponse.user!;
 
-        // ✅ Role validation - only students can access the app
-        if (user.role != null && user.role != AppConstants.studentRole) {
+        // ✅ Role validation - student, recruiter, institute allowed
+        if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
           debugPrint(
-            "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+            "🔴 Access denied: User role '${user.role}' is not allowed.",
           );
           return LoginResponse(
             success: false,
-            message: AppConstants.userDoesNotExist,
+            message: AppConstants.invalidUserRole,
           );
         }
 
@@ -753,14 +755,14 @@ class AuthRepositoryImpl implements AuthRepository {
         if (loginResponse.user != null && loginResponse.token != null) {
           final user = loginResponse.user!;
 
-          // ✅ Role validation - only students can access the app
-          if (user.role != null && user.role != AppConstants.studentRole) {
+          // ✅ Role validation - student, recruiter, institute allowed
+          if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
             debugPrint(
-              "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+              "🔴 Access denied: User role '${user.role}' is not allowed.",
             );
             return LoginResponse(
               success: false,
-              message: AppConstants.userDoesNotExist,
+              message: AppConstants.invalidUserRole,
               errorCode: 'ACCESS_DENIED',
             );
           }
@@ -827,14 +829,14 @@ class AuthRepositoryImpl implements AuthRepository {
         if (loginResponse.user != null && loginResponse.token != null) {
           final user = loginResponse.user!;
 
-          // ✅ Role validation - only students can access the app
-          if (user.role != null && user.role != AppConstants.studentRole) {
+          // ✅ Role validation - student, recruiter, institute allowed
+          if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
             debugPrint(
-              "🔴 Access denied: User role '${user.role}' is not allowed. Only students can access this app.",
+              "🔴 Access denied: User role '${user.role}' is not allowed.",
             );
             return LoginResponse(
               success: false,
-              message: AppConstants.userDoesNotExist,
+              message: AppConstants.invalidUserRole,
               errorCode: 'ACCESS_DENIED',
             );
           }

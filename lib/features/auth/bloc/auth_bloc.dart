@@ -9,6 +9,7 @@ import '../../../shared/services/api_service.dart';
 import '../../../shared/services/app_preferences.dart';
 import '../../../shared/services/inactivity_service.dart';
 import '../../../core/router/app_router.dart';
+import '../../../core/utils/app_constants.dart';
 import '../../../core/utils/network_error_helper.dart';
 import '../../../core/utils/login_identifier.dart';
 import '../views/success_popup.dart' as success_popup;
@@ -342,26 +343,43 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     try {
       emit(const AuthLoading());
 
-      if (event.name.isEmpty) {
-        emit(const AuthError(message: 'Please enter your full name'));
+      if (event.name.trim().isEmpty) {
+        emit(AuthError(
+          message: event.role == AppConstants.recruiterRole
+              ? 'Please enter company name'
+              : event.role == AppConstants.instituteRole
+                  ? 'Please enter institute name'
+                  : 'Please enter your full name',
+        ));
         return;
       }
-      // Check if name contains at least 2 words
-      final nameParts = event.name.trim().split(RegExp(r'\s+'));
-      if (nameParts.length < 2) {
-        emit(
-          const AuthError(
-            message: 'Please enter your full name with at least 2 words',
-          ),
-        );
-        return;
-      }
-      // Check if each word has at least 3 letters
-      for (String part in nameParts) {
-        if (part.length < 3) {
+      if (event.role == AppConstants.studentRole) {
+        // Check if name contains at least 2 words
+        final nameParts = event.name.trim().split(RegExp(r'\s+'));
+        if (nameParts.length < 2) {
           emit(
             const AuthError(
-              message: 'Each word must be at least 3 letters long',
+              message: 'Please enter your full name with at least 2 words',
+            ),
+          );
+          return;
+        }
+        // Check if each word has at least 3 letters
+        for (String part in nameParts) {
+          if (part.length < 3) {
+            emit(
+              const AuthError(
+                message: 'Each word must be at least 3 letters long',
+              ),
+            );
+            return;
+          }
+        }
+      } else {
+        if (event.name.trim().length < 2) {
+          emit(
+            const AuthError(
+              message: 'Name must be at least 2 characters long',
             ),
           );
           return;
@@ -393,6 +411,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         email: event.email,
         phone: event.phone,
         password: event.password,
+        role: event.role,
       );
 
       if (response.success) {

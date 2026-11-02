@@ -16,11 +16,13 @@ import '../bloc/auth_state.dart';
 class LoginOtpEmailScreen extends StatefulWidget {
   final bool showBackButton;
   final String? returnPath; // Path to redirect to after successful login
+  final String? initialRole; // Selected tab role: student, recruiter, institute
 
   const LoginOtpEmailScreen({
     super.key,
     this.showBackButton = false, // Default false since login is auth root
     this.returnPath, // Optional return path after login
+    this.initialRole,
   });
 
   @override
@@ -28,6 +30,7 @@ class LoginOtpEmailScreen extends StatefulWidget {
 }
 
 class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
+  late String _selectedRole;
   bool isOTPSelected = false; // false = Email selected, true = Phone selected (Phone hidden, default to Email)
   bool _isPasswordVisible = false;
   bool _isSubmitting = false; // Track submission state locally
@@ -54,6 +57,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
   @override
   void initState() {
     super.initState();
+    _selectedRole = widget.initialRole ?? AppConstants.studentRole;
     // Reset submitting state when screen is initialized/resumed
     // This handles the case when user comes back from OTP screen
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -124,6 +128,19 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
             return;
           }
 
+          final role = (await AppPreferences.instance.getUserRole())?.toLowerCase().trim();
+          if (role == AppConstants.recruiterRole) {
+            if (context.mounted) {
+              context.go(AppRoutes.recruiterHome);
+            }
+            return;
+          } else if (role == AppConstants.instituteRole) {
+            if (context.mounted) {
+              context.go(AppRoutes.instituteHome);
+            }
+            return;
+          }
+
           final returnPath = widget.returnPath;
           if (returnPath != null && returnPath.isNotEmpty) {
             context.go(
@@ -175,83 +192,87 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 /// Back button (conditionally shown)
-                                if (shouldShowBackButton) ...[
-                                  const SizedBox(height: 2),
-                                  IconButton(
-                                    icon: const Icon(
-                                      Icons.arrow_back,
-                                      color: AppConstants.textPrimaryColor,
+                                  if (shouldShowBackButton) ...[
+                                    const SizedBox(height: 2),
+                                    IconButton(
+                                      icon: const Icon(
+                                        Icons.arrow_back,
+                                        color: AppConstants.textPrimaryColor,
+                                      ),
+                                      onPressed: () {
+                                        context.pop();
+                                      },
                                     ),
-                                    onPressed: () {
-                                      context.pop();
-                                    },
-                                  ),
-                                  const SizedBox(height: 4),
-                                ] else
-                                  const SizedBox(height: 50),
+                                    const SizedBox(height: 4),
+                                  ] else
+                                    const SizedBox(height: 16),
 
-                                /// Profile avatar & title
-                                Center(
-                                  child: Column(
-                                    children: [
-                                      const CircleAvatar(
-                                        radius: 40,
-                                        backgroundColor: Color(0xFFE0E7EF),
-                                        child: Icon(
-                                          Icons.person,
-                                          size: 45,
-                                          color: AppConstants.textPrimaryColor,
-                                        ),
-                                      ),
-                                      const SizedBox(height: 6),
-                                      Text(
-                                        context.l10n.signInWith,
-                                        style: TextStyle(
-                                          fontSize: 22,
-                                          fontWeight: FontWeight.bold,
-                                          color: AppConstants.textPrimaryColor,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-
-                                /// Email only (Phone tab hidden)
-                                // Phone tab removed - only Email login available
-                                // Row(
-                                //   mainAxisAlignment: MainAxisAlignment.center,
-                                //   children: [
-                                //     _buildToggleButton(
-                                //       "Phone",
-                                //       isOTPSelected,
-                                //       () {
-                                //         setState(() => isOTPSelected = true);
-                                //       },
-                                //     ),
-                                //     _buildToggleButton(
-                                //       "Email",
-                                //       !isOTPSelected,
-                                //       () {
-                                //         setState(() => isOTPSelected = false);
-                                //       },
-                                //     ),
-                                //   ],
-                                // ),
-                                const SizedBox(height: 20),
-
-                                /// Hindi welcome text
+                                  /// Profile avatar & title
                                   Center(
-                                    child: Text(
-                                      context.l10n.signInWelcome,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      color: Color(0xFF4F789B),
+                                    child: Column(
+                                      children: [
+                                        AnimatedSwitcher(
+                                          duration: const Duration(milliseconds: 250),
+                                          transitionBuilder: (child, anim) => FadeTransition(
+                                            opacity: anim,
+                                            child: ScaleTransition(scale: anim, child: child),
+                                          ),
+                                          child: CircleAvatar(
+                                            key: ValueKey(_selectedRole),
+                                            radius: 36,
+                                            backgroundColor: const Color(0xFFE0E7EF),
+                                            child: Icon(
+                                              _selectedRole == AppConstants.recruiterRole
+                                                  ? Icons.business
+                                                  : _selectedRole == AppConstants.instituteRole
+                                                      ? Icons.account_balance
+                                                      : Icons.person,
+                                              size: 40,
+                                              color: AppConstants.textPrimaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 6),
+                                        AnimatedSwitcher(
+                                          duration: const Duration(milliseconds: 200),
+                                          child: Text(
+                                            _selectedRole == AppConstants.recruiterRole
+                                                ? 'Recruiter Sign In'
+                                                : _selectedRole == AppConstants.instituteRole
+                                                    ? 'Institute Sign In'
+                                                    : context.l10n.signInWith,
+                                            key: ValueKey('title_$_selectedRole'),
+                                            style: const TextStyle(
+                                              fontSize: 22,
+                                              fontWeight: FontWeight.bold,
+                                              color: AppConstants.textPrimaryColor,
+                                            ),
+                                          ),
+                                        ),
+                                        const SizedBox(height: 4),
+                                        AnimatedSwitcher(
+                                          duration: const Duration(milliseconds: 200),
+                                          child: Text(
+                                            _selectedRole == AppConstants.recruiterRole
+                                                ? 'Login to your Employer Portal'
+                                                : _selectedRole == AppConstants.instituteRole
+                                                    ? 'Login to your Institute Placement Cell'
+                                                    : 'Login to your Student Account',
+                                            key: ValueKey('sub_$_selectedRole'),
+                                            style: const TextStyle(
+                                              fontSize: 13,
+                                              color: Color(0xFF4F789B),
+                                            ),
+                                            textAlign: TextAlign.center,
+                                          ),
+                                        ),
+                                        const SizedBox(height: 14),
+                                        // 3 Role Tabs with sliding animation
+                                        _buildRoleSelector(),
+                                      ],
                                     ),
-                                    textAlign: TextAlign.center,
                                   ),
-                                ),
-                                const SizedBox(height: 16),
+                                  const SizedBox(height: 12),
                               ],
                             ),
                           );
@@ -274,36 +295,45 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
 
                               const SizedBox(height: 24),
 
-                              /// Or divider
-                              Row(
-                                children: [
-                                  const Expanded(
-                                    child: Divider(color: Color(0xFF58B248)),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
-                                    ),
-                                    child: Text(
-                                      context.l10n.orLoginWith,
-                                      style: TextStyle(
-                                        color: Color(0xFF58B248),
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
-                                      ),
-                                    ),
-                                  ),
-                                  const Expanded(
-                                    child: Divider(color: Color(0xFF58B248)),
-                                  ),
-                                ],
+                              /// Or divider & Social login buttons (for students only) with smooth animation
+                              AnimatedSize(
+                                duration: const Duration(milliseconds: 250),
+                                curve: Curves.easeInOutCubic,
+                                child: _selectedRole == AppConstants.studentRole
+                                    ? Column(
+                                        children: [
+                                          Row(
+                                            children: [
+                                              const Expanded(
+                                                child: Divider(color: Color(0xFF58B248)),
+                                              ),
+                                              Padding(
+                                                padding: const EdgeInsets.symmetric(
+                                                  horizontal: 16,
+                                                ),
+                                                child: Text(
+                                                  context.l10n.orLoginWith,
+                                                  style: const TextStyle(
+                                                    color: Color(0xFF58B248),
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w500,
+                                                  ),
+                                                ),
+                                              ),
+                                              const Expanded(
+                                                child: Divider(color: Color(0xFF58B248)),
+                                              ),
+                                            ],
+                                          ),
+                                          const SizedBox(height: 20),
+
+                                          /// Social login buttons
+                                          _buildSocialLoginButtons(),
+                                          const SizedBox(height: 24),
+                                        ],
+                                      )
+                                    : const SizedBox.shrink(),
                               ),
-                              const SizedBox(height: 20),
-
-                              /// Social login buttons
-                              _buildSocialLoginButtons(),
-
-                              const SizedBox(height: 24),
 
                               /// Create account link
                               _buildCreateAccountLink(),
@@ -641,6 +671,132 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
     );
   }
 
+  Alignment _getIndicatorAlignment(String role) {
+    switch (role) {
+      case AppConstants.recruiterRole:
+        return Alignment.center;
+      case AppConstants.instituteRole:
+        return Alignment.centerRight;
+      case AppConstants.studentRole:
+      default:
+        return Alignment.centerLeft;
+    }
+  }
+
+  /// Builds role selector tabs with smooth sliding animation
+  Widget _buildRoleSelector() {
+    final roles = [
+      {
+        'role': AppConstants.studentRole,
+        'label': 'Student',
+        'icon': Icons.school_outlined,
+        'activeIcon': Icons.school,
+      },
+      {
+        'role': AppConstants.recruiterRole,
+        'label': 'Recruiter',
+        'icon': Icons.business_outlined,
+        'activeIcon': Icons.business,
+      },
+      {
+        'role': AppConstants.instituteRole,
+        'label': 'Institute',
+        'icon': Icons.account_balance_outlined,
+        'activeIcon': Icons.account_balance,
+      },
+    ];
+
+    return Container(
+      height: 46,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF1F5F9),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+      ),
+      child: Stack(
+        children: [
+          // Sliding background indicator pill
+          AnimatedAlign(
+            duration: const Duration(milliseconds: 260),
+            curve: Curves.easeInOutCubic,
+            alignment: _getIndicatorAlignment(_selectedRole),
+            child: FractionallySizedBox(
+              widthFactor: 1 / 3,
+              heightFactor: 1.0,
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFF5C9A24),
+                  borderRadius: BorderRadius.circular(10),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF5C9A24).withOpacity(0.32),
+                      blurRadius: 6,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Tab labels & icons in foreground
+          Row(
+            children: roles.map((item) {
+              final isSelected = _selectedRole == item['role'];
+              final role = item['role'] as String;
+              final label = item['label'] as String;
+              final icon = isSelected
+                  ? (item['activeIcon'] as IconData)
+                  : (item['icon'] as IconData);
+
+              return Expanded(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    if (_selectedRole != role) {
+                      HapticFeedback.lightImpact();
+                      setState(() {
+                        _selectedRole = role;
+                      });
+                    }
+                  },
+                  child: Center(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          child: Icon(
+                            icon,
+                            key: ValueKey('${role}_$isSelected'),
+                            size: 16,
+                            color: isSelected ? Colors.white : const Color(0xFF64748B),
+                          ),
+                        ),
+                        const SizedBox(width: 5),
+                        AnimatedDefaultTextStyle(
+                          duration: const Duration(milliseconds: 200),
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: isSelected ? FontWeight.bold : FontWeight.w600,
+                            color: isSelected ? Colors.white : const Color(0xFF334155),
+                          ),
+                          child: Text(label),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }).toList(),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Email login form
   Widget _buildEmailLogin() {
     return Form(
@@ -652,10 +808,14 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           Align(
             alignment: Alignment.centerLeft,
             child: RichText(
-              text: const TextSpan(
-                text: 'Email or Student ID',
-                style: TextStyle(fontSize: 14, color: Color(0xFF144B75)),
-                children: [
+              text: TextSpan(
+                text: _selectedRole == AppConstants.recruiterRole
+                    ? 'Official / Work Email'
+                    : _selectedRole == AppConstants.instituteRole
+                        ? 'Official Institute Email'
+                        : 'Email or Student ID',
+                style: const TextStyle(fontSize: 14, color: Color(0xFF144B75)),
+                children: const [
                   TextSpan(
                     text: ' *',
                     style: TextStyle(color: Colors.red),
@@ -668,7 +828,11 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           TextFormField(
             controller: _emailController,
             decoration: InputDecoration(
-              hintText: 'Email or Student ID (e.g. 24CS260001)',
+              hintText: _selectedRole == AppConstants.recruiterRole
+                  ? 'e.g. hr@company.com'
+                  : _selectedRole == AppConstants.instituteRole
+                      ? 'e.g. placement@institute.edu'
+                      : 'Email or Student ID (e.g. 24CS260001)',
               hintStyle: const TextStyle(color: Colors.grey),
               filled: true,
               fillColor: const Color(0xFFF1F5F9),
@@ -689,14 +853,28 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                 vertical: 16,
               ),
             ),
-            keyboardType: TextInputType.text,
-            textCapitalization: TextCapitalization.characters,
+            keyboardType: _selectedRole == AppConstants.studentRole
+                ? TextInputType.text
+                : TextInputType.emailAddress,
+            textCapitalization: _selectedRole == AppConstants.studentRole
+                ? TextCapitalization.characters
+                : TextCapitalization.none,
             validator: (value) {
               if (value == null || value.trim().isEmpty) {
-                return context.l10n.enterEmailAddressErr;
+                return _selectedRole == AppConstants.recruiterRole
+                    ? 'Please enter your work email'
+                    : _selectedRole == AppConstants.instituteRole
+                        ? 'Please enter your institute email'
+                        : context.l10n.enterEmailAddressErr;
               }
-              if (!LoginIdentifier.isValid(value)) {
-                return 'Enter a valid email or Student ID (e.g. 24CS260001)';
+              if (_selectedRole == AppConstants.studentRole) {
+                if (!LoginIdentifier.isValid(value)) {
+                  return 'Enter a valid email or Student ID (e.g. 24CS260001)';
+                }
+              } else {
+                if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value.trim())) {
+                  return 'Please enter a valid email address';
+                }
               }
               return null;
             },
@@ -834,7 +1012,11 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                       ),
                     )
                   : Text(
-                      context.l10n.signIn,
+                      _selectedRole == AppConstants.recruiterRole
+                          ? 'Sign In as Recruiter'
+                          : _selectedRole == AppConstants.instituteRole
+                              ? 'Sign In as Institute'
+                              : context.l10n.signIn,
                       style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
@@ -894,7 +1076,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
         Text(context.l10n.notAMember + " "),
         InkWell(
           onTap: () {
-            context.go(AppRoutes.createAccount);
+            context.go('${AppRoutes.createAccount}?role=$_selectedRole');
           },
           borderRadius: BorderRadius.circular(4),
           child: Padding(
