@@ -1285,6 +1285,34 @@ class AuthApiService {
       return LogoutResponse(success: false, message: errorMessage);
     }
   }
+
+  /// Delete / Deactivate user account (Required for Apple App Store Guideline 5.1.1)
+  Future<Map<String, dynamic>> deleteAccount({required int userId}) async {
+    try {
+      debugPrint('🔵 Sending delete account request for user: ');
+      final requestData = {'uid': userId};
+
+      final response = await _apiService.delete(
+        '/user/delete_user.php',
+        data: requestData,
+      );
+
+      debugPrint('🔵 Delete Account API Status: ');
+      debugPrint('🔵 Delete Account API Response: ');
+
+      final responseData = response.data;
+      if (responseData is Map<String, dynamic>) {
+        return {
+          'success': responseData['status'] == true,
+          'message': responseData['message'] ?? 'Account deleted successfully',
+        };
+      }
+      return {'success': true, 'message': 'Account deleted successfully'};
+    } catch (e) {
+      debugPrint('🔴 Error in delete account API: ');
+      return {'success': false, 'message': e.toString()};
+    }
+  }
 }
 
 /// Forgot password response model

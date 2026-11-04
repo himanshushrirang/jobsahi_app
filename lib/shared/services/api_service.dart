@@ -242,11 +242,13 @@ class ApiService {
   /// Make a DELETE request
   Future<Response> delete(
     String endpoint, {
+    dynamic data,
     Map<String, dynamic>? queryParameters,
   }) async {
     try {
       final response = await _dio.delete(
         _normalizeEndpoint(endpoint),
+        data: data,
         queryParameters: queryParameters,
       );
       return _prepareResponse(response);

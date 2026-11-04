@@ -671,6 +671,14 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
           onTap: () {
             _showLogoutDialog(context);
           },
+          isDestructive: false,
+        ),
+        _buildOptionTile(
+          icon: Icons.delete_forever_outlined,
+          title: 'Delete Account',
+          onTap: () {
+            _showDeleteAccountDialog(context);
+          },
           isDestructive: true,
         ),
       ],
@@ -730,6 +738,30 @@ class _MenuScreenState extends State<MenuScreen> with WidgetsBindingObserver {
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  /// Shows delete account confirmation dialog (App Store Guideline 5.1.1)
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AccountDeletedSuccess) {
+            Navigator.of(dialogContext).pop();
+            context.go(AppRoutes.loginOtpEmail);
+            TopSnackBar.showSuccess(
+              context,
+              message: 'Your account has been deleted successfully.',
+            );
+          } else if (state is AuthError) {
+            Navigator.of(dialogContext).pop();
+            TopSnackBar.showError(context, message: state.message);
+          }
+        },
+        child: _DeleteAccountDialog(),
       ),
     );
   }
@@ -859,6 +891,122 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                           fontSize: 16,
                           color: AppConstants.errorColor,
                           fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+
+/// Delete account dialog widget that shows warning and handles deletion
+class _DeleteAccountDialog extends StatefulWidget {
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  bool _isDeleting = false;
+
+  void _handleDelete() {
+    setState(() {
+      _isDeleting = true;
+    });
+    context.read<AuthBloc>().add(const DeleteAccountEvent());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              child: Column(
+                children: [
+                  if (!_isDeleting) ...[
+                    const Text(
+                      'Delete Account',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppConstants.errorColor,
+                        height: 1.3,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Are you sure you want to permanently delete your Jobsahi account? All your applications, profile, and data will be permanently removed. This action cannot be undone.',
+                      style: TextStyle(fontSize: 14, color: Colors.black87),
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else ...[
+                    const JobsahiLoader(
+                      size: 50,
+                      strokeWidth: 4,
+                      message: 'Deleting your account...',
+                      showMessage: true,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (!_isDeleting) ...[
+              Container(height: 1, color: Colors.grey.shade300),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(12),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        context.l10n.cancel,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: AppConstants.textSecondaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(width: 1, height: 48, color: Colors.grey.shade300),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: _handleDelete,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            bottomRight: Radius.circular(12),
+                          ),
+                        ),
+                      ),
+                      child: const Text(
+                        'Delete',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: AppConstants.errorColor,
+                          fontWeight: FontWeight.bold,
                         ),
                       ),
                     ),

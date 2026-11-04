@@ -115,6 +115,14 @@ class LogoutEvent extends AuthEvent {
   List<Object?> get props => [];
 }
 
+/// Delete account event (Apple App Store Guideline 5.1.1)
+class DeleteAccountEvent extends AuthEvent {
+  const DeleteAccountEvent();
+
+  @override
+  List<Object?> get props => [];
+}
+
 /// Check authentication status event
 class CheckAuthStatusEvent extends AuthEvent {
   const CheckAuthStatusEvent();

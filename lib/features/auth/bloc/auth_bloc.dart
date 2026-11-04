@@ -32,6 +32,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
     on<ResetPasswordEvent>(_onResetPassword);
     on<ChangePasswordEvent>(_onChangePassword);
     on<LogoutEvent>(_onLogout);
+    on<DeleteAccountEvent>(_onDeleteAccount);
     on<CheckAuthStatusEvent>(_onCheckAuthStatus);
     on<ClearAuthErrorEvent>(_onClearAuthError);
     on<SplashInitializationEvent>(_onSplashInitialization);
@@ -591,6 +592,35 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       }
     } catch (e) {
       emit(AuthError(message: 'Logout failed: ${e.toString()}'));
+    }
+  }
+
+/// Handle delete account (Apple App Store Guideline 5.1.1)
+  Future<void> _onDeleteAccount(
+    DeleteAccountEvent event,
+    Emitter<AuthState> emit,
+  ) async {
+    try {
+      emit(const AuthLoading());
+
+      final success = await _authRepository.deleteAccount();
+
+      if (success) {
+        // Clear inactivity tracking
+        await InactivityService.instance.clearLastActive();
+
+        // Reset success popup flags
+        success_popup.SuccessPopupState.resetFlags();
+
+        // Notify router about auth state change
+        AuthStateNotifier.instance.notify();
+
+        emit(const AccountDeletedSuccess());
+      } else {
+        emit(const AuthError(message: 'Failed to delete account. Please try again.'));
+      }
+    } catch (e) {
+      emit(AuthError(message: 'Failed to delete account: '));
     }
   }
 

@@ -65,6 +65,7 @@ abstract class AuthRepository {
   Future<LoginResponse> signInWithLinkedIn({required String code});
 
   Future<bool> logout();
+  Future<bool> deleteAccount();
   Future<bool> isLoggedIn();
   Future<bool> hasToken();
   Future<User?> getCurrentUser();
@@ -684,6 +685,39 @@ class AuthRepositoryImpl implements AuthRepository {
         return true;
       } catch (clearError) {
         debugPrint('🔴 Error clearing local data: $clearError');
+        return false;
+      }
+    }
+  }
+
+  @override
+  Future<bool> deleteAccount() async {
+    try {
+      final userIdString = await _appPreferences.getUserId();
+      if (userIdString != null && userIdString.isNotEmpty) {
+        final userId = int.tryParse(userIdString);
+        if (userId != null) {
+          debugPrint('🔵 Calling deleteAccount API for user: ');
+          final response = await _authApiService.deleteAccount(userId: userId);
+          debugPrint('🔵 deleteAccount response: ');
+        }
+      }
+
+      // Clear all local auth data and preferences
+      await _appPreferences.clearAuthData();
+      _apiService.clearAuthToken();
+      await _prepareFreshUserSession();
+
+      debugPrint('🔵 Account deleted and local session cleared successfully');
+      return true;
+    } catch (e) {
+      debugPrint('🔴 Error during deleteAccount: ');
+      try {
+        await _appPreferences.clearAuthData();
+        _apiService.clearAuthToken();
+        await _prepareFreshUserSession();
+        return true;
+      } catch (_) {
         return false;
       }
     }

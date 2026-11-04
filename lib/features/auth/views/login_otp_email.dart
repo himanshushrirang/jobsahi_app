@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -317,7 +319,7 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                               AnimatedSize(
                                 duration: const Duration(milliseconds: 250),
                                 curve: Curves.easeInOutCubic,
-                                child: _selectedRole == AppConstants.studentRole
+                                child: _selectedRole == AppConstants.studentRole && (kIsWeb || !Platform.isIOS)
                                     ? Column(
                                         children: [
                                           Row(

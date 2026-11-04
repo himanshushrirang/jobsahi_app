@@ -116,6 +116,15 @@ class LogoutSuccess extends AuthState {
   List<Object?> get props => [];
 }
 
+/// Account deleted success state (Apple App Store Guideline 5.1.1)
+class AccountDeletedSuccess extends AuthState {
+  final String message;
+  const AccountDeletedSuccess({this.message = 'Account deleted successfully'});
+
+  @override
+  List<Object?> get props => [message];
+}
+
 /// Splash screen ready to navigate state
 class SplashReadyToNavigate extends AuthState {
   const SplashReadyToNavigate();

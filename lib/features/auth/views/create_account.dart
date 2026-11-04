@@ -1,3 +1,5 @@
+import 'dart:io' show Platform;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -275,35 +277,37 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                               ),
                               const SizedBox(height: 24),
 
-                              /// Or divider
-                              Row(
-                                children: [
-                                  const Expanded(
-                                    child: Divider(color: Color(0xFF58B248)),
-                                  ),
-                                  Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 16,
+                              if (kIsWeb || !Platform.isIOS) ...[
+                                /// Or divider
+                                Row(
+                                  children: [
+                                    const Expanded(
+                                      child: Divider(color: Color(0xFF58B248)),
                                     ),
-                                    child: Text(
-                                      context.l10n.orSignUpWith,
-                                      style: const TextStyle(
-                                        color: Color(0xFF58B248),
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w500,
+                                    Padding(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                      ),
+                                      child: Text(
+                                        context.l10n.orSignUpWith,
+                                        style: const TextStyle(
+                                          color: Color(0xFF58B248),
+                                          fontSize: 14,
+                                          fontWeight: FontWeight.w500,
+                                        ),
                                       ),
                                     ),
-                                  ),
-                                  const Expanded(
-                                    child: Divider(color: Color(0xFF58B248)),
-                                  ),
-                                ],
-                              ),
-                              const SizedBox(height: 20),
+                                    const Expanded(
+                                      child: Divider(color: Color(0xFF58B248)),
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 20),
 
-                              /// Social buttons
-                              _buildSocialLoginButtons(),
-                              const SizedBox(height: 24),
+                                /// Social buttons
+                                _buildSocialLoginButtons(),
+                                const SizedBox(height: 24),
+                              ],
 
                               /// Sign in link
                               _buildSignInLink(),
