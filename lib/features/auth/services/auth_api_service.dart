@@ -939,7 +939,8 @@ class AuthApiService {
         'phone_number': phone,
         'password': password,
         'role': role,
-        'is_verified': true,
+        'is_verified': role == AppConstants.studentRole ? 1 : 0,
+        if (role == AppConstants.instituteRole) 'registration_source': 'institute',
       };
 
       debugPrint('🔵 Request data: $requestData');

@@ -11,6 +11,7 @@ import '../../../shared/widgets/common/top_snackbar.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import 'approval_pending_dialog.dart';
 import '../../../core/extensions/localization_extension.dart';
 
 class CreateAccountScreen extends StatelessWidget {
@@ -71,7 +72,7 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
   @override
   Widget build(BuildContext context) {
     return BlocListener<AuthBloc, AuthState>(
-      listener: (context, state) {
+      listener: (context, state) async {
         // Track loading state
         if (state is AuthLoading) {
           setState(() {
@@ -112,13 +113,15 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
           if (state.message.toLowerCase().contains('registered successfully') ||
               state.message.toLowerCase().contains('account created') ||
               state.message.toLowerCase().contains('student profile')) {
-            final email = Uri.encodeComponent(_emailController.text.trim());
-            if (_selectedRole == AppConstants.recruiterRole) {
-              TopSnackBar.showSuccess(context, message: 'Recruiter account registered! Please sign in.');
-              context.go('?role=&email=');
-            } else if (_selectedRole == AppConstants.instituteRole) {
-              TopSnackBar.showSuccess(context, message: 'Institute account registered! Please sign in.');
-              context.go('?role=&email=');
+            if (_selectedRole == AppConstants.recruiterRole ||
+                _selectedRole == AppConstants.instituteRole) {
+              final router = GoRouter.of(context);
+              await showApprovalPendingDialog(
+                context,
+                role: _selectedRole,
+                justRegistered: true,
+              );
+              router.go('?role=&email=');
             } else {
               TopSnackBar.showSuccess(context, message: 'Account registered! Please sign in.');
               context.go('?role=&email=');
@@ -130,13 +133,15 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
             _showErrorSnackBar(context, state.message);
           }
         } else if (state is AccountCreationSuccess) {
-          final email = Uri.encodeComponent(_emailController.text.trim());
-          if (_selectedRole == AppConstants.recruiterRole) {
-            TopSnackBar.showSuccess(context, message: 'Recruiter account registered successfully! Please sign in.');
-            context.go('?role=&email=');
-          } else if (_selectedRole == AppConstants.instituteRole) {
-            TopSnackBar.showSuccess(context, message: 'Institute account registered successfully! Please sign in.');
-            context.go('?role=&email=');
+          if (_selectedRole == AppConstants.recruiterRole ||
+              _selectedRole == AppConstants.instituteRole) {
+            final router = GoRouter.of(context);
+            await showApprovalPendingDialog(
+              context,
+              role: _selectedRole,
+              justRegistered: true,
+            );
+            router.go('?role=&email=');
           } else {
             TopSnackBar.showSuccess(context, message: 'Account registered successfully! Please sign in.');
             context.go('?role=&email=');

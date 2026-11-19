@@ -2,17 +2,13 @@ import 'dart:io';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import '../di/injection_container.dart';
 import '../../shared/widgets/dialogs/update_dialog.dart';
 
 class AppUpdateService {
   AppUpdateService._();
 
   static final AppUpdateService instance = AppUpdateService._();
-
-  static const String _kLastUpdateCheckSession = 'last_update_check_session';
 
   // Remote Config Keys
   static const String _kLatestVersionKey = 'latest_version';

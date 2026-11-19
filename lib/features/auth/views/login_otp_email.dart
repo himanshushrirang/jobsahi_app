@@ -14,6 +14,7 @@ import '../../../core/extensions/localization_extension.dart';
 import '../bloc/auth_bloc.dart';
 import '../bloc/auth_event.dart';
 import '../bloc/auth_state.dart';
+import 'approval_pending_dialog.dart';
 
 class LoginOtpEmailScreen extends StatefulWidget {
   final bool showBackButton;
@@ -109,11 +110,21 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
           setState(() {
             _isSubmitting = false;
           });
-          TopSnackBar.showError(
-            context,
-            message: state.message,
-            duration: const Duration(seconds: 3),
-          );
+          if (_selectedRole != AppConstants.studentRole &&
+              (isApprovalPendingMessage(state.message) ||
+                  isApprovalRejectedMessage(state.message))) {
+            showApprovalPendingDialog(
+              context,
+              role: _selectedRole,
+              serverMessage: state.message,
+            );
+          } else {
+            TopSnackBar.showError(
+              context,
+              message: state.message,
+              duration: const Duration(seconds: 3),
+            );
+          }
         } else if (state is OtpSentState) {
           debugPrint("🔵 LoginScreen navigating to OTP code screen");
           // Reset submitting state before navigation

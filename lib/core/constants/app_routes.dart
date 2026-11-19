@@ -58,8 +58,22 @@ class AppRoutes {
   /// Recruiter interviews schedule & panel
   static const String recruiterInterviews = '/recruiter/interviews';
 
+  /// Recruiter schedule interview form
+  static const String recruiterScheduleInterview = '/recruiter/interviews/schedule';
+
   /// Recruiter company profile & team
   static const String recruiterProfile = '/recruiter/profile';
+
+  /// Recruiter edit company profile
+  static const String recruiterEditCompany = '/recruiter/profile/edit';
+
+  /// Recruiter campus drive mappings
+  static const String recruiterCampusDrives = '/recruiter/campus-drives';
+
+  /// Recruiter hiring analytics and funnel reports
+  static const String recruiterAnalytics = '/recruiter/analytics';
+
+  static const String recruiterSkillTests = '/recruiter/skill-tests';
 
   /// Institute dashboard home
   static const String instituteHome = '/institute/home';
@@ -73,8 +87,23 @@ class AppRoutes {
   /// Institute campus drives
   static const String instituteDrives = '/institute/drives';
 
+  /// Institute request new campus drive
+  static const String instituteRequestDrive = '/institute/drives/request';
+
+  /// Institute campus drive details & student actions
+  static const String instituteDriveDetail = '/institute/drives/details/:id';
+
   /// Institute academic structure (courses, batches, depts)
   static const String instituteAcademics = '/institute/academics';
+
+  /// Institute placement records & logging
+  static const String institutePlacements = '/institute/placements';
+
+  /// Institute faculty members directory
+  static const String instituteFaculty = '/institute/faculty';
+
+  /// Institute notifications & automated drive alerts
+  static const String instituteAlerts = '/institute/alerts';
 
   /// Institute profile & settings
   static const String instituteSettings = '/institute/settings';
@@ -293,6 +322,9 @@ class AppRoutes {
 
   /// Generate campus drive details route with ID
   static String campusDriveDetailsWithId(String id) => '/campus-drive/$id';
+
+  /// Generate institute campus drive detail route with ID
+  static String instituteDriveDetailWithId(String id) => '/institute/drives/details/$id';
 
   /// Campus calendar route
   static String campusCalendarRoute() => campusCalendar;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
-import '../../../core/utils/app_constants.dart';
 import '../../../shared/services/app_preferences.dart';
 import '../../auth/bloc/auth_bloc.dart';
 import '../../auth/bloc/auth_event.dart';
@@ -322,10 +321,31 @@ class _RecruiterHomeScreenState extends State<RecruiterHomeScreen> {
                         onTap: () => context.go(AppRoutes.recruiterInterviews),
                       ),
                       _buildQuickActionTile(
+                        icon: Icons.quiz_outlined,
+                        iconColor: const Color(0xFFDB2777),
+                        title: 'Skill Tests',
+                        subtitle: 'Create and edit multiple-choice tests for each job',
+                        onTap: () => context.push(AppRoutes.recruiterSkillTests),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.school_outlined,
+                        iconColor: const Color(0xFF0284C7),
+                        title: 'Campus Drive Mappings',
+                        subtitle: 'Review assigned college drives, nominated candidates, and selections',
+                        onTap: () => context.push(AppRoutes.recruiterCampusDrives),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.analytics_outlined,
+                        iconColor: const Color(0xFF16A34A),
+                        title: 'Hiring Analytics & Funnel',
+                        subtitle: 'Analyze conversion rates, time-to-hire, and applicant dropoffs',
+                        onTap: () => context.push(AppRoutes.recruiterAnalytics),
+                      ),
+                      _buildQuickActionTile(
                         icon: Icons.apartment,
                         iconColor: const Color(0xFFEA580C),
                         title: 'Company Profile & Settings',
-                        subtitle: 'Update company logo, branding, team members, and info',
+                        subtitle: 'Update company logo, branding and company details',
                         onTap: () => context.go(AppRoutes.recruiterProfile),
                       ),
                       const SizedBox(height: 20),

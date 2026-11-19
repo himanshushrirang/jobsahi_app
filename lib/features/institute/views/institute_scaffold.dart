@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 
-/// Institute Shell Scaffold with dedicated Bottom Navigation
 class InstituteScaffold extends StatelessWidget {
   final Widget child;
 
@@ -14,7 +13,7 @@ class InstituteScaffold extends StatelessWidget {
     if (location.startsWith(AppRoutes.instituteDrives)) return 2;
     if (location.startsWith(AppRoutes.instituteAcademics)) return 3;
     if (location.startsWith(AppRoutes.instituteSettings)) return 4;
-    return 0; // default to Dashboard
+    return 0;
   }
 
   void _onItemTapped(int index, BuildContext context) {
@@ -49,7 +48,7 @@ class InstituteScaffold extends StatelessWidget {
           color: Colors.white,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withValues(alpha: 0.06),
               blurRadius: 10,
               offset: const Offset(0, -3),
             ),
@@ -60,7 +59,7 @@ class InstituteScaffold extends StatelessWidget {
           onTap: (index) => _onItemTapped(index, context),
           backgroundColor: Colors.white,
           type: BottomNavigationBarType.fixed,
-          selectedItemColor: const Color(0xFF0B537D),
+          selectedItemColor: const Color(0xFF5C9A24),
           unselectedItemColor: const Color(0xFF94A3B8),
           selectedLabelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500, fontSize: 11),
@@ -97,4 +96,3 @@ class InstituteScaffold extends StatelessWidget {
     );
   }
 }
-

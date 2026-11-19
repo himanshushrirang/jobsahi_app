@@ -49,8 +49,12 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
           job.location.toLowerCase().contains(_searchQuery.toLowerCase()) ||
           job.jobSector.toLowerCase().contains(_searchQuery.toLowerCase());
 
-      final matchesStatus = _selectedStatus == 'All' ||
-          job.status.toLowerCase() == _selectedStatus.toLowerCase();
+      final matchesStatus = switch (_selectedStatus) {
+        'All' => true,
+        'Pending approval' => job.adminAction == 'pending',
+        'Rejected' => job.adminAction == 'rejected',
+        _ => job.status == _selectedStatus.toLowerCase(),
+      };
 
       return matchesSearch && matchesStatus;
     }).toList();
@@ -163,7 +167,7 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
                 SingleChildScrollView(
                   scrollDirection: Axis.horizontal,
                   child: Row(
-                    children: ['All', 'Active', 'Draft', 'Closed'].map((status) {
+                    children: ['All', 'Open', 'Paused', 'Closed', 'Pending approval', 'Rejected'].map((status) {
                       final isSelected = _selectedStatus == status;
                       return Padding(
                         padding: const EdgeInsets.only(right: 8),
@@ -235,8 +239,40 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
     );
   }
 
-  Widget _buildJobCard(RecruiterJob job) {
+  Future<void> _editJob(RecruiterJob job) async {
+    final res = await context.push(AppRoutes.recruiterPostJob, extra: job);
+    if (res == true) _fetchJobs();
+  }
+
+  Widget _pill(String text, Color fg, Color bg) {
     return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+      child: Text(text, style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: fg)),
+    );
+  }
+
+  void _showJobDetail(RecruiterJob job) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+      builder: (ctx) => _JobDetailSheet(
+        job: job,
+        apiService: _apiService,
+        onEdit: () {
+          Navigator.of(ctx).pop();
+          _editJob(job);
+        },
+      ),
+    );
+  }
+
+  Widget _buildJobCard(RecruiterJob job) {
+    return GestureDetector(
+      onTap: () => _showJobDetail(job),
+      child: Container(
       margin: const EdgeInsets.only(bottom: 14),
       decoration: BoxDecoration(
         color: Colors.white,
@@ -285,24 +321,28 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
                     ],
                   ),
                 ),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: job.status.toLowerCase() == 'active'
-                        ? const Color(0xFFDCFCE7)
-                        : const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: Text(
-                    job.status,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: job.status.toLowerCase() == 'active'
-                          ? const Color(0xFF16A34A)
-                          : const Color(0xFF64748B),
-                    ),
-                  ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    _pill(job.statusLabel, job.status == 'open' ? const Color(0xFF16A34A) : const Color(0xFF64748B),
+                        job.status == 'open' ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9)),
+                    if (job.approvalLabel.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      _pill(
+                        job.approvalLabel,
+                        job.adminAction == 'approved'
+                            ? const Color(0xFF2563EB)
+                            : job.adminAction == 'rejected'
+                                ? const Color(0xFFDC2626)
+                                : const Color(0xFFB45309),
+                        job.adminAction == 'approved'
+                            ? const Color(0xFFDBEAFE)
+                            : job.adminAction == 'rejected'
+                                ? const Color(0xFFFEE2E2)
+                                : const Color(0xFFFEF3C7),
+                      ),
+                    ],
+                  ],
                 ),
               ],
             ),
@@ -315,7 +355,7 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
               children: [
                 if (job.location.isNotEmpty)
                   _buildIconTag(Icons.location_on_outlined, job.location),
-                _buildIconTag(Icons.work_outline, job.jobType),
+                _buildIconTag(Icons.work_outline, job.jobTypeLabel),
                 if (job.experience.isNotEmpty)
                   _buildIconTag(Icons.history, job.experience),
                 if (job.minSalary.isNotEmpty || job.maxSalary.isNotEmpty)
@@ -370,6 +410,16 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
                 Row(
                   children: [
                     IconButton(
+                      icon: const Icon(Icons.visibility_outlined, size: 18, color: Color(0xFF475569)),
+                      tooltip: 'View',
+                      onPressed: () => _showJobDetail(job),
+                    ),
+                    IconButton(
+                      icon: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF5C9A24)),
+                      tooltip: 'Edit',
+                      onPressed: () => _editJob(job),
+                    ),
+                    IconButton(
                       icon: const Icon(Icons.delete_outline, size: 18, color: Color(0xFFEF4444)),
                       tooltip: 'Delete',
                       onPressed: () => _handleDeleteJob(job),
@@ -380,6 +430,7 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -399,3 +450,157 @@ class _RecruiterJobsScreenState extends State<RecruiterJobsScreen> {
   }
 }
 
+
+class _JobDetailSheet extends StatefulWidget {
+  final RecruiterJob job;
+  final RecruiterApiService apiService;
+  final VoidCallback onEdit;
+
+  const _JobDetailSheet({required this.job, required this.apiService, required this.onEdit});
+
+  @override
+  State<_JobDetailSheet> createState() => _JobDetailSheetState();
+}
+
+class _JobDetailSheetState extends State<_JobDetailSheet> {
+  RecruiterJobDetail? _detail;
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.apiService.getJobDetail(widget.job.id).then((d) {
+      if (mounted) {
+        setState(() {
+          _detail = d;
+          _loading = false;
+        });
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final job = _detail?.job ?? widget.job;
+    return DraggableScrollableSheet(
+      expand: false,
+      initialChildSize: 0.8,
+      maxChildSize: 0.95,
+      minChildSize: 0.4,
+      builder: (context, controller) => ListView(
+        controller: controller,
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(2)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text(job.jobTitle, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+          if (job.jobSector.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(job.jobSector, style: const TextStyle(fontSize: 13, color: Color(0xFF5C9A24), fontWeight: FontWeight.w600)),
+          ],
+          const SizedBox(height: 16),
+          if (_loading)
+            const LinearProgressIndicator(color: Color(0xFF5C9A24))
+          else if (_detail != null)
+            Row(
+              children: [
+                _stat('Views', _detail!.totalViews),
+                _stat('Applied', _detail!.totalApplications),
+                _stat('Shortlisted', _detail!.shortlistedApplications),
+                _stat('Selected', _detail!.selectedApplications),
+              ],
+            ),
+          const SizedBox(height: 16),
+          _row('Status', '${job.statusLabel}${job.approvalLabel.isNotEmpty ? ' · ${job.approvalLabel}' : ''}'),
+          _row('Employment type', job.jobTypeLabel),
+          _row('Location', job.location),
+          _row('Salary', (job.minSalary.isEmpty && job.maxSalary.isEmpty) ? '' : '₹${job.minSalary} - ₹${job.maxSalary} / month'),
+          _row('Experience', job.experience),
+          _row('Openings', job.vacancies),
+          _row('Apply by', job.closingDateOnly),
+          _row('Contact', [job.contactPerson, job.contactPhone].where((e) => e.isNotEmpty).join(' · ')),
+          _row('Additional contact', job.additionalContact),
+          if (job.skills.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text('Skills', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 6),
+            Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              children: job.skills
+                  .map((s) => Chip(
+                        label: Text(s, style: const TextStyle(fontSize: 11)),
+                        backgroundColor: const Color(0xFFF1F5F9),
+                        side: BorderSide.none,
+                        visualDensity: VisualDensity.compact,
+                      ))
+                  .toList(),
+            ),
+          ],
+          if (job.jobDescription.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            const Text('Description', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFF64748B))),
+            const SizedBox(height: 6),
+            Text(job.jobDescription, style: const TextStyle(fontSize: 13.5, height: 1.5, color: Color(0xFF334155))),
+          ],
+          const SizedBox(height: 20),
+          SizedBox(
+            height: 48,
+            child: ElevatedButton.icon(
+              onPressed: widget.onEdit,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text('Edit Job', style: TextStyle(fontWeight: FontWeight.bold)),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF5C9A24),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String label, int value) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(color: const Color(0xFFF8FAFC), borderRadius: BorderRadius.circular(10)),
+        child: Column(
+          children: [
+            Text('$value', style: const TextStyle(fontSize: 17, fontWeight: FontWeight.bold, color: Color(0xFF0F172A))),
+            const SizedBox(height: 2),
+            Text(label, style: const TextStyle(fontSize: 10.5, color: Color(0xFF64748B))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _row(String label, String value) {
+    if (value.trim().isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 130,
+            child: Text(label, style: const TextStyle(fontSize: 12.5, color: Color(0xFF64748B))),
+          ),
+          Expanded(
+            child: Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFF1E293B))),
+          ),
+        ],
+      ),
+    );
+  }
+}

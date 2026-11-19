@@ -20,7 +20,6 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
   String _userEmail = '';
   String _userPhone = '';
   bool _isLoading = true;
-  Map<String, dynamic> _profileData = {};
 
   @override
   void initState() {
@@ -39,10 +38,10 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
 
     if (mounted) {
       setState(() {
-        _companyName = (name != null && name.trim().isNotEmpty) ? name : 'Jobsahi Recruiter';
-        _userEmail = email ?? '';
-        _userPhone = phone ?? '';
-        _profileData = profile;
+        final company = profile['company_name']?.toString().trim() ?? '';
+        _companyName = company.isNotEmpty ? company : ((name != null && name.trim().isNotEmpty) ? name : 'Jobsahi Recruiter');
+        _userEmail = profile['email']?.toString() ?? email ?? '';
+        _userPhone = profile['phone_number']?.toString() ?? phone ?? '';
         _isLoading = false;
       });
     }
@@ -140,9 +139,10 @@ class _RecruiterProfileScreenState extends State<RecruiterProfileScreen> {
 
                   // Settings items
                   _buildSectionTitle('Recruiter Workspace'),
-                  _buildTile(Icons.info_outline, 'Company Details & Branding', () {}),
-                  _buildTile(Icons.group_outlined, 'Team Members & Permissions', () {}),
-                  _buildTile(Icons.bar_chart, 'Analytics & Hiring Reports', () {}),
+                  _buildTile(Icons.info_outline, 'Company Details & Branding', () => context.push(AppRoutes.recruiterEditCompany).then((_) => _loadProfile())),
+                  _buildTile(Icons.school_outlined, 'Campus Drive Mappings', () => context.push(AppRoutes.recruiterCampusDrives)),
+                  _buildTile(Icons.bar_chart, 'Analytics & Hiring Reports', () => context.push(AppRoutes.recruiterAnalytics)),
+                  _buildTile(Icons.quiz_outlined, 'Skill Tests', () => context.push(AppRoutes.recruiterSkillTests)),
 
                   const SizedBox(height: 16),
                   _buildSectionTitle('Account & Security'),

@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import '../../../l10n/app_localizations.dart';
 import 'package:go_router/go_router.dart';
 import '../../../core/extensions/localization_extension.dart';
-import '../bloc/settings_bloc.dart';
-import '../bloc/settings_event.dart';
-import '../bloc/settings_state.dart';
+import '../bloc/settings_bloc.dart' hide DeleteAccountEvent;
 import '../../../core/constants/app_routes.dart';
 import '../../../core/utils/app_constants.dart';
+import '../../../shared/widgets/common/top_snackbar.dart';
+import '../../../shared/widgets/loaders/jobsahi_loader.dart';
+import '../../auth/bloc/auth_bloc.dart';
+import '../../auth/bloc/auth_event.dart';
+import '../../auth/bloc/auth_state.dart';
 
 /// Settings Page
 ///
@@ -30,7 +32,7 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: true,
-      onPopInvoked: (didPop) {
+      onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
           return;
         }
@@ -122,6 +124,14 @@ class SettingsPage extends StatelessWidget {
                         context.push(AppRoutes.termsConditions);
                       },
                     ),
+                    const SizedBox(height: 16),
+                    _buildSettingItem(
+                      context,
+                      icon: Icons.delete_forever_outlined,
+                      title: 'Delete Account',
+                      isDestructive: true,
+                      onTap: () => _showDeleteAccountDialog(context),
+                    ),
                   ],
                 ),
               ),
@@ -137,38 +147,73 @@ class SettingsPage extends StatelessWidget {
     required IconData icon,
     required String title,
     required VoidCallback onTap,
+    bool isDestructive = false,
   }) {
     final borderRadius = BorderRadius.circular(AppConstants.borderRadius);
+    final color = isDestructive ? AppConstants.errorColor : AppConstants.primaryColor;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12.0),
       child: Material(
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: borderRadius,
-          side: BorderSide(color: Colors.grey.shade300),
+          side: BorderSide(
+            color: isDestructive
+                ? AppConstants.errorColor.withValues(alpha: 0.3)
+                : Colors.grey.shade300,
+          ),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           mouseCursor: SystemMouseCursors.click,
           onTap: onTap,
+          splashColor: isDestructive
+              ? AppConstants.errorColor.withValues(alpha: 0.2)
+              : null,
+          highlightColor: isDestructive
+              ? AppConstants.errorColor.withValues(alpha: 0.1)
+              : null,
           child: ListTile(
             shape: RoundedRectangleBorder(borderRadius: borderRadius),
-            leading: Icon(icon, color: AppConstants.primaryColor, size: 24),
+            leading: Icon(icon, color: color, size: 24),
             title: Text(
               title,
               style: TextStyle(
                 fontSize: 16,
-                color: AppConstants.primaryColor,
+                color: color,
                 fontWeight: FontWeight.w500,
               ),
             ),
-            trailing: const Icon(
+            trailing: Icon(
               Icons.arrow_forward_ios,
               size: 16,
-              color: AppConstants.primaryColor,
+              color: color,
             ),
           ),
         ),
+      ),
+    );
+  }
+
+  void _showDeleteAccountDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => BlocListener<AuthBloc, AuthState>(
+        listener: (context, state) {
+          if (state is AccountDeletedSuccess) {
+            Navigator.of(dialogContext).pop();
+            context.go(AppRoutes.loginOtpEmail);
+            TopSnackBar.showSuccess(
+              context,
+              message: 'Your account has been deleted successfully.',
+            );
+          } else if (state is AuthError) {
+            Navigator.of(dialogContext).pop();
+            TopSnackBar.showError(context, message: state.message);
+          }
+        },
+        child: const _DeleteAccountDialog(),
       ),
     );
   }
@@ -267,6 +312,122 @@ class SettingsPage extends StatelessWidget {
           ? const Icon(Icons.check_circle, color: AppConstants.primaryColor)
           : null,
       onTap: onTap,
+    );
+  }
+}
+
+class _DeleteAccountDialog extends StatefulWidget {
+  const _DeleteAccountDialog();
+
+  @override
+  State<_DeleteAccountDialog> createState() => _DeleteAccountDialogState();
+}
+
+class _DeleteAccountDialogState extends State<_DeleteAccountDialog> {
+  bool _isDeleting = false;
+
+  void _handleDelete() {
+    setState(() {
+      _isDeleting = true;
+    });
+    context.read<AuthBloc>().add(const DeleteAccountEvent());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
+              child: Column(
+                children: [
+                  if (!_isDeleting) ...[
+                    const Text(
+                      'Delete Account',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                        color: AppConstants.errorColor,
+                        height: 1.3,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
+                      'Are you sure you want to permanently delete your Jobsahi account? All your applications, profile, and data will be permanently removed. This action cannot be undone.',
+                      style: TextStyle(fontSize: 14, color: Colors.black87),
+                      textAlign: TextAlign.center,
+                    ),
+                  ] else ...[
+                    const JobsahiLoader(
+                      size: 50,
+                      strokeWidth: 4,
+                      message: 'Deleting your account...',
+                      showMessage: true,
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            if (!_isDeleting) ...[
+              Container(height: 1, color: Colors.grey.shade300),
+              Row(
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      onPressed: () => Navigator.of(context).pop(),
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            bottomLeft: Radius.circular(12),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        context.l10n.cancel,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          color: AppConstants.textSecondaryColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Container(width: 1, height: 48, color: Colors.grey.shade300),
+                  Expanded(
+                    child: TextButton(
+                      onPressed: _handleDelete,
+                      style: TextButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: const RoundedRectangleBorder(
+                          borderRadius: BorderRadius.only(
+                            bottomRight: Radius.circular(12),
+                          ),
+                        ),
+                      ),
+                      child: const Text(
+                        'Delete',
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: AppConstants.errorColor,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
+      ),
     );
   }
 }

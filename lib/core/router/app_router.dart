@@ -26,6 +26,7 @@ import '../../features/auth/views/set_password_code.dart';
 import '../../features/auth/views/set_new_password.dart';
 import '../../features/auth/views/change_password.dart';
 // Recruiter screens
+import '../../features/recruiter/models/recruiter_models.dart';
 import '../../features/recruiter/views/recruiter_scaffold.dart';
 import '../../features/recruiter/views/recruiter_home_screen.dart';
 import '../../features/recruiter/views/recruiter_jobs_screen.dart';
@@ -33,6 +34,11 @@ import '../../features/recruiter/views/post_job_screen.dart';
 import '../../features/recruiter/views/recruiter_candidates_screen.dart';
 import '../../features/recruiter/views/recruiter_interviews_screen.dart';
 import '../../features/recruiter/views/recruiter_profile_screen.dart';
+import '../../features/recruiter/views/schedule_interview_screen.dart';
+import '../../features/recruiter/views/recruiter_campus_drives_screen.dart';
+import '../../features/recruiter/views/recruiter_analytics_screen.dart';
+import '../../features/recruiter/views/recruiter_skill_tests_screen.dart';
+import '../../features/recruiter/views/edit_company_profile_screen.dart';
 
 // Institute screens
 import '../../features/institute/views/institute_scaffold.dart';
@@ -42,9 +48,12 @@ import '../../features/institute/views/add_student_screen.dart';
 import '../../features/institute/views/institute_drives_screen.dart';
 import '../../features/institute/views/institute_academics_screen.dart';
 import '../../features/institute/views/institute_settings_screen.dart';
+import '../../features/institute/views/request_campus_drive_screen.dart';
+import '../../features/institute/views/placement_records_screen.dart';
+import '../../features/institute/views/institute_faculty_screen.dart';
+import '../../features/institute/views/institute_alerts_screen.dart';
 
 // Main app screens
-import '../../features/home/views/home_screen.dart'; // New home screen
 import '../../features/home/views/home.dart'; // Jobs screen (was home screen)
 
 // Import MainScaffold for ShellRoute
@@ -542,7 +551,43 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.recruiterPostJob,
         name: 'recruiterPostJob',
-        builder: (context, state) => const PostJobScreen(),
+        builder: (context, state) => PostJobScreen(
+          job: state.extra is RecruiterJob ? state.extra as RecruiterJob : null,
+        ),
+      ),
+
+      // Schedule Interview Standalone Route
+      GoRoute(
+        path: AppRoutes.recruiterScheduleInterview,
+        name: 'recruiterScheduleInterview',
+        builder: (context, state) => const ScheduleInterviewScreen(),
+      ),
+
+      // Recruiter Campus Drive Mappings
+      GoRoute(
+        path: AppRoutes.recruiterCampusDrives,
+        name: 'recruiterCampusDrives',
+        builder: (context, state) => const RecruiterCampusDrivesScreen(),
+      ),
+
+      // Recruiter Analytics & Funnel Reports
+      GoRoute(
+        path: AppRoutes.recruiterAnalytics,
+        name: 'recruiterAnalytics',
+        builder: (context, state) => const RecruiterAnalyticsScreen(),
+      ),
+
+      GoRoute(
+        path: AppRoutes.recruiterSkillTests,
+        name: 'recruiterSkillTests',
+        builder: (context, state) => const RecruiterSkillTestsScreen(),
+      ),
+
+      // Recruiter Edit Company Profile
+      GoRoute(
+        path: AppRoutes.recruiterEditCompany,
+        name: 'recruiterEditCompany',
+        builder: (context, state) => const EditCompanyProfileScreen(),
       ),
 
       // ==================== INSTITUTE ROUTES WITH SHELL ====================
@@ -582,6 +627,34 @@ class AppRouter {
         path: AppRoutes.instituteAddStudent,
         name: 'instituteAddStudent',
         builder: (context, state) => const AddStudentScreen(),
+      ),
+
+      // Request Campus Drive Standalone Route
+      GoRoute(
+        path: AppRoutes.instituteRequestDrive,
+        name: 'instituteRequestDrive',
+        builder: (context, state) => const RequestCampusDriveScreen(),
+      ),
+
+      // Institute Placement Records & Logging
+      GoRoute(
+        path: AppRoutes.institutePlacements,
+        name: 'institutePlacements',
+        builder: (context, state) => const PlacementRecordsScreen(),
+      ),
+
+      // Institute Faculty Directory
+      GoRoute(
+        path: AppRoutes.instituteFaculty,
+        name: 'instituteFaculty',
+        builder: (context, state) => const InstituteFacultyScreen(),
+      ),
+
+      // Institute Automated Drive Alerts
+      GoRoute(
+        path: AppRoutes.instituteAlerts,
+        name: 'instituteAlerts',
+        builder: (context, state) => const InstituteAlertsScreen(),
       ),
 
       // ==================== MAIN APP ROUTES WITH SHELL ROUTE ====================

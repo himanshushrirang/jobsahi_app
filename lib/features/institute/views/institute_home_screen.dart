@@ -52,17 +52,19 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: const Text('Sign Out'),
         content: const Text('Are you sure you want to sign out from your Institute account?'),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(),
-            child: const Text('Cancel'),
+            child: const Text('Cancel', style: TextStyle(color: Color(0xFF64748B))),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFEF4444),
+              backgroundColor: const Color(0xFFDC2626),
               foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
             ),
             onPressed: () async {
               Navigator.of(ctx).pop();
@@ -96,12 +98,12 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF0B537D).withOpacity(0.12),
+                  color: const Color(0xFF5C9A24).withValues(alpha: 0.12),
                   shape: BoxShape.circle,
                 ),
                 child: const Icon(
                   Icons.account_balance,
-                  color: Color(0xFF0B537D),
+                  color: Color(0xFF5C9A24),
                   size: 22,
                 ),
               ),
@@ -136,7 +138,12 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
           ),
           actions: [
             IconButton(
-              icon: const Icon(Icons.person_add_alt_1, color: Color(0xFF0B537D)),
+              icon: const Icon(Icons.notifications_outlined, color: Color(0xFF5C9A24)),
+              tooltip: 'Alerts',
+              onPressed: () => context.push(AppRoutes.instituteAlerts),
+            ),
+            IconButton(
+              icon: const Icon(Icons.person_add_alt_1, color: Color(0xFF5C9A24)),
               tooltip: 'Add Student',
               onPressed: () => context.push(AppRoutes.instituteAddStudent),
             ),
@@ -148,30 +155,29 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
           ],
         ),
         body: _isLoading
-            ? const Center(child: CircularProgressIndicator(color: Color(0xFF0B537D)))
+            ? const Center(child: CircularProgressIndicator(color: Color(0xFF5C9A24)))
             : RefreshIndicator(
                 onRefresh: _loadAllData,
-                color: const Color(0xFF0B537D),
+                color: const Color(0xFF5C9A24),
                 child: SingleChildScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
                   padding: const EdgeInsets.all(16),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Banner Card
                       Container(
                         width: double.infinity,
                         padding: const EdgeInsets.all(18),
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFF0B537D), Color(0xFF073A58)],
+                            colors: [Color(0xFF5C9A24), Color(0xFF457519)],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [
                             BoxShadow(
-                              color: const Color(0xFF0B537D).withOpacity(0.28),
+                              color: const Color(0xFF5C9A24).withValues(alpha: 0.28),
                               blurRadius: 10,
                               offset: const Offset(0, 4),
                             ),
@@ -204,7 +210,7 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                                   ElevatedButton.icon(
                                     style: ElevatedButton.styleFrom(
                                       backgroundColor: Colors.white,
-                                      foregroundColor: const Color(0xFF073A58),
+                                      foregroundColor: const Color(0xFF457519),
                                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(10),
@@ -227,10 +233,8 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 20),
-
-                      // Metrics header
                       const Text(
-                        'Student & Placement Stats',
+                        'Institute Performance',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -238,27 +242,25 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                         ),
                       ),
                       const SizedBox(height: 12),
-
-                      // Metric Cards Grid
                       Row(
                         children: [
                           Expanded(
                             child: _buildMetricCard(
-                              title: 'Total Students',
-                              value: '${_stats.totalStudents}',
-                              icon: Icons.groups,
-                              color: const Color(0xFF2563EB),
-                              onTap: () => context.go(AppRoutes.instituteStudents),
+                              title: 'Placed Students',
+                              value: '${_stats.placedStudents}',
+                              icon: Icons.check_circle_outline,
+                              color: const Color(0xFF16A34A),
+                              onTap: () => context.push(AppRoutes.institutePlacements),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildMetricCard(
-                              title: 'Active Students',
-                              value: '${_stats.activeStudents}',
-                              icon: Icons.verified_user_outlined,
-                              color: const Color(0xFF059669),
-                              onTap: () => context.go(AppRoutes.instituteStudents),
+                              title: 'Total Courses',
+                              value: '${_stats.totalCourses}',
+                              icon: Icons.menu_book,
+                              color: const Color(0xFF2563EB),
+                              onTap: () => context.go(AppRoutes.instituteAcademics),
                             ),
                           ),
                         ],
@@ -268,30 +270,52 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                         children: [
                           Expanded(
                             child: _buildMetricCard(
-                              title: 'Placement Eligible',
-                              value: '${_stats.placementEligible}',
-                              icon: Icons.work_outline,
+                              title: 'Offers Received',
+                              value: '${_stats.offersReceived}',
+                              icon: Icons.badge_outlined,
+                              color: const Color(0xFF9333EA),
+                              onTap: () => context.push(AppRoutes.institutePlacements),
+                            ),
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Ongoing Drives',
+                              value: '${_stats.ongoingDrives}',
+                              icon: Icons.campaign_outlined,
                               color: const Color(0xFFD97706),
+                              onTap: () => context.go(AppRoutes.instituteDrives),
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _buildMetricCard(
+                              title: 'Total Students',
+                              value: '${_stats.totalStudents}',
+                              icon: Icons.groups,
+                              color: const Color(0xFF0284C7),
                               onTap: () => context.go(AppRoutes.instituteStudents),
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: _buildMetricCard(
-                              title: 'Placement Rate',
-                              value: _stats.placementPercentage,
-                              icon: Icons.trending_up,
-                              color: const Color(0xFF7C3AED),
-                              onTap: () => context.go(AppRoutes.instituteStudents),
+                              title: 'Partner Companies',
+                              value: '${_stats.partnerCompanies}',
+                              icon: Icons.business,
+                              color: const Color(0xFF059669),
+                              onTap: () => context.go(AppRoutes.instituteDrives),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 24),
-
-                      // Quick Action Modules
                       const Text(
-                        'Institute Modules',
+                        'Institute Modules & Quick Links',
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -301,7 +325,7 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                       const SizedBox(height: 12),
                       _buildQuickActionTile(
                         icon: Icons.school,
-                        iconColor: const Color(0xFF2563EB),
+                        iconColor: const Color(0xFF5C9A24),
                         title: 'Student Directory',
                         subtitle: 'Search students by roll number, batch, course, or placement status',
                         onTap: () => context.go(AppRoutes.instituteStudents),
@@ -315,16 +339,37 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                       ),
                       _buildQuickActionTile(
                         icon: Icons.account_tree,
-                        iconColor: const Color(0xFF7C3AED),
-                        title: 'Batches, Courses & Depts',
-                        subtitle: 'Manage academic courses, departments, and active student batches',
+                        iconColor: const Color(0xFF2563EB),
+                        title: 'Academics Structure',
+                        subtitle: 'Manage departments, courses, and student batches',
                         onTap: () => context.go(AppRoutes.instituteAcademics),
                       ),
                       _buildQuickActionTile(
+                        icon: Icons.badge_outlined,
+                        iconColor: const Color(0xFF9333EA),
+                        title: 'Placement Records',
+                        subtitle: 'Manage student placement offers, packages (LPA), and joining status',
+                        onTap: () => context.push(AppRoutes.institutePlacements),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.person_pin_outlined,
+                        iconColor: const Color(0xFF0284C7),
+                        title: 'Faculty Members',
+                        subtitle: 'Manage professors, lecturers, and academic instructors',
+                        onTap: () => context.push(AppRoutes.instituteFaculty),
+                      ),
+                      _buildQuickActionTile(
+                        icon: Icons.notifications_active_outlined,
+                        iconColor: const Color(0xFFD97706),
+                        title: 'Drive Alerts',
+                        subtitle: 'Real-time notifications and automated campus drive updates',
+                        onTap: () => context.push(AppRoutes.instituteAlerts),
+                      ),
+                      _buildQuickActionTile(
                         icon: Icons.tune,
-                        iconColor: const Color(0xFFEA580C),
+                        iconColor: const Color(0xFF475569),
                         title: 'Institute Settings & Docs',
-                        subtitle: 'Placement officer contacts, verification documents, and roles',
+                        subtitle: 'Placement officer contacts, verification documents, and profile details',
                         onTap: () => context.go(AppRoutes.instituteSettings),
                       ),
                     ],
@@ -351,13 +396,6 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: const Color(0xFFE2E8F0)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 4,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -376,7 +414,7 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
                 Container(
                   padding: const EdgeInsets.all(6),
                   decoration: BoxDecoration(
-                    color: color.withOpacity(0.12),
+                    color: color.withValues(alpha: 0.12),
                     shape: BoxShape.circle,
                   ),
                   child: Icon(icon, size: 16, color: color),
@@ -419,7 +457,7 @@ class _InstituteHomeScreenState extends State<InstituteHomeScreen> {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: iconColor.withOpacity(0.12),
+            color: iconColor.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(10),
           ),
           child: Icon(icon, color: iconColor, size: 22),

@@ -796,10 +796,18 @@ extension SupportChatApi on ApiService {
   Future<Map<String, dynamic>> sendSupportMessage({
     required int threadId,
     required String message,
+    String? orderId,
   }) async {
+    final payload = <String, dynamic>{
+      'thread_id': threadId,
+      'message': message,
+    };
+    if (orderId != null && orderId.trim().isNotEmpty) {
+      payload['order_id'] = orderId.trim();
+    }
     final response = await post(
       '/messages/support/send.php',
-      data: {'thread_id': threadId, 'message': message},
+      data: payload,
     );
     final raw = response.data;
     if (raw is Map<String, dynamic>) return raw;

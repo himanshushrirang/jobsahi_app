@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import '../../../core/constants/app_routes.dart';
 import '../models/institute_models.dart';
 import '../services/institute_api_service.dart';
+import 'student_detail_sheet.dart';
 
 class InstituteStudentsScreen extends StatefulWidget {
   const InstituteStudentsScreen({super.key});
@@ -53,7 +54,8 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
           student.course.toLowerCase().contains(_searchQuery.toLowerCase());
 
       final matchesStatus = _selectedStatus == 'All' ||
-          student.placementStatus.toLowerCase() == _selectedStatus.toLowerCase();
+          (student.placementStatus.isNotEmpty &&
+              student.placementStatus.toLowerCase() == _selectedStatus.toLowerCase());
 
       return matchesSearch && matchesStatus;
     }).toList();
@@ -81,7 +83,7 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
         ],
       ),
       floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: const Color(0xFF0B537D),
+        backgroundColor: const Color(0xFF5C9A24),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.person_add),
         label: const Text('Add Student', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -92,7 +94,6 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
       ),
       body: Column(
         children: [
-          // Search & Filter header
           Container(
             color: Colors.white,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -134,7 +135,7 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
                         child: ChoiceChip(
                           label: Text(status),
                           selected: isSelected,
-                          selectedColor: const Color(0xFF0B537D),
+                          selectedColor: const Color(0xFF5C9A24),
                           backgroundColor: const Color(0xFFF1F5F9),
                           labelStyle: TextStyle(
                             color: isSelected ? Colors.white : const Color(0xFF475569),
@@ -152,14 +153,12 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
               ],
             ),
           ),
-
-          // Student list
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: Color(0xFF0B537D)))
+                ? const Center(child: CircularProgressIndicator(color: Color(0xFF5C9A24)))
                 : RefreshIndicator(
                     onRefresh: _fetchStudents,
-                    color: const Color(0xFF0B537D),
+                    color: const Color(0xFF5C9A24),
                     child: students.isEmpty
                         ? ListView(
                             physics: const AlwaysScrollableScrollPhysics(),
@@ -200,127 +199,123 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
   }
 
   Widget _buildStudentCard(InstituteStudent student) {
+    final statusLabel = student.placementStatus.isNotEmpty ? student.placementStatus : 'Not Specified';
+    final isPlaced = statusLabel.toLowerCase() == 'placed';
+
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2E8F0)),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 4,
-            offset: const Offset(0, 2),
-          ),
-        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      child: InkWell(
+        onTap: () => StudentDetailSheet.show(context, student: student, onUpdated: _fetchStudents),
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: const Color(0xFF0B537D).withOpacity(0.12),
-                child: Text(
-                  student.name.isNotEmpty ? student.name[0].toUpperCase() : 'S',
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0B537D)),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      student.name,
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1E293B)),
+              Row(
+                children: [
+                  CircleAvatar(
+                    radius: 20,
+                    backgroundColor: const Color(0xFF5C9A24).withValues(alpha: 0.12),
+                    child: Text(
+                      student.name.isNotEmpty ? student.name[0].toUpperCase() : 'S',
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF5C9A24)),
                     ),
-                    if (student.rollNo.isNotEmpty)
-                      Text(
-                        'Roll No: ${student.rollNo}',
-                        style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          student.name,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15, color: Color(0xFF1E293B)),
+                        ),
+                        if (student.rollNo.isNotEmpty)
+                          Text(
+                            'Roll No: ${student.rollNo}',
+                            style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                          ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: isPlaced ? const Color(0xFFDCFCE7) : const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      statusLabel,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.bold,
+                        color: isPlaced ? const Color(0xFF16A34A) : const Color(0xFF64748B),
                       ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                children: [
+                  if (student.department.isNotEmpty)
+                    _buildTag(Icons.account_tree_outlined, student.department),
+                  if (student.course.isNotEmpty)
+                    _buildTag(Icons.book_outlined, student.course),
+                  if (student.batch.isNotEmpty)
+                    _buildTag(Icons.calendar_today_outlined, student.batch),
+                  if (student.cgpa.isNotEmpty)
+                    _buildTag(Icons.grade_outlined, 'CGPA: ${student.cgpa}'),
+                ],
+              ),
+              if (student.email.isNotEmpty || student.phone.isNotEmpty) ...[
+                const SizedBox(height: 10),
+                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                const SizedBox(height: 8),
+                Row(
+                  children: [
+                    if (student.email.isNotEmpty) ...[
+                      const Icon(Icons.email_outlined, size: 14, color: Color(0xFF94A3B8)),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          student.email,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                        ),
+                      ),
+                    ],
+                    if (student.phone.isNotEmpty) ...[
+                      const SizedBox(width: 8),
+                      const Icon(Icons.phone_outlined, size: 14, color: Color(0xFF94A3B8)),
+                      const SizedBox(width: 4),
+                      Text(
+                        student.phone,
+                        style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: student.placementStatus.toLowerCase() == 'placed'
-                      ? const Color(0xFFDCFCE7)
-                      : const Color(0xFFEFF6FF),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Text(
-                  student.placementStatus,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.bold,
-                    color: student.placementStatus.toLowerCase() == 'placed'
-                        ? const Color(0xFF16A34A)
-                        : const Color(0xFF2563EB),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-
-          // Course and Batch tags
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              if (student.department.isNotEmpty)
-                _buildTag(Icons.account_tree_outlined, student.department),
-              if (student.course.isNotEmpty)
-                _buildTag(Icons.book_outlined, student.course),
-              if (student.batch.isNotEmpty)
-                _buildTag(Icons.calendar_today_outlined, student.batch),
-              if (student.cgpa.isNotEmpty)
-                _buildTag(Icons.grade_outlined, 'CGPA: ${student.cgpa}'),
-            ],
-          ),
-
-          if (student.email.isNotEmpty || student.phone.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            const Divider(height: 1, color: Color(0xFFF1F5F9)),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                if (student.email.isNotEmpty) ...[
-                  const Icon(Icons.email_outlined, size: 14, color: Color(0xFF94A3B8)),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      student.email,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                    ),
-                  ),
-                ],
-                if (student.phone.isNotEmpty) ...[
-                  const SizedBox(width: 8),
-                  const Icon(Icons.phone_outlined, size: 14, color: Color(0xFF94A3B8)),
-                  const SizedBox(width: 4),
-                  Text(
-                    student.phone,
-                    style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
-                  ),
-                ],
               ],
-            ),
-          ],
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildTag(IconData icon, String text) {
     return Container(
+      constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width - 64),
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
         color: const Color(0xFFF1F5F9),
@@ -331,10 +326,16 @@ class _InstituteStudentsScreenState extends State<InstituteStudentsScreen> {
         children: [
           Icon(icon, size: 12, color: const Color(0xFF64748B)),
           const SizedBox(width: 4),
-          Text(text, style: const TextStyle(fontSize: 11, color: Color(0xFF475569))),
+          Flexible(
+            child: Text(
+              text,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 11, color: Color(0xFF475569)),
+            ),
+          ),
         ],
       ),
     );
   }
 }
-
