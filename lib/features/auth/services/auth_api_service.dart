@@ -1163,6 +1163,66 @@ class AuthApiService {
     }
   }
 
+  /// Sign in with Apple OAuth
+  /// Sends identity_token and optional user metadata to backend
+  Future<LoginResponse> signInWithApple({
+    required String identityToken,
+    String? userIdentifier,
+    String? email,
+    String? fullName,
+  }) async {
+    try {
+      debugPrint('🔵 Sending Apple OAuth request');
+
+      final response = await _apiService.post(
+        '/auth/oauth/apple/callback.php',
+        data: {
+          'identity_token': identityToken,
+          if (userIdentifier != null) 'user_identifier': userIdentifier,
+          if (email != null) 'email': email,
+          if (fullName != null) 'full_name': fullName,
+        },
+      );
+
+      final responseData = response.data;
+      Map<String, dynamic> parsedData;
+      if (responseData is Map<String, dynamic>) {
+        parsedData = responseData;
+      } else if (responseData is String) {
+        parsedData = jsonDecode(responseData) as Map<String, dynamic>;
+      } else {
+        return LoginResponse(
+          success: false,
+          message: 'Unexpected response format',
+        );
+      }
+
+      return LoginResponse.fromJson(parsedData);
+    } catch (e) {
+      debugPrint('🔴 Error in Apple OAuth API: $e');
+      if (e is DioException) {
+        final responseData = e.response?.data;
+        String errorMessage = 'Apple login failed';
+        if (responseData is Map<String, dynamic>) {
+          errorMessage = responseData['message'] ?? errorMessage;
+        } else if (responseData is String) {
+          try {
+            final parsed = jsonDecode(responseData) as Map<String, dynamic>;
+            errorMessage = parsed['message'] ?? errorMessage;
+          } catch (_) {
+            errorMessage = responseData;
+          }
+        }
+        return LoginResponse(success: false, message: errorMessage);
+      }
+
+      return LoginResponse(
+        success: false,
+        message: 'Apple login failed. Please try again.',
+      );
+    }
+  }
+
   /// Sign in with LinkedIn OAuth
   Future<LoginResponse> signInWithLinkedIn({required String code}) async {
     try {

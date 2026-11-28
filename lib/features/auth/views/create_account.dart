@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/constants/app_routes.dart';
 import '../../../shared/widgets/common/keyboard_dismiss_wrapper.dart';
@@ -828,6 +829,25 @@ class _CreateAccountScreenViewState extends State<_CreateAccountScreenView> {
                   );
                 },
         ),
+        if (!kIsWeb && Platform.isIOS) ...[
+          const SizedBox(height: 16),
+          SignInWithAppleButton(
+            style: SignInWithAppleButtonStyle.black,
+            height: 50,
+            borderRadius: BorderRadius.circular(12),
+            onPressed: _isLocallySubmitting
+                ? () {}
+                : () {
+                    debugPrint("🔵 Apple signup button pressed");
+                    context.read<AuthBloc>().add(
+                      const SocialLoginEvent(
+                        provider: 'apple',
+                        context: null,
+                      ),
+                    );
+                  },
+          ),
+        ],
       ],
     );
   }

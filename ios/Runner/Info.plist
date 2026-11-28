@@ -55,6 +55,15 @@
 	<!-- Deep linking configuration -->
 	<key>CFBundleURLTypes</key>
 	<array>
+		<!-- Google Sign-In URL scheme -->
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.943709278646-q82lk67h6dm5va9b50e0ddv0a75hp7gi</string>
+			</array>
+		</dict>
 		<!-- Custom scheme for deep linking -->
 		<dict>
 			<key>CFBundleURLName</key>
@@ -79,6 +88,26 @@
 	<string>JobSahi needs access to your photo library to let you upload your profile picture, resume, and job application documents.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>JobSahi needs access to your camera to let you capture photos for your profile and documents.</string>
+
+	<!-- Google Sign-In Client ID -->
+	<key>GIDClientID</key>
+	<string>943709278646-q82lk67h6dm5va9b50e0ddv0a75hp7gi.apps.googleusercontent.com</string>
+
+	<!-- Background modes for Firebase Cloud Messaging -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>remote-notification</string>
+	</array>
+
+	<!-- URL schemes for url_launcher canLaunchUrl -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>https</string>
+		<string>http</string>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>whatsapp</string>
+	</array>
 
 	<!-- App Store Export Compliance -->
 	<key>ITSAppUsesNonExemptEncryption</key>

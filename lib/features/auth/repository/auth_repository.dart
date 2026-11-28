@@ -63,6 +63,12 @@ abstract class AuthRepository {
 
   Future<LoginResponse> signInWithGoogle({required String accessToken});
   Future<LoginResponse> signInWithLinkedIn({required String code});
+  Future<LoginResponse> signInWithApple({
+    required String identityToken,
+    String? userIdentifier,
+    String? email,
+    String? fullName,
+  });
 
   Future<bool> logout();
   Future<bool> deleteAccount();
@@ -838,6 +844,67 @@ class AuthRepositoryImpl implements AuthRepository {
       return LoginResponse(
         success: false,
         message: 'Google login failed. Please try again.',
+        errorCode: 'OAUTH_ERROR',
+      );
+    }
+  }
+
+  @override
+  Future<LoginResponse> signInWithApple({
+    required String identityToken,
+    String? userIdentifier,
+    String? email,
+    String? fullName,
+  }) async {
+    try {
+      debugPrint('🔵 Sending Apple OAuth request for login');
+
+      final loginResponse = await _authApiService.signInWithApple(
+        identityToken: identityToken,
+        userIdentifier: userIdentifier,
+        email: email,
+        fullName: fullName,
+      );
+
+      if (loginResponse.success &&
+          loginResponse.user != null &&
+          loginResponse.token != null) {
+        final user = loginResponse.user!;
+
+        if (user.role != null && !AppConstants.isAllowedRole(user.role)) {
+          return LoginResponse(
+            success: false,
+            message: AppConstants.invalidUserRole,
+            errorCode: 'ACCESS_DENIED',
+          );
+        }
+
+        await _prepareFreshUserSession();
+
+        await _appPreferences.storeLoginSession(
+          token: loginResponse.token!,
+          userId: user.id,
+          email: user.email,
+          name: user.name,
+          phone: user.phone,
+          role: user.role,
+        );
+        _apiService.setAuthToken(loginResponse.token!);
+
+        try {
+          final fcmService = FcmService();
+          await fcmService.saveTokenToBackend();
+        } catch (e) {
+          debugPrint('🔴 Error saving FCM token after Apple login: $e');
+        }
+      }
+
+      return loginResponse;
+    } catch (e) {
+      debugPrint('🔴 Error in Apple OAuth login: $e');
+      return LoginResponse(
+        success: false,
+        message: 'Apple login failed. Please try again.',
         errorCode: 'OAUTH_ERROR',
       );
     }

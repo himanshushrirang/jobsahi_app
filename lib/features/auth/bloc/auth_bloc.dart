@@ -299,6 +299,22 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
         // Send authorization code to backend
         loginResponse = await _authRepository.signInWithLinkedIn(code: code);
+      } else if (event.provider.toLowerCase() == 'apple') {
+        debugPrint('🔵 Starting Apple OAuth flow');
+        final appleData = await oauthService.signInWithApple();
+
+        if (appleData == null || appleData['identity_token'] == null) {
+          debugPrint('🔵 Apple Sign-In cancelled by user - no error shown');
+          emit(const AuthInitial());
+          return;
+        }
+
+        loginResponse = await _authRepository.signInWithApple(
+          identityToken: appleData['identity_token']!,
+          userIdentifier: appleData['user_identifier'],
+          email: appleData['email'],
+          fullName: appleData['full_name'],
+        );
       } else {
         emit(
           AuthError(message: 'Unsupported OAuth provider: ${event.provider}'),

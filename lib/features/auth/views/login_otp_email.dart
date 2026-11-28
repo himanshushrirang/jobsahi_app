@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import '../../../core/utils/app_constants.dart';
 import '../../../core/utils/login_identifier.dart';
 import '../../../core/constants/app_routes.dart';
@@ -1095,6 +1096,25 @@ class _LoginOtpEmailScreenState extends State<LoginOtpEmailScreen> {
                   );
                 },
         ),
+        if (!kIsWeb && Platform.isIOS) ...[
+          const SizedBox(height: 16),
+          SignInWithAppleButton(
+            style: SignInWithAppleButtonStyle.black,
+            height: 50,
+            borderRadius: BorderRadius.circular(12),
+            onPressed: _isSubmitting
+                ? () {}
+                : () {
+                    debugPrint("🔵 Apple login button pressed");
+                    context.read<AuthBloc>().add(
+                      const SocialLoginEvent(
+                        provider: 'apple',
+                        context: null,
+                      ),
+                    );
+                  },
+          ),
+        ],
       ],
     );
   }

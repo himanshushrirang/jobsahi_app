@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 import 'package:flutter/material.dart';
 
@@ -48,6 +49,48 @@ class OAuthService {
     } catch (e) {
       debugPrint('🔴 Error during Google Sign-In: $e');
       return null;
+    }
+  }
+
+  /// Sign in with Apple (iOS)
+  /// Returns credential map if successful, null if cancelled or failed
+  Future<Map<String, String?>?> signInWithApple() async {
+    try {
+      debugPrint('🔵 Starting Apple Sign-In flow');
+      final credential = await SignInWithApple.getAppleIDCredential(
+        scopes: [
+          AppleIDAuthorizationScopes.email,
+          AppleIDAuthorizationScopes.fullName,
+        ],
+      );
+
+      final identityToken = credential.identityToken;
+      if (identityToken == null || identityToken.isEmpty) {
+        debugPrint('🔴 Apple identityToken is null');
+        return null;
+      }
+
+      final fullNameParts = [
+        credential.givenName,
+        credential.familyName,
+      ].where((part) => part != null && part.trim().isNotEmpty).toList();
+
+      return {
+        'identity_token': identityToken,
+        'user_identifier': credential.userIdentifier,
+        'email': credential.email,
+        'full_name': fullNameParts.isNotEmpty ? fullNameParts.join(' ') : null,
+      };
+    } on SignInWithAppleAuthorizationException catch (e) {
+      if (e.code == AuthorizationErrorCode.canceled) {
+        debugPrint('🔵 Apple Sign-In cancelled by user');
+        return null;
+      }
+      debugPrint('🔴 Apple Sign-In error: ${e.code} - ${e.message}');
+      rethrow;
+    } catch (e) {
+      debugPrint('🔴 Error during Apple Sign-In: $e');
+      rethrow;
     }
   }
 
