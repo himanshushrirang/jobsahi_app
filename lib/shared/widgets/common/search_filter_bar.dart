@@ -154,12 +154,12 @@ class _SearchFilterBarState extends State<SearchFilterBar> {
               ),
             ),
           ),
+          if (widget.showLanguageSwitcher) ...[
+            const SizedBox(width: 8),
+            _buildLanguageSwitcherButton(context),
+          ],
           if (widget.showFilterButton) ...[
             const SizedBox(width: 8),
-            if (widget.showLanguageSwitcher) ...[
-              _buildLanguageSwitcherButton(context),
-              const SizedBox(width: 8),
-            ],
             _buildFilterButton(
               context,
               widget.showFilters,
@@ -337,6 +337,7 @@ class SearchFilterBarWithBloc extends StatelessWidget {
         return SearchFilterBar(
           searchHint: searchHint,
           showFilters: isFilterVisible,
+          showFilterButton: false,
           showLanguageSwitcher: true,
           initialValue: searchQuery,
           onSearchChanged: isLoading

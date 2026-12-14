@@ -252,7 +252,30 @@ class _JobsPageState extends State<JobsPage>
 
           final Widget bodyWidget;
           if (homeLoaded != null) {
-            bodyWidget = DefaultTabController(
+            final bool hasNoJobsAtAll = homeLoaded.allJobs.isEmpty &&
+                homeLoaded.searchQuery.isEmpty &&
+                homeLoaded.activeFilters.isEmpty;
+
+            if (hasNoJobsAtAll) {
+              bodyWidget = RefreshIndicator(
+                color: AppConstants.successColor,
+                onRefresh: () async {
+                  context.read<HomeBloc>().add(const LoadHomeDataEvent());
+                  await Future.delayed(const Duration(milliseconds: 500));
+                },
+                child: SingleChildScrollView(
+                  physics: const AlwaysScrollableScrollPhysics(),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const JobsTopSection(),
+                      _buildNoJobsHomeDiscovery(context),
+                    ],
+                  ),
+                ),
+              );
+            } else {
+              bodyWidget = DefaultTabController(
               length: 2,
               child: Builder(
                 builder: (BuildContext innerContext) {
@@ -340,6 +363,7 @@ class _JobsPageState extends State<JobsPage>
                 },
               ),
             );
+            }
           } else {
             bodyWidget = const Center(
               child: CircularProgressIndicator(
@@ -672,37 +696,8 @@ class _JobsPageState extends State<JobsPage>
               },
               child: SingleChildScrollView(
                 physics: const AlwaysScrollableScrollPhysics(),
-                child: SizedBox(
-                  height: MediaQuery.of(context).size.height * 0.6,
-                  child: EmptyStateWidget(
-                    icon: Icons.search_off,
-                    title: context.l10n.noJobsFound,
-                    subtitle: context.l10n.adjustSearchFilters,
-                    actionButton: hasActiveFilters
-                        ? ElevatedButton(
-                            onPressed: () {
-                              final bloc = context.read<HomeBloc>();
-                              bloc.add(const ClearSearchEvent());
-                              bloc.add(const ClearAllFiltersEvent());
-                            },
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: AppConstants.primaryColor,
-                              foregroundColor: Colors.white,
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 24,
-                                vertical: 12,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(
-                                  AppConstants.borderRadius,
-                                ),
-                              ),
-                            ),
-                            child: Text(context.l10n.clearAll),
-                          )
-                        : null,
-                  ),
-                ),
+                padding: const EdgeInsets.fromLTRB(16, 20, 16, 32),
+                child: _buildEmptyJobsContent(context, hasActiveFilters),
               ),
             );
           }
@@ -1707,6 +1702,394 @@ class _SnappingScrollPhysics extends ScrollPhysics {
 
   @override
   bool get allowImplicitScrolling => false;
+}
+
+Widget _buildNoJobsHomeDiscovery(BuildContext context) {
+  return Padding(
+    padding: const EdgeInsets.fromLTRB(16, 12, 16, 32),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Hero CTA Banner
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppConstants.primaryColor,
+                AppConstants.primaryColor.withValues(alpha: 0.85),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: AppConstants.primaryColor.withValues(alpha: 0.22),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.rocket_launch_outlined,
+                      color: Colors.white,
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      'Get Ready for Upcoming Opportunities',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'New job openings are added regularly. Meanwhile, explore live campus drives and keep your profile 100% ready.',
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: Colors.white.withValues(alpha: 0.9),
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 14),
+              ElevatedButton.icon(
+                onPressed: () => context.push(AppRoutes.campusDriveList),
+                icon: const Icon(Icons.event_available, size: 18),
+                label: const Text('Explore Campus Drives'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.white,
+                  foregroundColor: AppConstants.primaryColor,
+                  elevation: 0,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  textStyle: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'Quick Actions',
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w700,
+            color: AppConstants.textPrimaryColor,
+          ),
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildQuickActionTile(
+                icon: Icons.campaign_outlined,
+                color: AppConstants.primaryColor,
+                title: 'Campus Drives',
+                subtitle: 'Live & upcoming',
+                onTap: () => context.push(AppRoutes.campusDriveList),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildQuickActionTile(
+                icon: Icons.calendar_month_outlined,
+                color: Colors.deepPurple,
+                title: 'Drive Calendar',
+                subtitle: 'Check drive dates',
+                onTap: () => context.push(AppRoutes.campusCalendar),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Row(
+          children: [
+            Expanded(
+              child: _buildQuickActionTile(
+                icon: Icons.person_outline,
+                color: AppConstants.successColor,
+                title: 'Complete Profile',
+                subtitle: 'Boost shortlisting',
+                onTap: () => context.push(AppRoutes.profileDetails),
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: _buildQuickActionTile(
+                icon: Icons.auto_awesome_outlined,
+                color: Colors.orange,
+                title: 'Career Feed',
+                subtitle: 'Tips & job updates',
+                onTap: () => context.go(AppRoutes.feedLanding),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'How to Stay Ahead',
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w700,
+            color: AppConstants.textPrimaryColor,
+          ),
+        ),
+        const SizedBox(height: 10),
+        _buildEmptyInfoCard(
+          icon: Icons.description_outlined,
+          iconColor: AppConstants.primaryColor,
+          title: 'Keep Your Resume Updated',
+          description:
+              'Recruiters review your profile and resume before shortlisting for campus drives and job interviews.',
+          actionLabel: 'Update Profile',
+          onTap: () => context.push(AppRoutes.profileDetails),
+        ),
+        const SizedBox(height: 10),
+        _buildEmptyInfoCard(
+          icon: Icons.lightbulb_outline,
+          iconColor: Colors.orange,
+          title: 'Interview & Career Prep',
+          description:
+              'Watch quick career reels, interview tips, and industry insights on the Feed tab.',
+          actionLabel: 'Open Feed',
+          onTap: () => context.go(AppRoutes.feedLanding),
+        ),
+      ],
+    ),
+  );
+}
+
+Widget _buildQuickActionTile({
+  required IconData icon,
+  required Color color,
+  required String title,
+  required String subtitle,
+  required VoidCallback onTap,
+}) {
+  return Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(14),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: color, size: 22),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w700,
+                color: AppConstants.textPrimaryColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              subtitle,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: Colors.grey.shade600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+Widget _buildEmptyJobsContent(BuildContext context, bool hasActiveFilters) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      if (hasActiveFilters) ...[
+        Align(
+          alignment: Alignment.centerRight,
+          child: TextButton.icon(
+            onPressed: () {
+              final bloc = context.read<HomeBloc>();
+              bloc.add(const ClearSearchEvent());
+              bloc.add(const ClearAllFiltersEvent());
+            },
+            icon: const Icon(Icons.filter_alt_off, size: 18),
+            label: Text(context.l10n.clearAll),
+            style: TextButton.styleFrom(
+              foregroundColor: AppConstants.primaryColor,
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+      ],
+      _buildEmptyInfoCard(
+        icon: Icons.campaign_outlined,
+        iconColor: AppConstants.primaryColor,
+        title: 'Upcoming Campus Drives',
+        description:
+            'New campus placement drives are added regularly. Explore live & upcoming drives to apply early.',
+        actionLabel: 'Explore Drives',
+        onTap: () => context.push(AppRoutes.campusDriveList),
+      ),
+      const SizedBox(height: 12),
+      _buildEmptyInfoCard(
+        icon: Icons.person_outline,
+        iconColor: AppConstants.successColor,
+        title: 'Complete Your Profile',
+        description:
+            'Keep your skills, education, and resume updated so recruiters can shortlist you faster when new jobs open.',
+        actionLabel: 'Update Profile',
+        onTap: () => context.push(AppRoutes.profileDetails),
+      ),
+      const SizedBox(height: 12),
+      _buildEmptyInfoCard(
+        icon: Icons.lightbulb_outline,
+        iconColor: Colors.orange,
+        title: 'Career & Interview Tips',
+        description:
+            'Explore the Feed tab for resume tips, interview preparation guides, and latest hiring updates.',
+        actionLabel: 'Read Tips',
+        onTap: () => context.go(AppRoutes.feedLanding),
+      ),
+    ],
+  );
+}
+
+Widget _buildEmptyInfoCard({
+  required IconData icon,
+  required Color iconColor,
+  required String title,
+  required String description,
+  required String actionLabel,
+  required VoidCallback onTap,
+}) {
+  return Material(
+    color: Colors.white,
+    borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+    child: InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(AppConstants.borderRadius),
+          border: Border.all(color: Colors.grey.shade200),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 22),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppConstants.textPrimaryColor,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      color: Colors.grey.shade600,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        actionLabel,
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          fontWeight: FontWeight.w600,
+                          color: iconColor,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.arrow_forward_ios,
+                        size: 11,
+                        color: iconColor,
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _SliverAppBarDelegate extends SliverPersistentHeaderDelegate {
